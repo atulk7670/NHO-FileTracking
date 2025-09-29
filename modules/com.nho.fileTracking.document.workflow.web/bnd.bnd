@@ -1,0 +1,7 @@
+Bundle-Name: com.nho.fileTracking.document.workflow.web
+Bundle-SymbolicName: com.nho.fileTracking.document.workflow.web
+Bundle-Version: 1.0.0
+Export-Package: com.nho.fileTracking.document.workflow.web.constants
+Provide-Capability:\
+	liferay.language.resources;\
+		resource.bundle.base.name="content.Language"

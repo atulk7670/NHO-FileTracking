@@ -1,0 +1,256 @@
+package com.nho.fileTracking.document.workflow.web.portlet;
+
+import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.model.DLFileVersion;
+import com.liferay.document.library.kernel.service.DLFileVersionLocalServiceUtil;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.portal.kernel.workflow.WorkflowException;
+import com.liferay.portal.kernel.workflow.WorkflowTask;
+import com.liferay.portal.kernel.workflow.WorkflowTaskManagerUtil;
+import com.nho.fileTracking.document.workflow.web.constants.ComNhoFileTrackingDocumentWorkflowWebPortletKeys;
+
+import java.io.Serializable;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.portlet.PortletException;
+import javax.portlet.ResourceRequest;
+import javax.portlet.ResourceResponse;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+@Component(
+    immediate = true,
+    property = {
+        "javax.portlet.name=" + ComNhoFileTrackingDocumentWorkflowWebPortletKeys.COMNHOFILETRACKINGDOCUMENTWORKFLOWWEB,
+        "mvc.command.name=/assign/Task/URL"
+    },
+    service = MVCResourceCommand.class
+)
+public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
+
+    private static final Log _log = LogFactoryUtil.getLog(WorkflowTaskAssignOnUpload.class);
+
+    @Reference
+    private UserLocalService _userLocalService;
+
+    @Reference
+    private RoleLocalService _roleLocalService;
+
+    @Override
+    public boolean serveResource(ResourceRequest resourceRequest, ResourceResponse resourceResponse)
+            throws PortletException {
+
+        long fileEntryId = ParamUtil.getLong(resourceRequest, "fileEntryId");
+        long uploaderUserId = ParamUtil.getLong(resourceRequest, "userId");
+        String comment = ParamUtil.getString(resourceRequest, "comment");
+        System.out.println("-------comment"+comment);
+        String commentStatus = "";
+
+        if ("Upload".equals(comment)) {
+            System.out.println("--------comment " + comment);
+            commentStatus = "Assigned after upload";
+        } else if ("ReUpload".equals(comment)) {
+            commentStatus = "Assigned after re-upload following rejection";
+        }
+
+        _log.info("Starting workflow task assignment for fileEntryId: " + fileEntryId + ", uploaderUserId: " + uploaderUserId);
+        
+        // Fetch uploader user
+        User uploader;
+        try {
+            uploader = _userLocalService.getUser(uploaderUserId);
+            _log.info("Uploader fetched: " + uploader.getFullName());
+        } catch (PortalException e) {
+            _log.error("Failed to fetch uploader with userId: " + uploaderUserId, e);
+            return false;
+        }
+
+        // Fetch department custom field
+        String department = (String) uploader.getExpandoBridge().getAttribute("department");
+        if (Validator.isNull(department)) {
+            _log.error("Uploader department is null for userId: " + uploaderUserId);
+            return false;
+        }
+        _log.info("Uploader department: " + department);
+
+        //  Find department head
+        Role headRole;
+        try {
+            headRole = _roleLocalService.getRole(uploader.getCompanyId(), "Department Head");
+        } catch (PortalException e) {
+            _log.error("Department Head role not found for companyId: " + uploader.getCompanyId(), e);
+            return false;
+        }
+
+        List<User> headUsers = _userLocalService.getRoleUsers(headRole.getRoleId());
+        User departmentHead = headUsers.stream()
+                .filter(u -> department.equals(u.getExpandoBridge().getAttribute("department")))
+                .findFirst()
+                .orElse(null);
+
+        if (departmentHead == null) {
+            _log.error("No department head found for department: " + department);
+            return false;
+        }
+        _log.info("Department Head found: " + departmentHead.getFullName());
+
+        //  Prepare workflow context
+        Map<String, Serializable> workflowContext = new HashMap<>();
+        workflowContext.put(WorkflowConstants.CONTEXT_USER_ID, uploaderUserId);
+        ServiceContext serviceContext = new ServiceContext();
+        serviceContext.setScopeGroupId(uploader.getGroupId());
+        serviceContext.setUserId(uploaderUserId);
+//		FileEntry fileEntry=null;
+//		try {
+//			fileEntry = DLAppServiceUtil.getFileEntry(fileEntryId);
+//		} catch (PortalException e) {
+//			// TODO Auto-generated catch block
+//			e.printStackTrace();
+//		}
+
+		// Latest version
+//	    FileVersion dlFileVersion=null;
+//		try {
+//			dlFileVersion = fileEntry.getFileVersion();
+//		} catch (PortalException e) {
+//			// TODO Auto-generated catch block
+//			e.printStackTrace();
+//		}
+//		long fileVersionId = dlFileVersion.getFileVersionId();
+		
+		  if ("ReUpload".equals(comment)) {
+			//  Reset workflow status to PENDING after re-upload
+			  DLFileVersion latestVersion=null;
+			try {
+				latestVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(fileEntryId, true);
+			} catch (PortalException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			  latestVersion.setStatus(WorkflowConstants.STATUS_PENDING);
+			  DLFileVersionLocalServiceUtil.updateDLFileVersion(latestVersion);
+			  _log.info("Workflow status reset to PENDING for fileEntryId: " + fileEntryId);
+
+		  }
+
+//        try {
+//			WorkflowHandlerRegistryUtil.startWorkflowInstance(
+//				    uploader.getCompanyId(),
+//				    uploader.getGroupId(),
+//				    uploaderUserId,
+//				    DLFileEntry.class.getName(),
+//				    fileVersionId,
+//				    dlFileVersion, // model
+//				    serviceContext,
+//				    new HashMap<>()
+//				);
+//		} catch (Exception e) {
+//			// TODO Auto-generated catch block
+//			e.printStackTrace();
+//		}
+
+     //  Fetch latest pending workflow task for uploader (retry loop)
+        WorkflowTask latestTask = null;
+        int attempts = 0;
+        while (attempts < 5 && latestTask == null) {
+            List<WorkflowTask> tasks = null;
+            try {
+                tasks = WorkflowTaskManagerUtil.getWorkflowTasksByUser(
+                        uploader.getCompanyId(),
+                        uploaderUserId,  // initiator
+                        false,           // pending only
+                        QueryUtil.ALL_POS, // start
+                        QueryUtil.ALL_POS, // end         
+                        null
+                );
+                _log.info("Pending tasks fetched for uploader: " + (tasks != null ? tasks.size() : 0));
+            } catch (WorkflowException e) {
+                _log.error("Failed to fetch workflow tasks for uploader: " + uploaderUserId, e);
+            }
+
+            if (tasks != null) {
+                for (WorkflowTask task : tasks) {
+                    Map<String, Serializable> ctx = task.getOptionalAttributes();
+                    Object entryPKObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
+                    Object entryClassNameObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_NAME);
+
+                    long entryClassPK = 0;
+                    if (entryPKObj instanceof Long) {
+                        entryClassPK = (Long) entryPKObj;
+                    } else if (entryPKObj instanceof String) {
+                        entryClassPK = Long.parseLong((String) entryPKObj);
+                    }
+
+                    String entryClassName = entryClassNameObj != null ? entryClassNameObj.toString() : "";
+
+                    if (DLFileEntry.class.getName().equals(entryClassName)) {
+                        try {
+                            DLFileVersion fileVersion = DLFileVersionLocalServiceUtil.getFileVersion(entryClassPK);
+                            // Check latest fileVersionId + fileEntryId match
+                            if (fileVersion.getFileVersionId() == entryClassPK && fileVersion.getFileEntryId() == fileEntryId) {
+                                latestTask = task;
+                                break; // Latest task found
+                            }
+                        } catch (PortalException e) {
+                            _log.error("Failed to fetch DLFileVersion for classPK: " + entryClassPK, e);
+                        }
+                    }
+                }
+            }
+
+            if (latestTask == null) {
+                // Wait 500ms and retry
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+                attempts++;
+            }
+        }
+      
+        // Assign the latest task to department head
+        if (latestTask != null) {
+            try {
+                WorkflowTaskManagerUtil.assignWorkflowTaskToUser(
+                        uploader.getCompanyId(),
+                        uploaderUserId,
+                        latestTask.getWorkflowTaskId(),
+                        departmentHead.getUserId(),
+                        commentStatus,
+                        null,
+                        new HashMap<>()
+                );
+                _log.info("Task " + latestTask.getWorkflowTaskId() +
+                          " for fileEntryId " + fileEntryId +
+                          " assigned to " + departmentHead.getFullName());
+            } catch (PortalException e) {
+                _log.error("Failed to assign workflow task " + latestTask.getWorkflowTaskId(), e);
+            }
+        } else {
+            _log.info("No latest workflow task found for fileEntryId: " + fileEntryId);
+        }
+
+
+        _log.info("Workflow task assignment process completed for fileEntryId: " + fileEntryId);
+
+        return true;
+    }
+
+}
+

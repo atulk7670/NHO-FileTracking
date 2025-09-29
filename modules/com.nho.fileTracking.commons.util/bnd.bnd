@@ -1,0 +1,18 @@
+Bundle-Name: com.nho.fileTracking.commons.util
+Bundle-SymbolicName: com.nho.fileTracking.commons.util
+Bundle-Version: 1.0.0
+Export-Package: com.nho.fileTracking.commons.util.api,\
+	org.apache.http.*;version='1.3.1',\
+	org.apache.commons.io,\
+	com.liferay.petra.content
+Import-Package:\
+	,\
+	*;resolution:=optional
+	
+Bundle-ClassPath:\
+  .,\
+  lib/unirest-java.jar
+  
+-includeresource:\
+  lib/unirest-java.jar=unirest-java-1.3.1.jar
+
