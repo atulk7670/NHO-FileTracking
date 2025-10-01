@@ -6,10 +6,12 @@ import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.service.OrganizationLocalServiceUtil;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -49,10 +51,9 @@ public class EditUserDetailResourceCommand implements MVCResourceCommand {
 		String newLastName = ParamUtil.getString(resourceRequest, "editLastName");
 		String newEmail = ParamUtil.getString(resourceRequest, "editEmail");
 		String newConfirmPassword = ParamUtil.getString(resourceRequest, "editConfirmPass");
-		String newDepartment = ParamUtil.getString(resourceRequest, "editDepartment");
+		long newDepartment = ParamUtil.getLong(resourceRequest, "editDepartment");
 		String newRole = ParamUtil.getString(resourceRequest, "editRole");
 		String originalRole = ParamUtil.getString(resourceRequest, "originalRole");
-		String editConsultant = ParamUtil.getString(resourceRequest, "editConsultant");
 		User updatePassword = null;
 		System.out.println("Hello--------------------------"+newRole);
 		if (Validator.isNotNull(newConfirmPassword)) {
@@ -83,29 +84,32 @@ public class EditUserDetailResourceCommand implements MVCResourceCommand {
 			sendEmailNotification=true;
 		}
 
-		String departmentCF = "Department";
-		String departmentCFValue = newDepartment;
-		if (Validator.isNotNull(newDepartment)) {
-			try {
-				ExpandoBridge expandoBridge = updatePassword.getExpandoBridge();
-				expandoBridge.setAttribute(departmentCF, departmentCFValue);
-			} catch (Exception e) {
-				_log.info("Custom Field Error");
-			}
 
-		}
+		if (newDepartment > 0) {
+			ExpandoBridge expandoBridge = updatePassword.getExpandoBridge();
+            try {
+                Organization org = OrganizationLocalServiceUtil.getOrganization(newDepartment);
+                String departmentName = org.getName();
+                
+                // Fetch existing organizations of the user
+                List<Organization> existingOrgs = OrganizationLocalServiceUtil.getUserOrganizations(updatePassword.getUserId());
+
+                // Remove user from existing organizations
+                for (Organization existingOrg : existingOrgs) {
+                    UserLocalServiceUtil.unsetOrganizationUsers(existingOrg.getOrganizationId(), new long[]{updatePassword.getUserId()});
+                }
+
+                // Set Department custom field as org name
+                expandoBridge.setAttribute("department", departmentName);
+
+                // Add user to the organization
+                UserLocalServiceUtil.addOrganizationUsers(newDepartment, new long[]{updatePassword.getUserId()});
+            } catch (PortalException e) {
+                _log.error("Invalid department ID: " + newDepartment, e);
+            }
+        }
 		
-		String editConsultantType = "Consultant Type";
-		String editConsultantTypeValue = editConsultant;
-		if (Validator.isNotNull(editConsultantTypeValue)) {
-			try {
-				ExpandoBridge expandoBridge = updatePassword.getExpandoBridge();
-				expandoBridge.setAttribute(editConsultantType, editConsultantTypeValue);
-			} catch (Exception e) {
-				_log.info("Custom Field Error");
-			}
-			
-		}
+
 		/*
 		 * Getting Previous Role For Removing Role
 		 * 
@@ -119,6 +123,9 @@ public class EditUserDetailResourceCommand implements MVCResourceCommand {
 			}
 			
 			if (Validator.isNotNull(roleOri)) {
+				  if (RoleConstants.PORTAL_CONTENT_REVIEWER.equalsIgnoreCase(roleOri.getName())) {
+			            continue;
+			        }
 				try {
 					RoleLocalServiceUtil.deleteUserRole(Long.valueOf(userId), roleOri.getRoleId());
 				} catch (PortalException e) {
@@ -134,32 +141,26 @@ public class EditUserDetailResourceCommand implements MVCResourceCommand {
 		Role newAssignRole = null;
 		String[] newRoles=newRole.split(",");
 		for(String editRoles:newRoles) {
-			  if("Manager".equals(editRoles)) {
-				  try {
-					  newAssignRole = RoleLocalServiceUtil.getRole(themeDisplay.getCompanyId(), "Project Manager");
-				} catch (PortalException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-				  
-              }else if ("Gaur Employee".equals(editRoles)) {
-            	  try {
-            		  newAssignRole = RoleLocalServiceUtil.getRole(themeDisplay.getCompanyId(), RoleConstants.SITE_CONTENT_REVIEWER);
-				} catch (PortalException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-            	  
-              } else {
-            	  try {
+               try {
             		  newAssignRole = RoleLocalServiceUtil.getRole(themeDisplay.getCompanyId(), editRoles.trim());
 				} catch (PortalException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
 				}
-              }
+              
 			  roleIdList.add(newAssignRole.getRoleId());
 			}
+		
+		try {
+		    Role reviewerRole = RoleLocalServiceUtil.getRole(
+		            themeDisplay.getCompanyId(), RoleConstants.PORTAL_CONTENT_REVIEWER);
+		    if (!roleIdList.contains(reviewerRole.getRoleId())) {
+		        roleIdList.add(reviewerRole.getRoleId());
+		    }
+		} catch (PortalException e) {
+		    _log.error("Portal Content Reviewer role not found", e);
+		}
+		
 		long[] roleIds = null ;
 		if(roleIdList.size()>0) {
 			 roleIds = roleIdList.stream().mapToLong(Long::longValue).toArray();

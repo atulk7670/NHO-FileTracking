@@ -55,10 +55,6 @@
 							</select> 
 						</div>
 					<span id="department-validation" class="hide error-text">Please enter your department</span>
-						<!-- <label for="product-name">Department</label>
-						<input type="text" class="form-control" placeholder="Department" id="department" name="department"
-							required> -->
-						
 					</div>
 				</div>
 				<div class="col-md-4">
@@ -125,7 +121,6 @@
 							<th>Email</th>
 							<th>Roles</th>
 							<th>Department</th>
-							<th>Type of Consultant</th>
 							<th>Actions</th>
 						</tr>
 					</thead>
@@ -145,7 +140,7 @@ var deleteRowReference = null;
 $(document).ready(function() {
 	settingCaptcha();
 	fetchingRole("");
-	fetchingDepartments("");
+ 	fetchingDepartments(""); 
 	new DataTable('#user-list-table', {
 	        columnDefs: [
 	            {
@@ -276,69 +271,63 @@ function addingUser() {
 		},
 	});
 }
-function fetchingRole(type) {
-	$.ajax({
-		type : "POST",
-		url : "${fetchingLiferayRole}",
-		data : {
-			"<portlet:namespace/>role" : "role",
-		},
-		async : false,
-		success : function(data) {
-			var response = data.APP_DATA;
-			if (type == "edit") {
-				$("#edit-role").empty();
-				$.each(response, function(index, entry) {
-					var option = '<option value="' + entry.roles + '">' + entry.roles + '</option>';
-					$("#edit-role").append(option);
+ function fetchingRole(type) {
+		$.ajax({
+			type : "POST",
+			url : "${fetchingLiferayRole}",
+			async : false,
+			success : function(data) {
+				var response = data.APP_DATA;
+				if (type == "edit") {
+					$("#edit-role").empty();
+					$.each(response, function(index, entry) {
+						var option = '<option value="' + entry.roleId + '">' + entry.roleName + '</option>';
+						$("#edit-role").append(option);
+					});
+				} else {
+					$("#role").empty();
+					$.each(response, function(index, entry) {
+						var option = '<option value="' + entry.roleId + '">' + entry.roleName + '</option>';
+						$("#role").append(option);
+					});
+				}
+				$('#role').select2({
+					allowClear: true
 				});
-			} else {
-				$("#role").empty();
-				$.each(response, function(index, entry) {
-					var option = '<option value="' + entry.roles + '">' + entry.roles + '</option>';
-					$("#role").append(option);
-				});
-			}
-			$('#role').select2({
-				allowClear: true
-			});
-		},
-		error : function(data) {
-			console.error("Error fetching roles", data);
-		},
-	});
-}
+			},
+			error : function(data) {
+				console.error("Error fetching roles", data);
+			},
+		});
+	}
 
-function fetchingDepartments(type) {
+ function fetchingDepartments(type) {
 	$.ajax({
 		type : "POST",
 		url : "${fetchingDepartments}",
-		data : {
-			"<portlet:namespace/>trigger" : "departmentFetchingInitiated",
-		},
 		async : false,
 		success : function(data) {
 			var response = data.APP_DATA;
 			if(type=="edit"){
 				$("#edit-department").empty();
 				$.each(response, function(index, entry) {
-					var option = '<option value="' + entry.department + '">'
-							+ entry.department + '</option>';
+					var option = '<option value="' + entry.organizationId + '">'
+							+ entry.organizationName + '</option>';
 					$("#edit-department").append(option);
 				});
 			}else{
 				$("#department").empty();
-				$("#department").append('<option value="" selected>Select Departments</option>'); // Add default option
+				$("#department").append('<option value="" selected>Select Departments</option>'); // default
 				$.each(response, function(index, entry) {
-					var option = '<option value="' + entry.department + '">'
-							+ entry.department + '</option>';
+					var option = '<option value="' + entry.organizationId + '">'
+							+ entry.organizationName + '</option>';
 					$("#department").append(option);
 				});
 			}
 			
 		},
 		error : function(data) {
-			console.error("Error fetching roles", data);
+			console.error("Error fetching departments", data);
 		},
 	});
 }
@@ -418,7 +407,7 @@ function gettingUserList() {
 		success: function (data) {
 		    var response = data.APP_DATA;
 		    var table = $("#user-list-table").DataTable();
-		    table.clear(); // Clear previous data from DataTable
+		    table.clear(); 
 		    var counter = 1;
 		    var reversedArray = response.reverse();
 
@@ -426,34 +415,32 @@ function gettingUserList() {
 		    	let roles = "";
 		    	if (Array.isArray(user.role)) {
 		    		  roles = user.role
-		    		    .filter(r => r.name !== "User" && r.name !== "User Portal Viewer"&& r.name !== "Site Content Reviewer")
+		    		    .filter(r => r.name !== "User"&& r.name !== "Portal Content Reviewer")
 		    		    .map(r => r.name)
 		    		    .join(", ");
 		    		}
+		    	let roleIds = [];
 
-		        // Add row to DataTable
-		      /*   if (roles.includes("Site Content Reviewer")) {
-				  roles = roles.replace("Site Content Reviewer", "Gaur User");
-				} */
-		        /* if (roles.includes("Gaur Employee")) {
-		        	  roles = roles.replace(",Gaur Employee", "").trim();
-				}
- */
+		    	if (Array.isArray(user.role)) {
+		    	    user.role.forEach(r => {
+		    	        if (r.name !== "User" && r.name !== "Portal Content Reviewer") {
+		    	            roleIds.push(r.roleId);   // Store roleId
+		    	        }
+		    	    });
+		    	}
 		        var rowNode = table.row.add([
 		            counter,
 		            user.name,
 		            user.email,
 		            roles,
 		            user.department || "Not Available",
-		            user.conTypeVal || "Not Available",
 		            '<div class="dt-actions">' +
                     '<button class="dt-action-btn edit" onclick="editRow(this, ' + user.userId + ')"><i class="fas fa-edit"></i></button>' +
                     '<button class="dt-action-btn delete" onclick="deleteRow(this, ' + user.userId + ')"><i class="fas fa-trash"></i></button>' +
                     '</div>'
 		        ]).draw(false).node(); // Get row reference
-
-		        // Append hidden input to the row (without affecting table columns)
-		        $(rowNode).append('<input type="hidden" id="con-val-' + user.userId + '" value="' + (user.conTypeVal || '') + '">');
+		        $(rowNode).find('td:eq(4)').attr('data-id', user.departmentId);
+		        $(rowNode).find('td:eq(3)').attr('data-id', roleIds.join(","));
 
 		        counter++;
 		    });
@@ -465,7 +452,7 @@ function gettingUserList() {
 }
 async function editRow(button, userId) {
 	fetchingRole("edit");
-	fetchingDepartments("edit");
+	fetchingDepartments("edit"); 
     var row = $(button).closest("tr");
     var fullName = row.find("td:eq(1)").text().trim();
     var firstName = fullName.split(" ")[0];
@@ -474,7 +461,8 @@ async function editRow(button, userId) {
     $('#edit-last-name').val(lastName);
     var email = row.find("td:eq(2)").text().trim();
     var role = row.find("td:eq(3)").text().trim();
-    var department = row.find("td:eq(4)").text().trim();
+    var roleIdsStr = row.find("td:eq(3)").data("id"); 
+    var department = row.find("td:eq(4)").data("id");
     var consultant =row.find("td:eq(5)").text().trim();
     $("#original-role-val").val(role);
     $("#original-email-val").val(email);
@@ -486,7 +474,12 @@ async function editRow(button, userId) {
     $('#edit-password').val('');
     $('#edit-confirm-password').val('');
     $('#editUserModal').modal('show');
-    var roleArray = role.split(',').map(item => item.trim());
+    if (roleIdsStr === undefined || roleIdsStr === null) {
+        roleIdsStr = "";
+    } else if (typeof roleIdsStr !== "string") {
+        roleIdsStr = roleIdsStr.toString();
+    }
+    var roleArray = roleIdsStr.length > 0 ? roleIdsStr.split(',').map(item => item.trim()) : [];
     $('#edit-role').val(roleArray).trigger('change');
     $('#editUserModal').on('shown.bs.modal', function () {
         $('#edit-role').select2({
@@ -495,7 +488,6 @@ async function editRow(button, userId) {
     });
 }
 function editUser(){
-	debugger;
 		submitEdit = true;
 		userId=$('#edit-user-id').val();
 		editFirstName= $('#edit-first-name').val();
