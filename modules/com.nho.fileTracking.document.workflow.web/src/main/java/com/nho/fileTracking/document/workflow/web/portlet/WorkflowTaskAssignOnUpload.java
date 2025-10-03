@@ -167,7 +167,7 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
      //  Fetch latest pending workflow task for uploader (retry loop)
         WorkflowTask latestTask = null;
         int attempts = 0;
-        while (attempts < 5 && latestTask == null) {
+        while (attempts < 20 && latestTask == null) {
             List<WorkflowTask> tasks = null;
             try {
                 tasks = WorkflowTaskManagerUtil.getWorkflowTasksByUser(
