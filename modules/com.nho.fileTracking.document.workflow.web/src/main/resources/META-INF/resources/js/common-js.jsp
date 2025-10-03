@@ -131,12 +131,13 @@ var assignId = null;
 var assignFileEntryId=null;
 
 
-$(document).on("click", ".hidePopup", function () {
+/* $(document).on("click", ".hidePopup", function () {
     $("#approveModal").modal("hide");
     $("#deleteModal").modal("hide");
     $("#assignModal").modal("hide");
 });
-
+ */
+ 
 var table;
 
 $(document).ready(function () {
@@ -186,21 +187,27 @@ function fetchAssignedFiles() {
                     var roles = task.roles || "Not Available";
                     var status = task.status || "Pending";
                    /*  var comments = task.comments || ""; */
-                    var historyBtn = '<button class="btn btn-info btn-sm" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'>View History</button>';
+                    var historyBtn = '<button class="btn btn-info btn-sm history-btn" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'> <span class="material-symbols-outlined">history</span> History</button>';
 
-                    var preview = '<a href="' + task.previewUrl + '" target="_blank">Preview</a>';
-
+                    var preview = '<a href="' + task.previewUrl + '" target="_blank" style="color: inherit; text-decoration: none;">Preview</a>';
 
                     var actions = '';
                     var rowClass = ''; // For greyed-out rows
 
                     if (status === "Pending") {
                         actions = 
-                            '<div class="dt-actions">' +
-                                '<button class="dt-action-btn approve" title="Approve" style="margin-left: 8px;" onclick="approveRow(this,' + task.taskId +',' + task.fileEntryId + ')"><i class="fas fa-check"></i></button>' +
-                                '<button class="dt-action-btn reject" title="Reject" style="margin-left: 8px;" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')"><i class="fas fa-times"></i></button>' +
-                                '<button class="dt-action-btn assign" title="Assign To" style="margin-left: 8px;" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')"><i class="fas fa-user-plus"></i></button>' +
-                            '</div>';
+                        	'<div class="dt-actions">' +
+                            '<button class="dt-action-btn approve" title="Approve" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
+                                '<span class="material-symbols-outlined">check_circle</span>' +
+                            '</button>' +
+                            '<button class="dt-action-btn reject" title="Reject" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
+                                '<span class="material-symbols-outlined">cancel</span>' +
+                            '</button>' +
+                            '<button class="dt-action-btn assign" title="Assign To" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
+                                '<span class="material-symbols-outlined">person_add</span>' +
+                            '</button>' +
+                        '</div>';
+
                     } else if (status === "Rejected") {
                         actions = 
                             '<div class="dt-actions">' +
