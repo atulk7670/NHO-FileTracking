@@ -189,7 +189,6 @@
 						    <select id="departmentDropdown" class="form-control">
 						        <option value="">-- Select Department --</option>
 						        <%
-						            // Sabhi organizations fetch kar lo
 						            java.util.List<Organization> allOrgs =
 						                OrganizationLocalServiceUtil.getOrganizations(QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 						

@@ -1,14 +1,16 @@
 package com.nho.fileTracking.create.user.web.portlet;
 
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.service.OrganizationLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Validator;
-import com.nho.fileTracking.commons.util.api.ComNhoFileTrackingCommonsUtil;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.nho.fileTracking.create.user.web.constants.ComNhoFileTrackingCreateUserWebPortletKeys;
 
 import java.io.IOException;
@@ -19,7 +21,6 @@ import javax.portlet.ResourceRequest;
 import javax.portlet.ResourceResponse;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 @Component(immediate = true, property = {
 		"javax.portlet.name=" + ComNhoFileTrackingCreateUserWebPortletKeys.COMNHOFILETRACKINGCREATEUSERWEB,
@@ -28,19 +29,19 @@ public class UserListResourceCommand implements MVCResourceCommand {
 	@Override
 	public boolean serveResource(ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 			throws PortletException {
+		 ThemeDisplay themeDisplay = (ThemeDisplay) resourceRequest.getAttribute(WebKeys.THEME_DISPLAY);
 		System.out.println("user----------");
 		List<User> users = null;
 		try {
 			users = UserLocalServiceUtil.getUsers(-1, -1);
-		}catch (Exception e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		JSONArray responseArray = JSONFactoryUtil.createJSONArray();
 		String departmentVal = "";
-		String conTypeVal = "";
 		JSONObject userMap = null;
 		for (User user : users) {
-			
+
 			String userTypeCF = "User Type";
 			try {
 				userTypeCF = (String) user.getExpandoBridge().getAttribute(userTypeCF);
@@ -50,40 +51,29 @@ public class UserListResourceCommand implements MVCResourceCommand {
 			if((Validator.isNull(userTypeCF))) {
 				continue;
 			}
-			String customFieldName = "Department";
+			String customFieldName = "department";
 			try {
-			departmentVal = (String) user.getExpandoBridge().getAttribute(customFieldName);
-			}catch (Exception e) {
-				// TODO: handle exception
-			}
-			String consultantType = "Consultant Type";
-			try {
-				conTypeVal = (String) user.getExpandoBridge().getAttribute(consultantType);
+				departmentVal = (String) user.getExpandoBridge().getAttribute(customFieldName);
 			} catch (Exception e) {
 				// TODO: handle exception
 			}
+
+			long orgId=0;
+			try {
+				Organization org = OrganizationLocalServiceUtil.getOrganization(themeDisplay.getCompanyId(), departmentVal);
+				 orgId = org.getOrganizationId();
+			}catch(Exception e){}
 			userMap = JSONFactoryUtil.createJSONObject();
 			userMap.put("name", user.getFirstName() + " " + user.getLastName());
 			userMap.put("department", Validator.isNotNull(departmentVal) ? departmentVal : "");
-			userMap.put("jobTitle", user.getJobTitle());
-			userMap.put("conTypeVal", Validator.isNotNull(conTypeVal) ? conTypeVal : "");
-			System.out.println("User-----Inside-------"+user.getFirstName());
-			try {
-				userMap.put("jobTitle", user.getOrganizations());
-			} catch (PortalException e) {
-				userMap.put("jobTitle", "");
-			}
-			if (user.getUserGroups().size() > 0) {
-				userMap.put("userGroup", user.getUserGroups());
-			}
+			userMap.put("departmentId", orgId);
 			if (user.getRoles().size() > 0) {
 				userMap.put("role", user.getRoles());
 			}
 			userMap.put("email", user.getEmailAddress());
 			userMap.put("userId", user.getUserId());
-			
+
 			responseArray.put(userMap);
-			System.out.println("User-----Inside-------"+user.getFirstName());
 		}
 		JSONObject jsonFeed = JSONFactoryUtil.createJSONObject();
 
@@ -95,8 +85,5 @@ public class UserListResourceCommand implements MVCResourceCommand {
 		}
 		return false;
 	}
-
-	@Reference
-	ComNhoFileTrackingCommonsUtil comNhoFileTrackingCommonsUtil;
 
 }
