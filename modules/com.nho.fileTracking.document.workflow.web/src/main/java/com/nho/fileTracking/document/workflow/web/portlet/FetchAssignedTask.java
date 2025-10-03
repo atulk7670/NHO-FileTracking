@@ -152,6 +152,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
 
                             jsonTask.put("fileEntryId", fileEntry.getFileEntryId());
                             jsonTask.put("documentName", fileEntry.getTitle());
+                            jsonTask.put("documentDescription", fileEntry.getDescription());
                             jsonTask.put("previewUrl", "/documents/" + fileEntry.getGroupId() + "/" + fileEntry.getFolderId() + "/" + fileEntry.getTitle());
 
                         } catch (Exception e) {
@@ -337,14 +338,19 @@ public class FetchAssignedTask implements MVCResourceCommand {
                     // Build sentence
                     String sentence;
                     String formattedComment = "[Comment: " + log.getComment() + "]";
-
-                    if (i == 0) {
+                    
+                    if ("TASK_COMPLETION".equals(log.getType())) {
+                        sentence = "Approved";
+                        targetAssigneeName = "None";
+                    }else if (i == 0) {
                         // First log = task creation
-                        sentence = logUserName + " created the task. " + formattedComment;
+						/* sentence = logUserName + " created the task. " + formattedComment; */
+                        sentence = logUserName + " created the task. ";
                     } else {
-                        sentence = logUserName + " assigned the task to " + targetAssigneeName +
-                                   ". Previous assignee was " + (previousAssigneeName != null ? previousAssigneeName : "None") +
-                                   ". " + formattedComment;
+//                        sentence = logUserName + " assigned the task to " + targetAssigneeName +
+//                                   ". Previous assignee was " + (previousAssigneeName != null ? previousAssigneeName : "None") +
+//                                   ". " + formattedComment;
+                        sentence = logUserName + " assigned the task to " + targetAssigneeName;
                     }
 
                     logObj.put("sentence", sentence);

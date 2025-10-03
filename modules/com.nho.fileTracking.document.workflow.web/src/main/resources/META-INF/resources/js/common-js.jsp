@@ -7,9 +7,15 @@
 <%if(friendlyURL=="document-workflow") {%>
 <script>
 
+function handleUpload(){
+    const fileInputId = "document-file";
+    const docName = document.getElementById("document-name").value.trim();
+    const docDesc = document.getElementById("document-description").value.trim();
+     uploadDocuments(fileInputId,docName,docDesc);
+}
+  
 //upload a document
-async function uploadDocuments(inputId) {
-	debugger;
+async function uploadDocuments(inputId,docName,docDesc) {
 	  const input = document.getElementById(inputId);
 	  const file = input.files[0];
 
@@ -37,16 +43,15 @@ async function uploadDocuments(inputId) {
 	  const { finalName, baseName } = generateSafeFileName(file);
 	  const renamedFile = new File([file], finalName, { type: file.type });
 	  
-
+	  const metadata = {
+		        title: docName,  
+		        description: docDesc,
+		    };
 
 	  // Step 2: Prepare FormData
 	  const formData = new FormData();
 	  formData.append("file", renamedFile);
-	  formData.append("title", safeFileName);
-	  formData.append("description", "This is NHO Documents For Approval");
-	  formData.append("fileName", safeFileName);
-	  formData.append("folderId", folderId);
-	  formData.append("repositoryId", groupId);
+	  formData.append("document", JSON.stringify(metadata));
 
 	  console.log(" FormData ready to be uploaded");
 
@@ -92,7 +97,6 @@ async function uploadDocuments(inputId) {
 
 	//getting a folder name
 async function getFolderIdByName(groupId, folderName) {
-	debugger;
 	  console.log("Fetching folder ID for:", folderName);
 	  const url1 = "/o/headless-delivery/v1.0/sites/" + groupId + "/document-folders";
 	  const response = await fetch(url1,
@@ -162,13 +166,11 @@ $(document).ready(function () {
 });
 
 function fetchAssignedFiles() {
-	debugger;
     $.ajax({
         type: "GET",
         url: "${fetchAssignedFilesURL}",
         data: {},
         success: function (data) {
-        	debugger;
             try {
                 // Remove JSON.parse
                 var parsedData = data; // data is already an object/array
@@ -208,10 +210,18 @@ function fetchAssignedFiles() {
                             '</button>' +
                         '</div>';
 
-                    } else if (status === "Rejected") {
+                    }else if (status === "Rejected") {
                         actions = 
                             '<div class="dt-actions">' +
-                                '<button class="dt-action-btn reupload" title="Re-upload" style="margin-left: 8px;" onclick="openReuploadDialog(this,' + task.taskId + ',' + task.fileEntryId + ')"><i class="fas fa-upload"></i> Re-upload</button>' +
+                                '<button class="dt-action-btn reupload" title="Re-upload" style="margin-left: 8px;" ' +
+                                'onclick="openReuploadDialog(this,' + 
+                                    task.taskId + ',' + 
+                                    task.fileEntryId + ',\'' + 
+                                    task.documentName.replace(/'/g, "\\'") + '\',\'' + 
+                                    task.documentDescription.replace(/'/g, "\\'") + 
+                                '\')">' +
+                                    '<i class="fas fa-upload"></i> Re-upload' +
+                                '</button>' +
                             '</div>';
                     } else if (status === "Approved") {
                         actions = '<span class="badge badge-success">Approved</span>';
@@ -289,7 +299,6 @@ $(document).on("click", "#confirmAssignButton", function () {
 	
 	
 	function updateDocumentStatus(fileEntryId,taskId, action,assignUserId,comment) {
-		debugger;
     $.ajax({
         type: "POST",
         url: "${updateDocumentStatusUrl}",
@@ -301,7 +310,6 @@ $(document).on("click", "#confirmAssignButton", function () {
             "<portlet:namespace/>comment": comment
         },
         success: function(response) {
-        	debugger;
         	 try {
                  // If response is string, parse it
                  if (typeof response === "string") {
@@ -323,7 +331,6 @@ $(document).on("click", "#confirmAssignButton", function () {
 }
 	
  $(document).on("change", "#departmentDropdown", function() {
-	 debugger;
         var orgId = $(this).val();
         populateUsers(orgId); 
     });
@@ -331,7 +338,6 @@ $(document).on("click", "#confirmAssignButton", function () {
  function populateUsers(orgId) {
 	  var $userDropdown = $("#assignUserDropdown"); // define here
 	  $userDropdown.empty().append('<option value="">-- Select User --</option>');
-	debugger;
 		 $.ajax({
 		     type: "POST",
 		     url: "${populateUsersUrl}",
@@ -339,7 +345,6 @@ $(document).on("click", "#confirmAssignButton", function () {
 		         "<portlet:namespace/>orgId": orgId,
 		     },
 		     success: function(users) {
-		     	debugger;
 		     	  if (typeof users === "string") {
 		                users = JSON.parse(users);
 		            }
@@ -357,7 +362,7 @@ $(document).on("click", "#confirmAssignButton", function () {
  
  
  
- function openReuploadDialog(button,taskId, fileEntryId) {
+ function openReuploadDialog(button,taskId, fileEntryId,documentName,description) {
 	    // Create a unique input ID per task
 	    const inputId = "reupload_" + taskId;
 
@@ -378,7 +383,7 @@ $(document).on("click", "#confirmAssignButton", function () {
 	            try {
 	                // Call your upload function here (can reuse uploadDocuments or new logic)
 	                console.log("Selected file for re-upload:", file);
-	                await reuploadDocumentFile(file, taskId, fileEntryId);
+	                await reuploadDocumentFile(file, taskId, fileEntryId,documentName,description);
 
 	                // Clear input value
 	                input.value = "";
@@ -396,8 +401,7 @@ $(document).on("click", "#confirmAssignButton", function () {
 	    input.click();
 	}
 
- async function reuploadDocumentFile(file, taskId, fileEntryId) {
-	    debugger;
+ async function reuploadDocumentFile(file, taskId, fileEntryId,documentName,description) {
 	    if (!file) {
 	        alert("Please choose a file to re-upload.");
 	        return;
@@ -411,9 +415,9 @@ $(document).on("click", "#confirmAssignButton", function () {
 
 	    // Optional metadata
 	    const metadata = {
-	        title: finalName,  // use safe file name as title
+	        title: documentName,  // use safe file name as title
 	        fileName: finalName, 
-	        description: "This document has been re-uploaded after rejection for task " + taskId,
+	        description: description,
 	    };
 
 	    // Prepare FormData
@@ -461,37 +465,44 @@ $(document).on("click", "#confirmAssignButton", function () {
 	    }
 	}
  function showHistory(history) {
-	    var tbody = $('#historyTable tbody');
-	    tbody.empty();
+	    var taskInfoBody = $('#taskInfoBody');
+	    var logsTbody = $('#logsTable tbody');
+
+	    taskInfoBody.empty();
+	    logsTbody.empty();
 
 	    history.forEach(function(task) {
-	        // Sort logs by createDate ascending
-	        task.logs.sort((a, b) => new Date(a.createDate) - new Date(b.createDate));
-
-	        var logsHTML = '<ul>';
-	        task.logs.forEach(function(log) {
-	            // Use the pre-built sentence from backend
-	            var sentence = log.sentence || '';
-	            var dateStr = log.createDate ? new Date(log.createDate).toLocaleString() : '-';
-
-	            logsHTML += '<li>' + sentence + '<br/><small>' + dateStr + '</small></li>';
-	        });
-	        logsHTML += '</ul>';
-
-	        var row = '<tr>' +
+	        // Task Info ek hi row
+	        var taskRow = '<tr>' +
 	            '<td>' + (task.taskId || '-') + '</td>' +
-	            '<td>' + (task.performedByName || task.performedBy) + '</td>' +
+	            '<td>' + (task.performedByName || task.performedBy || '-') + '</td>' +
 	            '<td>' + (task.completedOn ? new Date(task.completedOn).toLocaleString() : '-') + '</td>' +
-	            '<td>' + (task.assignees.map(a => a.assigneeName || a.assigneeId).join(', ')) + '</td>' +
-	            '<td>' + logsHTML + '</td>' +
 	            '</tr>';
+	        taskInfoBody.append(taskRow);
 
-	        tbody.append(row);
+	        // Logs rows
+	        task.logs.sort((a, b) => new Date(a.createDate) - new Date(b.createDate));
+	        task.logs.forEach(function(log) {
+	            var dateStr = log.createDate ? new Date(log.createDate).toLocaleString() : '-';
+	            var action = log.sentence || '-';
+	            var prevAssignee = log.previousAssigneeName || '-';
+	            var newAssignee = log.targetAssigneeName || '-';
+	            var comment = log.comment || '-';
+
+	            var logRow = '<tr>' +
+	                '<td>' + dateStr + '</td>' +
+	                '<td>' + action + '</td>' +
+	                '<td>' + prevAssignee + '</td>' +
+	                '<td>' + newAssignee + '</td>' +
+	                '<td>' + comment + '</td>' +
+	                '</tr>';
+
+	            logsTbody.append(logRow);
+	        });
 	    });
 
 	    $('#historyModal').modal('show');
 	}
-
 
 </script>
 
@@ -503,7 +514,6 @@ $(document).on("click", "#confirmAssignButton", function () {
 //for assigning a task
 
 function assigneTaskForWorkflow(fileEntryId, userId,comment){
-	   debugger;
 	    $.ajax({
 	        type: "POST",
 	        url: "${assigneTaskForWorkflowURL}",

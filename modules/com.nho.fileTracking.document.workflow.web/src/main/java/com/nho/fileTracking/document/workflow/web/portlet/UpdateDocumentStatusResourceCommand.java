@@ -118,7 +118,7 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
                             themeDisplay.getUserId(),
                             taskId,
                             "final-approve",
-                            "Approved by userId: " + themeDisplay.getUserId(),
+                            "Approved by " + themeDisplay.getUser().getFullName(),
                             new HashMap<>()
                     );
                 } else if ("reject".equalsIgnoreCase(action)) {

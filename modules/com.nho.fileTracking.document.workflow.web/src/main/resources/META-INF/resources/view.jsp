@@ -566,7 +566,7 @@ textarea.form-control {
         <p class="file-hint">Supports: PDF, DOC, DOCX, TXT</p>
       </div>
       
-      <button type="submit">
+      <button id="upload-btn" type="button" onclick="handleUpload()">
         <span>Upload Document</span>
         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
@@ -728,26 +728,44 @@ textarea.form-control {
         <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
   <span class="material-symbols-outlined">close</span>
 </button>
-
-
       </div>
       <div class="modal-body">
-        <table class="table table-bordered" id="historyTable">
+
+        <!-- Task Info Table -->
+        <table class="table table-bordered">
           <thead>
             <tr>
               <th>Task ID</th>
               <th>Uploaded By</th>
               <th>Completed On</th>
-              <th>Assignees</th>
-              <th>Logs</th>
+            </tr>
+          </thead>
+          <tbody id="taskInfoBody"></tbody>
+        </table>
+
+        <!-- Logs Table -->
+        <br>
+        <h6>History</h6>
+        <table class="table table-striped" id="logsTable">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Action</th>
+              <th>Previous Assignee</th>
+              <th>New Assignee</th>
+              <th>Comment</th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
+
       </div>
     </div>
   </div>
 </div>
+
+
+
 <%} %>
 
 
