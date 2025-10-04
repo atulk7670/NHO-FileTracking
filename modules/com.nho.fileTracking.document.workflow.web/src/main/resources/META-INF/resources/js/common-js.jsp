@@ -7,11 +7,13 @@
 <%if(friendlyURL=="document-workflow") {%>
 <script>
 
-function handleUpload(){
+function handleUpload(event){
+	event.preventDefault();
     const fileInputId = "document-file";
     const docName = document.getElementById("document-name").value.trim();
     const docDesc = document.getElementById("document-description").value.trim();
-     uploadDocuments(fileInputId,docName,docDesc);
+    uploadDocuments(fileInputId,docName,docDesc);
+    return false; 
 }
   
 //upload a document

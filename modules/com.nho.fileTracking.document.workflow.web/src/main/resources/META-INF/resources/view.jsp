@@ -549,7 +549,7 @@ textarea.form-control {
       <p class="subtitle">Add your document to the workflow system</p>
     </div>
     
-    <form>
+     <form id="uploadForm" onsubmit="return handleUpload(event)">
       <div class="form-group">
         <label for="document-name">Document Name</label>
         <input type="text" id="document-name" placeholder="Enter document name" required>
@@ -557,16 +557,16 @@ textarea.form-control {
       
       <div class="form-group">
         <label for="document-description">Description</label>
-        <textarea id="document-description" placeholder="Add a brief description of your document"></textarea>
+        <textarea id="document-description" placeholder="Add a brief description of your document" required></textarea>
       </div>
       
       <div class="form-group">
         <label for="document-file">Select Document</label>
-        <input type="file" id="document-file">
+        <input type="file" id="document-file" required>
         <p class="file-hint">Supports: PDF, DOC, DOCX, TXT</p>
       </div>
       
-      <button id="upload-btn" type="button" onclick="handleUpload()">
+       <button id="upload-btn" type="submit">
         <span>Upload Document</span>
         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
