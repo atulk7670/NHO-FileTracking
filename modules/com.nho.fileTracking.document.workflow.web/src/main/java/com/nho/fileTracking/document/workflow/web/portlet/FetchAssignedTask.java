@@ -40,6 +40,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.stream.Collectors;
 
 import javax.portlet.PortletException;
@@ -238,6 +239,9 @@ public class FetchAssignedTask implements MVCResourceCommand {
     
     public JSONArray getWorkflowActivityHistory(long fileEntryId, long taskId) {
         JSONArray historyArray = JSONFactoryUtil.createJSONArray();
+        
+        SimpleDateFormat sdf = new SimpleDateFormat("dd-MMM-yyyy hh:mm a");
+        sdf.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
 
         try {
             //  Fetch KaleoInstance for the DLFileEntry
@@ -272,8 +276,11 @@ public class FetchAssignedTask implements MVCResourceCommand {
                 String performedByName = performedByUser != null ? performedByUser.getFullName() : String.valueOf(token.getUserId());
                 taskObj.put("performedBy", token.getUserId());
                 taskObj.put("performedByName", performedByName);
-                taskObj.put("completedOn", token.getCompletionDate());
-
+                if (token.getCompletionDate() != null) {
+                    taskObj.put("completedOn", sdf.format(token.getCompletionDate()));
+                } else {
+                    taskObj.put("completedOn", ""); 
+                }
                 // Fetch assignees
                 DynamicQuery assignmentQuery = KaleoTaskAssignmentInstanceLocalServiceUtil.dynamicQuery();
                 assignmentQuery.add(RestrictionsFactoryUtil.eq("kaleoTaskInstanceTokenId", token.getKaleoTaskInstanceTokenId()));
@@ -352,13 +359,15 @@ public class FetchAssignedTask implements MVCResourceCommand {
 //                                   ". " + formattedComment;
                         sentence = logUserName + " assigned the task to " + targetAssigneeName;
                     }
+                    
+                    Date createDate = log.getCreateDate();
 
                     logObj.put("sentence", sentence);
                     logObj.put("previousAssigneeName", previousAssigneeName != null ? previousAssigneeName : "None");
                     logObj.put("targetAssigneeName", targetAssigneeName);
                     logObj.put("action", log.getType());
                     logObj.put("comment", log.getComment());
-                    logObj.put("createDate", log.getCreateDate());
+                    logObj.put("createDate", sdf.format(createDate));
 
                     // Update previous assignee for next iteration
                     previousAssigneeName = targetAssigneeName;
