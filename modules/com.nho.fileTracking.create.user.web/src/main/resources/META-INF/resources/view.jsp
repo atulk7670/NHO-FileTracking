@@ -853,7 +853,7 @@ function gettingUserList() {
 	});
 }
 async function editRow(button, userId) {
-	debugger;
+
 	fetchingRole("edit");
 	fetchingDepartments("edit"); 
     var row = $(button).closest("tr");
