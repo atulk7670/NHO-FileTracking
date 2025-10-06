@@ -7,9 +7,6 @@
 <portlet:resourceURL var="gettingUserList" id="/getting/user/list"></portlet:resourceURL>
 <portlet:resourceURL var="editUserDetails" id="/edit/user/details"></portlet:resourceURL>
 <portlet:resourceURL var="deleteUser" id="/delete/user"></portlet:resourceURL>
-
-<script src="https://cdn.datatables.net/2.2.2/js/dataTables.js"></script>
-
 <style>
 .top-image-intro {
     display: flex;
@@ -33,18 +30,6 @@
     margin: 0;
     position: relative;
     padding-bottom: 15px;
-}
-
-.heading-top h2:after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    height: 4px;
-    background: linear-gradient(90deg, #2c5aa0, #4a8ad4);
-    border-radius: 2px;
 }
 
 .user-management {
@@ -705,9 +690,12 @@ function addingUser() {
 						$("#role").append(option);
 					});
 				}
-				$('#role').select2({
-					allowClear: true
-				});
+				if (!$('#role').hasClass('select2-hidden-accessible')) {
+					$('#role').select2({
+						allowClear: true
+					});
+				}
+
 			},
 			error : function(data) {
 				console.error("Error fetching roles", data);
@@ -865,6 +853,7 @@ function gettingUserList() {
 	});
 }
 async function editRow(button, userId) {
+	debugger;
 	fetchingRole("edit");
 	fetchingDepartments("edit"); 
     var row = $(button).closest("tr");
@@ -896,9 +885,11 @@ async function editRow(button, userId) {
     var roleArray = roleIdsStr.length > 0 ? roleIdsStr.split(',').map(item => item.trim()) : [];
     $('#edit-role').val(roleArray).trigger('change');
     $('#editUserModal').on('shown.bs.modal', function () {
-        $('#edit-role').select2({
-            dropdownParent: $('#editUserModal')
-        });
+    	if (!$('#edit-role').hasClass('select2-hidden-accessible')) {
+    	    $('#edit-role').select2({
+    	        dropdownParent: $('#editUserModal')
+    	    });
+    	}
     });
 }
 function editUser(){

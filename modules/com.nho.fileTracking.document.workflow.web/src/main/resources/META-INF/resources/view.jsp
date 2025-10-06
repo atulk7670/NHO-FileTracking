@@ -3,7 +3,6 @@
 <%@page import="com.liferay.portal.kernel.model.Organization"%>
 <%@ include file="/init.jsp" %>
 <%@ include file="/js/common-js.jsp"%>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
 <!-- DataTables CSS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.dataTables.css">
 <!-- DataTables CDN -->
@@ -216,31 +215,58 @@
 }
 
 /* ---------------------------------------------------------- modal and datatable css ------------------------------------------------------------ */
-.dt-actions{
- display:flex;
- gap:6px;
+.dt-actions {
+    display: flex;
 }
+
 .dt-action-btn {
-    background: none;
     border: none;
+    background: transparent;
     cursor: pointer;
-}
-/* Specific colors for each action */
-.dt-action-btn.approve .material-symbols-outlined {
-    color: green;
+    transition: all 0.2s ease;
+    text-wrap-mode: nowrap;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap:8px;
 }
 
-.dt-action-btn.reject .material-symbols-outlined {
-    color: red;
+.dt-action-btn i {
+    font-size: 18px;
+    transition: inherit;
 }
 
-.dt-action-btn.assign .material-symbols-outlined {
-    color: black;
+.dt-action-btn.approve:hover {
+    background: #dcfce7;
+    color: #16a34a;
+    transform: translateY(-2px);
 }
-.material-symbols-outlined{
-line-height:normal;
-font-size:25px;
+
+.dt-action-btn.approve:hover i {
+    color: #16a34a;
 }
+
+.dt-action-btn.reject:hover {
+    background: #fee2e2;
+    color: #dc2626;
+    transform: translateY(-2px);
+}
+
+.dt-action-btn.reject:hover i {
+    color: #dc2626;
+}
+
+.dt-action-btn.assign:hover {
+    background: #dbeafe;
+    color: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.dt-action-btn.assign:hover i {
+    color: #1d4ed8;
+}
+
 .history-btn {
  background: none !important;
   border: none !important;
@@ -612,7 +638,7 @@ textarea.form-control {
       <div class="modal-header">
         <img src="/documents/d/guest/nho-logo-1" alt="Logo" class="modal-logo" height="55">
         <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-  <span class="material-symbols-outlined">close</span>
+ <span><i class="fas fa-xmark"></i></span>
 </button>
 
 
@@ -642,7 +668,7 @@ textarea.form-control {
       <div class="modal-header">
         <img src="/documents/d/guest/nho-logo-1" alt="Logo" class="modal-logo" height="55">
        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-  <span class="material-symbols-outlined">close</span>
+ <span><i class="fas fa-xmark"></i></span>
 </button>
 
       </div>
@@ -666,7 +692,7 @@ textarea.form-control {
 			<div class="modal-header">
 			<img src="/documents/d/guest/nho-logo-1" alt="Logo" class="modal-logo" height="55">
         <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-          <span class="material-symbols-outlined">close</span>
+         <span><i class="fas fa-xmark"></i></span>
         </button>
 			</div>
 			<div class="modal-body">
@@ -726,7 +752,7 @@ textarea.form-control {
       <div class="modal-header">
         <h5 class="modal-title" id="historyModalLabel">Workflow History</h5>
         <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-  <span class="material-symbols-outlined">close</span>
+ <span><i class="fas fa-xmark"></i></span>
 </button>
       </div>
       <div class="modal-body">
