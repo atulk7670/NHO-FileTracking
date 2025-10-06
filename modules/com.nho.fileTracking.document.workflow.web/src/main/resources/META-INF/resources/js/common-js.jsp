@@ -3,6 +3,8 @@
 <portlet:resourceURL var="updateDocumentStatusUrl" id="update/document/status"></portlet:resourceURL>
 <portlet:resourceURL var="populateUsersUrl" id="populate/user/url"></portlet:resourceURL>
 <portlet:resourceURL var="reuploadDocumentFileUrl" id="reupload/document/url"></portlet:resourceURL>
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
 <%if(friendlyURL=="document-workflow") {%>
 <script>
@@ -191,7 +193,10 @@ function fetchAssignedFiles() {
                     var roles = task.roles || "Not Available";
                     var status = task.status || "Pending";
                    /*  var comments = task.comments || ""; */
-                    var historyBtn = '<button class="btn btn-info btn-sm history-btn" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'> <span class="material-symbols-outlined">history</span> History</button>';
+                    var historyBtn = '<button class="btn btn-info btn-sm history-btn" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'> ' +
+    '<i class="fas fa-hourglass-half"></i> History' +
+'</button>';
+
 
                     var preview = '<a href="' + task.previewUrl + '" target="_blank" style="color: inherit; text-decoration: none;">Preview</a>';
 
@@ -202,29 +207,30 @@ function fetchAssignedFiles() {
                         actions = 
                         	'<div class="dt-actions">' +
                             '<button class="dt-action-btn approve" title="Approve" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<span class="material-symbols-outlined">check_circle</span>' +
+                                '<i class="fas fa-check-circle"></i>' +
                             '</button>' +
                             '<button class="dt-action-btn reject" title="Reject" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<span class="material-symbols-outlined">cancel</span>' +
+                                '<i class="fas fa-times-circle"></i>' +
                             '</button>' +
                             '<button class="dt-action-btn assign" title="Assign To" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<span class="material-symbols-outlined">person_add</span>' +
+                                '<i class="fas fa-user-plus"></i>' +
                             '</button>' +
                         '</div>';
 
+
                     }else if (status === "Rejected") {
                         actions = 
-                            '<div class="dt-actions">' +
-                                '<button class="dt-action-btn reupload" title="Re-upload" style="margin-left: 8px;" ' +
-                                'onclick="openReuploadDialog(this,' + 
-                                    task.taskId + ',' + 
-                                    task.fileEntryId + ',\'' + 
-                                    task.documentName.replace(/'/g, "\\'") + '\',\'' + 
-                                    task.documentDescription.replace(/'/g, "\\'") + 
-                                '\')">' +
-                                    '<i class="fas fa-upload"></i> Re-upload' +
-                                '</button>' +
-                            '</div>';
+                        	'<div class="dt-actions">' +
+                            '<button class="dt-action-btn reupload" title="Re-upload" ' +
+                            'onclick="openReuploadDialog(this,' +
+                                task.taskId + ',' +
+                                task.fileEntryId + ',\'' +
+                                task.documentName.replace(/'/g, "\\'") + '\',\'' +
+                                task.documentDescription.replace(/'/g, "\\'") +
+                            '\')">' +
+                                '<i class="fas fa-cloud-upload-alt"></i> Re-upload' +
+                            '</button>' +
+                        '</div>';
                     } else if (status === "Approved") {
                         actions = '<span class="badge badge-success">Approved</span>';
                         rowClass = 'approved-row';

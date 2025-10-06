@@ -201,7 +201,6 @@
     border-radius: 4px !important;
     color: #2d3748 !important;
     padding: 2px 8px !important;
-    margin: 2px !important;
 }
 
 .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
