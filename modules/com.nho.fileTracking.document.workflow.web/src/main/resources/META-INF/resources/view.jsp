@@ -5,6 +5,7 @@
 <%@ include file="/js/common-js.jsp"%>
 <!-- DataTables CSS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/2.2.2/css/dataTables.dataTables.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- DataTables CDN -->
 <script src="https://cdn.datatables.net/2.2.2/js/dataTables.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -13,20 +14,24 @@
 <style>
 .upload-container {
   display: flex;
-  max-width: 1366px;
-  margin:10px auto;
+  max-width: 1200px;
+  margin: 20px auto;
   border-radius: 24px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
   font-family: "Inter", "Segoe UI", sans-serif;
   background: white;
   overflow: hidden;
+  min-height: 700px;
 }
 
 .upload-left {
-  width: 45%;
+  flex: 1.2;
   background: linear-gradient(135deg, #0a1f44 0%, #1e3a8a 100%);
-  color: #fff;
-  padding: 20px 60px;
+  padding: 50px 40px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   position: relative;
   overflow: hidden;
 }
@@ -37,7 +42,7 @@
   top: -50%;
   right: -50%;
   width: 100%;
-  height: 100%;
+  height: 200%;
   background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
 }
 
@@ -51,26 +56,81 @@
   margin-bottom: 40px;
 }
 
-.upload-left img {
-  width: 350px;
+.logo {
+  font-size: 28px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.logo i {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 12px;
+  border-radius: 12px;
 }
 
 .upload-left h3 {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
   margin-bottom: 20px;
+  line-height: 1.2;
 }
 
 .upload-left p {
   font-size: 16px;
   line-height: 1.6;
   opacity: 0.9;
-  margin-bottom: 30px;
+  margin-bottom: 40px;
+  max-width: 350px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.feature i {
+  font-size: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.feature-text h4 {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.feature-text p {
+  font-size: 14px;
+  opacity: 0.8;
+  margin: 0;
 }
 
 .upload-right {
-  width: 55%;
-  padding: 60px 50px;
+  flex: 1.2;
+  padding: 50px 40px;
   background: #ffffff;
 }
 
@@ -90,7 +150,7 @@
   text-align: center;
   color: #64748b;
   margin-bottom: 40px;
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .form-group {
@@ -130,7 +190,7 @@
   min-height: 120px;
 }
 
-.upload-right input[type="file"] {
+.file-upload-area {
   width: 100%;
   padding: 40px 30px;
   border: 2px dashed #cbd5e1;
@@ -139,35 +199,35 @@
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: center;
+  position: relative;
 }
 
-.upload-right input[type="file"]:hover {
+.file-upload-area:hover {
   border-color: #3b82f6;
   background: #f0f9ff;
 }
 
-.upload-right input[type="file"]::file-selector-button {
-  background: linear-gradient(135deg, #0a1f44 0%, #1e3a8a 100%);
-  color: white;
-  padding: 12px 28px;
-  border: none;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-right: 15px;
+.file-upload-area i {
+  font-size: 48px;
+  color: #64748b;
+  margin-bottom: 15px;
 }
 
-.upload-right input[type="file"]::file-selector-button:hover {
-  background: linear-gradient(135deg, #1e3a8a 0%, #0a1f44 100%);
+.file-upload-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0a1f44;
+  margin-bottom: 10px;
+}
+
+.file-upload-text span {
+  color: #3b82f6;
+  text-decoration: underline;
 }
 
 .file-hint {
-  font-size: 13px;
+  font-size: 14px;
   color: #64748b;
-  margin-top: 8px;
-  text-align: center;
 }
 
 .upload-right button {
@@ -191,8 +251,60 @@
 .upload-right button:hover {
   background: linear-gradient(135deg, #1e3a8a 0%, #0a1f44 100%);
   transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
+ .upload-right input[type="file"]:hover {
+  border-color: #3b82f6;
+  background: #f0f9ff;
+}
+
+.upload-right input[type="file"]::file-selector-button {
+  background: linear-gradient(135deg, #0a1f44 0%, #1e3a8a 100%);
+  color: white;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-right: 15px;
+}
+
+.upload-right input[type="file"]::file-selector-button:hover {
+  background: linear-gradient(135deg, #1e3a8a 0%, #0a1f44 100%);
+  transform: translateY(-1px);
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .upload-container {
+    flex-direction: column;
+  }
+  
+  .upload-left, .upload-right {
+    width: 100%;
+  }
+  
+  .upload-left {
+    padding: 40px 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .upload-left, .upload-right {
+    padding: 30px 20px;
+  }
+  
+  .upload-left h3 {
+    font-size: 26px;
+  }
+  
+  .upload-right h2 {
+    font-size: 26px;
+  }
+}
 @media (max-width: 768px) {
   .upload-container {
     flex-direction: column;
@@ -562,10 +674,37 @@ textarea.form-control {
   <div class="upload-left">
     <div class="left-content">
       <div class="logo-container">
-        <img src="/documents/d/guest/nho-logo-1" alt="Company Logo">
+        <div class="logo">
+          <i class="fas fa-file-contract"></i>
+          DocFlow
+        </div>
       </div>
-      <h3>Document Workflow</h3>
-      <p>Upload, organize, and manage your documents with our streamlined workflow system.</p>
+      <h3>Streamline Your Document Workflow</h3>
+      <p>Upload, organize, and manage your documents with our intuitive workflow system designed for productivity.</p>
+      
+      <div class="features">
+        <div class="feature">
+          <i class="fas fa-shield-alt"></i>
+          <div class="feature-text">
+            <h4>Secure Storage</h4>
+            <p>Your documents are encrypted and securely stored</p>
+          </div>
+        </div>
+        <div class="feature">
+          <i class="fas fa-bolt"></i>
+          <div class="feature-text">
+            <h4>Fast Processing</h4>
+            <p>Quick upload and processing of all your files</p>
+          </div>
+        </div>
+        <div class="feature">
+          <i class="fas fa-sync-alt"></i>
+          <div class="feature-text">
+            <h4>Automated Workflow</h4>
+            <p>Documents are automatically routed to the right teams</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   
@@ -575,7 +714,7 @@ textarea.form-control {
       <p class="subtitle">Add your document to the workflow system</p>
     </div>
     
-     <form id="uploadForm" onsubmit="return handleUpload(event)">
+    <form id="uploadForm" onsubmit="return handleUpload(event)">
       <div class="form-group">
         <label for="document-name">Document Name</label>
         <input type="text" id="document-name" placeholder="Enter document name" required>
@@ -588,17 +727,17 @@ textarea.form-control {
       
       <div class="form-group">
         <label for="document-file">Select Document</label>
-        <input type="file" id="document-file" required>
-        <p class="file-hint">Supports: PDF, DOC, DOCX, TXT</p>
+        <div class="file-upload-area" onclick="document.getElementById('document-file').click()">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <div class="file-upload-text">Drag & drop files or <span>browse</span></div>
+          <p class="file-hint">Supports: PDF, DOC, DOCX, TXT</p>
+          <input type="file" id="document-file" required>
+        </div>
       </div>
       
-       <button id="upload-btn" type="submit">
+      <button id="upload-btn" type="submit">
         <span>Upload Document</span>
-        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-          <line x1="12" y1="11" x2="12" y2="17"></line>
-          <line x1="9" y1="14" x2="15" y2="14"></line>
-        </svg>
+        <i class="fas fa-arrow-up"></i>
       </button>
     </form>
   </div>
