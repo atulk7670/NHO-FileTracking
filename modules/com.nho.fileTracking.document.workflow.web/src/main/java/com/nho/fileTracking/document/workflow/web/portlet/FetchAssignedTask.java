@@ -347,19 +347,8 @@ public class FetchAssignedTask implements MVCResourceCommand {
                     String formattedComment = "[Comment: " + log.getComment() + "]";
                     
                     if ("TASK_COMPLETION".equals(log.getType())) {
-                    	try {
-                    	 DLFileVersion dlFileVersion = DLFileVersionLocalServiceUtil.getDLFileVersion(fileEntryId);
-                    	 long fileEntrId = dlFileVersion.getFileEntryId();
-                    	 DLFileEntry dlFileEntry = DLFileEntryLocalServiceUtil.getDLFileEntry(fileEntrId);
-                    	 long userId = dlFileEntry.getUserId();
-                    	 User user = UserLocalServiceUtil.getUser(userId);
-                    	 String creatorName = user.getFullName();
-                         sentence = logUserName + " assigned the task to " + creatorName;
-                         targetAssigneeName = creatorName;
-                    	}catch(Exception e) {
                 		 sentence = logUserName + " Completed the task " ;
                          targetAssigneeName = "None";
-                    	}
                     }else if (i == 0) {
                         // First log = task creation
 						/* sentence = logUserName + " created the task. " + formattedComment; */
