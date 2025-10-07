@@ -140,6 +140,12 @@ var assignRowReference = null;
 var assignId = null;
 var assignFileEntryId=null;
 
+var reuploadRowReference = null;
+var reuploadId = null;
+var reuploadFileEntryId=null;
+var reuploadDocumentName=null;
+var reuploadDocumentDescription=null;
+
 
 /* $(document).on("click", ".hidePopup", function () {
     $("#approveModal").modal("hide");
@@ -288,6 +294,14 @@ function assignRow(button, id,fileEntryId) {
 	assignRowReference = $(button).closest("tr");
     $('#assignModal').modal('show');
 }
+function openReuploadDialog(button, id,fileEntryId,documentName, documentDescription) {
+	reuploadId = id;
+	reuploadFileEntryId = fileEntryId;
+	reuploadRowReference = $(button).closest("tr");
+	reuploadDocumentName = documentName;
+	reuploadDocumentDescription = documentDescription;
+    $('#reuploadModal').modal('show');
+}
 
 
 $(document).on("click", "#confirmDeleteButton", function () {
@@ -304,6 +318,13 @@ $(document).on("click", "#confirmAssignButton", function () {
 	let comment=$("#assignComment").val();
     if (assignId === null || assignRowReference === null || userId === null || assignFileEntryId === null)return;
     updateDocumentStatus(assignFileEntryId,assignId,"assign",userId,comment);
+});
+$(document).on("click", "#confirmReuploadButton", async function () {
+	 var inputId="reuploadFile";
+	 const input = document.getElementById(inputId);
+	 const file = input.files[0];
+    if (reuploadId === null || reuploadRowReference === null || reuploadDocumentName === null || reuploadFileEntryId === null || reuploadDocumentDescription === null || file === null)return;
+    await reuploadDocumentFile(file, reuploadId, reuploadFileEntryId,reuploadDocumentName,reuploadDocumentDescription);
 });
 
 	
@@ -370,46 +391,6 @@ $(document).on("click", "#confirmAssignButton", function () {
 		 });
 		}
  
- 
- 
- function openReuploadDialog(button,taskId, fileEntryId,documentName,description) {
-	    // Create a unique input ID per task
-	    const inputId = "reupload_" + taskId;
-
-	    // Check if input already exists
-	    let input = document.getElementById(inputId);
-	    if (!input) {
-	        input = document.createElement("input");
-	        input.type = "file";
-	        input.id = inputId;
-	        input.style.display = "none";
-	        document.body.appendChild(input);
-
-	        // Attach change event
-	        input.addEventListener("change", async function(event) {
-	            const file = input.files[0];
-	            if (!file) return;
-
-	            try {
-	                // Call your upload function here (can reuse uploadDocuments or new logic)
-	                console.log("Selected file for re-upload:", file);
-	                await reuploadDocumentFile(file, taskId, fileEntryId,documentName,description);
-
-	                // Clear input value
-	                input.value = "";
-
-	                // Refresh table after successful upload
-	                fetchAssignedFiles();
-	            } catch (err) {
-	                console.error("Re-upload failed:", err);
-	                Liferay.Util.openToast({message: "Re-upload failed!", type: 'danger'});
-	            }
-	        });
-	    }
-
-	    // Important: trigger click **directly in response to user click**
-	    input.click();
-	}
 
  async function reuploadDocumentFile(file, taskId, fileEntryId,documentName,description) {
 	    if (!file) {
@@ -533,6 +514,7 @@ function assigneTaskForWorkflow(fileEntryId, userId,comment){
 	            "<portlet:namespace/>comment": comment
 	        },
 	        success: function(response) {
+	        	location.reload();
 	        },
 	        error: function(xhr) {
 	        }
