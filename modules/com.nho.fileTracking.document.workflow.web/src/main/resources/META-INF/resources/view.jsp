@@ -447,10 +447,6 @@
   transform: translateY(-1px);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
-.dms-container .data-table-box thead th,
-.dms-container .data-table-box tbody td {
-  text-align: left;
-}
 
 .dms-container #historyTable {
   border-radius: 6px;
