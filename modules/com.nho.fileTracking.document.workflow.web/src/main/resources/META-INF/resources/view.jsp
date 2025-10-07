@@ -723,7 +723,7 @@ textarea.form-control {
       
       <div class="form-group">
         <label for="document-file">Select Document</label>
-        <div class="file-upload-area" onclick="document.getElementById('document-file').click()">
+        <div class="file-upload-area">
           <i class="fas fa-cloud-upload-alt"></i>
           <div class="file-upload-text">Drag & drop files or <span>browse</span></div>
           <p class="file-hint">Supports: PDF, DOC, DOCX, TXT</p>
@@ -920,6 +920,27 @@ textarea.form-control {
           <tbody></tbody>
         </table>
 
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Re-upload Modal -->
+<div class="modal fade" id="reuploadModal" tabindex="-1" aria-labelledby="reuploadModalLabel" aria-hidden="true" style="display:none;">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <img src="/documents/d/guest/nho-logo-1" alt="Logo" class="modal-logo" height="55">
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h3 class="modal-title">Please choose a file to re-upload</h3>
+        <p class="modal-description">Select the file you want to re-upload below.</p>
+        <input type="file" id="reuploadFile" class="form-control" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn close-btn" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-success" id="confirmReuploadButton">Upload</button>
       </div>
     </div>
   </div>
