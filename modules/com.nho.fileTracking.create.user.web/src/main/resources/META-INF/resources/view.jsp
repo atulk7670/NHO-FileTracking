@@ -461,6 +461,7 @@
                 <div class="select-wrapper">
                     <select class="form-control select2" multiple="multiple" id="role" name="role" required></select>
                 </div>
+                  <span id="role-validation" class="hide error-text">Please select a role</span>
             </div>
             
             <div class="form-group">
@@ -603,10 +604,10 @@ function validatingCaptcha() {
 				fieldValidation();
 				$("#submit-btn").prop('disabled', false);
 			} else {
+				$("#captcha-success-message").removeClass("hide");
 				captchaFlag = true;
 				fieldValidation();
 				$("#captcha-message").addClass("hide");
-				$("#captcha-success-message").removeClass("hide");
 				$("#submit-btn").prop('disabled', false);
 			}
 		},
@@ -646,6 +647,7 @@ function addingUser() {
 				console.log("Response of User :"+response);
 				if(response=="0"){
 					$("#email-validation").addClass("hide");
+					$("#captcha-success-message").addClass("hide");
 					Liferay.Util.openToast({message: "User created successfully", type: 'success'});
 					gettingUserList();
 					$("#email-validation").text("");
@@ -691,9 +693,18 @@ function addingUser() {
 					});
 				}
 				if (!$('#role').hasClass('select2-hidden-accessible')) {
-					$('#role').select2({
-						allowClear: true
-					});
+				    $('#role').select2({
+				        placeholder: "Please Select a role",
+				        allowClear: true,
+				    });
+				}
+
+				if (!$('#edit-role').hasClass('select2-hidden-accessible')) {
+				    $('#edit-role').select2({
+				        placeholder: "Please Select a role",
+				        allowClear: true,
+				        width: "100%"
+				    });
 				}
 
 			},
@@ -712,6 +723,7 @@ function addingUser() {
 			var response = data.APP_DATA;
 			if(type=="edit"){
 				$("#edit-department").empty();
+				$("#edit-department").append('<option value="" selected disabled>Select Departments</option>'); // default
 				$.each(response, function(index, entry) {
 					var option = '<option value="' + entry.organizationId + '">'
 							+ entry.organizationName + '</option>';
@@ -719,7 +731,7 @@ function addingUser() {
 				});
 			}else{
 				$("#department").empty();
-				$("#department").append('<option value="" selected>Select Departments</option>'); // default
+				$("#department").append('<option value="" selected disabled>Select Departments</option>'); // default
 				$.each(response, function(index, entry) {
 					var option = '<option value="' + entry.organizationId + '">'
 							+ entry.organizationName + '</option>';
@@ -752,7 +764,7 @@ function fieldValidation() {
 	}
 	
 	role = $("#role").val();
-	if (!role) {
+	if (!role || role.length === 0) {
 		$("#role-validation").removeClass("hide")
 		submit = false;
 	} else {

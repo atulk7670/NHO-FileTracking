@@ -420,7 +420,7 @@
 <script>
 $(document).ready(function() {
     // Initialize Select2 with proper configuration
-    $('.select2-edit-role').select2({
+   /*  $('.select2-edit-role').select2({
         width: '100%',
         placeholder: "Select roles",
         allowClear: false,
@@ -433,12 +433,14 @@ $(document).ready(function() {
         placeholder: "Select department",
         allowClear: false,
         dropdownParent: $('#editUserModal')
-    });
+    }); */
     
     // Modal hide functionality
     $(".hidePopup").click(function () {
         $("#editUserModal").modal("hide");
         $("#deleteUserModal").modal("hide");
     });
+});
+    
     
 </script>

@@ -82,6 +82,8 @@ async function uploadDocuments(inputId,docName,docDesc) {
 	      assigneTaskForWorkflow(result.id,result.creator.id,"Upload");
 	  	  Liferay.Util.openToast({message: "Document has been uploaded successfully.", type: 'success'});	
 	  	  input.value = "";
+	  	  $("#document-name").val("");
+	  	  $("#document-description").val("");
 	    } else {
 	      const errorText = await response.text();
 	      try {
@@ -484,7 +486,7 @@ $(document).on("click", "#confirmAssignButton", function () {
 	        var taskRow = '<tr>' +
 	            '<td>' + (task.taskId || '-') + '</td>' +
 	            '<td>' + (task.performedByName || task.performedBy || '-') + '</td>' +
-	            '<td>' + (task.completedOn ? new Date(task.completedOn).toLocaleString() : '-') + '</td>' +
+	            '<td>' + (task.completedOn ? new Date(task.completedOn).toLocaleString() : 'Not Available') + '</td>' +
 	            '</tr>';
 	        taskInfoBody.append(taskRow);
 
@@ -531,7 +533,6 @@ function assigneTaskForWorkflow(fileEntryId, userId,comment){
 	            "<portlet:namespace/>comment": comment
 	        },
 	        success: function(response) {
-	        	location.reload();
 	        },
 	        error: function(xhr) {
 	        }
