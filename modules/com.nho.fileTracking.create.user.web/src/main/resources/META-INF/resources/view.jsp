@@ -16,11 +16,6 @@
     margin-bottom: 30px;
 }
 
-.top-image-intro .logo-image-here img {
-    height: 180px;
-    width: 161px;
-    object-fit: contain;
-}
 
 .heading-top h2 {
     font-size: 32px;
@@ -99,7 +94,6 @@
 .user-management .password-box {
     position: relative;
 }
-
 .user-management .eye-icon {
     position: absolute;
     right: 16px;
@@ -247,11 +241,12 @@
 }
 
 .user-management .user-table {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+     background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  padding: 12px;
+  overflow: hidden;
 }
 
 .user-management .user-table:hover {
@@ -260,9 +255,15 @@
 }
 
 .user-management .dataTables_wrapper {
-    padding: 0;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    padding: 16px;
+    overflow: hidden;
 }
 
+/* Table styling */
 .user-management .dt-table {
     width: 100% !important;
     border-collapse: collapse;
@@ -273,11 +274,11 @@
     color: white;
     font-weight: 600;
     padding: 18px 16px;
-    text-align: left;
     border: none;
     font-size: 15px;
     position: relative;
     overflow: hidden;
+    text-align:left;
 }
 
 .user-management .dt-table thead th:after {
@@ -291,21 +292,28 @@
 }
 
 .user-management .dt-table tbody td {
-    padding: 16px;
-    border-bottom: 1px solid #f1f5f9;
-    transition: background-color 0.2s ease;
+     padding: 12px;
+  border-bottom: 1px solid #e9ecef;
+  vertical-align: middle;
+  font-size: 13.5px;
+  text-align: left;
 }
 
 .user-management .dt-table tbody tr {
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
 }
 
 .user-management .dt-table tbody tr:hover {
     background-color: #f8fafc;
-    transform: scale(1.01);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+.dt-container .dt-paging .dt-paging-button.current{
+ border-radius: 10px;
 }
 
+
+/* Actions */
 .user-management .dt-actions {
     display: flex;
     gap: 8px;
@@ -325,6 +333,12 @@
     width: 36px;
     height: 36px;
 }
+
+.user-management .dt-action-btn:hover {
+    background: #e9eff6;
+    color: #1a4f72;
+}
+
 
 .user-management .dt-action-btn.edit:hover {
     background: #dbeafe;
@@ -430,9 +444,6 @@
 <section class="user-management">
     <div class="form-content">
         <div class="top-image-intro">
-            <div class="logo-image-here">
-                <img src="/documents/d/guest/nho-logo-1" alt="NHO Hydrobharat Logo">
-            </div>
             <div class="heading-top">
                 <h2>User Management</h2>
             </div>

@@ -200,13 +200,23 @@ function fetchAssignedFiles() {
                     var department = task.department || "Not Available";
                     var roles = task.roles || "Not Available";
                     var status = task.status || "Pending";
-                   /*  var comments = task.comments || ""; */
+
+                    // Status badges with background colors
+                    var statusBadge = '';
+                    if (status === "Pending") {
+                        statusBadge = '<span class="badge badge-warning" style="background-color: #fff3cd; color: #856404; border: 1px solid #ffeaa7;">Pending</span>';
+                    } else if (status === "Approved") {
+                        statusBadge = '<span class="badge badge-success" style="background-color: #d1f2eb; color: #0d6256; border: 1px solid #a3e4d7;">Approved</span>';
+                    } else if (status === "Rejected") {
+                        statusBadge = '<span class="badge badge-danger" style="background-color: #fadbd8; color: #78281f; border: 1px solid #f5b7b1;">Rejected</span>';
+                    } else {
+                        statusBadge = '<span class="badge badge-secondary">' + status + '</span>';
+                    }
+
                     var historyBtn = '<button class="btn btn-info btn-sm history-btn" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'> ' +
-    '<i class="fas fa-hourglass-half"></i> History' +
-'</button>';
+    					'<i class="fas fa-history"></i> History' + '</button>';
 
-
-                    var preview = '<a href="' + task.previewUrl + '" target="_blank" style="color: inherit; text-decoration: none;">Preview</a>';
+                    var preview = '<a href="' + task.previewUrl + '" target="_blank" style="color: inherit; text-decoration: none;"><i class="fas fa-eye"></i> Preview</a>';
 
                     var actions = '';
                     var rowClass = ''; // For greyed-out rows
@@ -215,16 +225,15 @@ function fetchAssignedFiles() {
                         actions = 
                         	'<div class="dt-actions">' +
                             '<button class="dt-action-btn approve" title="Approve" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<i class="fas fa-check-circle"></i>' +
+                                '<i class="fas fa-check"></i>' +
                             '</button>' +
                             '<button class="dt-action-btn reject" title="Reject" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<i class="fas fa-times-circle"></i>' +
+                                '<i class="fas fa-times"></i>' +
                             '</button>' +
                             '<button class="dt-action-btn assign" title="Assign To" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<i class="fas fa-user-plus"></i>' +
+                                '<i class="fas fa-share-alt"></i>' +
                             '</button>' +
                         '</div>';
-
 
                     }else if (status === "Rejected") {
                         actions = 
@@ -236,11 +245,11 @@ function fetchAssignedFiles() {
                                 task.documentName.replace(/'/g, "\\'") + '\',\'' +
                                 task.documentDescription.replace(/'/g, "\\'") +
                             '\')">' +
-                                '<i class="fas fa-cloud-upload-alt"></i> Re-upload' +
+                                '<i class="fas fa-upload"></i> Re-upload' +
                             '</button>' +
                         '</div>';
                     } else if (status === "Approved") {
-                        actions = '<span class="badge badge-success">Approved</span>';
+                        actions = '<span class="badge badge-success" style="background-color: #d1f2eb; color: #0d6256; border: 1px solid #a3e4d7;">Completed</span>';
                         rowClass = 'approved-row';
                     }
 
@@ -253,8 +262,7 @@ function fetchAssignedFiles() {
                         assignedBy,
                         department,
                         roles,
-                        status,
-                      /*   comments, */
+                        statusBadge,
                         historyBtn,
                         preview,
                         actions
