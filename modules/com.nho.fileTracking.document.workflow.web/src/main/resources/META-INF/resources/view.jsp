@@ -15,7 +15,7 @@
 .upload-container {
   display: flex;
   max-width: 1200px;
-  margin: 20px auto;
+  margin: 20px auto 60px;
   border-radius: 24px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
   font-family: "Inter", "Segoe UI", sans-serif;
@@ -420,7 +420,11 @@
   border-radius: 10px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   padding: 12px;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.dms-container .data-table-box .dt-scroll-body{
+  overflow: visible !important;
 }
 
 .dms-container .data-table-box table {
@@ -453,7 +457,6 @@
 
 .dms-container .data-table-box tbody tr:hover {
   background-color: #f8f9fa;
-  transform: translateY(-1px);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 .dt-container .dt-paging .dt-paging-button.current{
@@ -636,6 +639,23 @@ textarea.form-control {
   color: #f8d7da;
 }
 
+/*Button disable css */
+#upload-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/*error message shown--field validation*/
+
+ .error-text {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 6px;
+    display: block;
+    font-weight: 500;
+}
 
 /* History Table */
 .table {
@@ -797,6 +817,7 @@ textarea.form-control {
         <div class="form-group">
           <label for="rejectionComment" class="form-label">Reason for Rejection</label>
           <textarea id="rejectionComment" class="form-control" rows="3" placeholder="Enter rejection comment..."></textarea>
+           <span id="rejection-validation" class="hide error-text">Rejection comment is required</span>
         </div>
       </div>
       <div class="modal-footer">
@@ -874,12 +895,14 @@ textarea.form-control {
         <div class="form-group">
           <label for="assignUserDropdown" class="form-label">User:</label>
           <select id="assignUserDropdown" class="form-control"></select>
+           <span id="user-validation" class="hide error-text">User cannot be empty</span>
         </div>
 
         <!-- Comment Textarea -->
         <div class="form-group">
           <label for="assignComment" class="form-label">Comment:</label>
           <textarea id="assignComment" class="form-control" rows="3" placeholder="Enter your comment..."></textarea>
+           <span id="assignComment-validation" class="hide error-text">Assign Comment cannot be empty.</span>
         </div>
       </div>
       </div>

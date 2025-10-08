@@ -546,6 +546,14 @@
     </div>
 </section>
 <script>
+
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") { 
+        e.preventDefault(); 
+        document.getElementById("submit-btn").click();
+    }
+});
+
 var deleteUserId = null;
 var deleteRowReference = null;
 $(document).ready(function() {
