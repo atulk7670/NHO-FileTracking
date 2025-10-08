@@ -737,7 +737,7 @@ textarea.form-control {
         <label for="document-file">Select Document</label>
         <div class="file-upload-area">
           <i class="fas fa-cloud-upload-alt"></i>
-          <div class="file-upload-text">Drag & drop files or <span>browse</span></div>
+          <div class="file-upload-text">Drag & drop files</div>
           <p class="file-hint">Supports: PDF, DOC, DOCX, TXT</p>
           <input type="file" id="document-file" required>
         </div>
@@ -766,8 +766,8 @@ textarea.form-control {
           <th>Department</th>
           <th>Roles</th>
           <th>Status</th>
-          <th>History</th>
-          <th>Preview</th>
+     <!-- <th>History</th>
+          <th>Preview</th> -->
           <th>Actions</th>
         </tr>
       </thead>

@@ -169,6 +169,13 @@ $(document).ready(function () {
         scrollY: '400px',
         scrollCollapse: true
     });
+    
+    table.on('draw', function () {
+        var dropdowns = document.querySelectorAll('[data-bs-toggle="dropdown"]');
+        dropdowns.forEach(function (el) {
+            new bootstrap.Dropdown(el);
+        });
+    });
 
     // Hide first layout row if needed
     $(".data-table-box").find(".dt-layout-row").first().addClass("hide");
@@ -181,14 +188,10 @@ function fetchAssignedFiles() {
     $.ajax({
         type: "GET",
         url: "${fetchAssignedFilesURL}",
-        data: {},
         success: function (data) {
             try {
-                // Remove JSON.parse
-                var parsedData = data; // data is already an object/array
-                console.log(parsedData);
-
-                table.clear(); // Clear previous entries
+                var parsedData = data;
+                table.clear();
 
                 $.each(parsedData, function (index, task) {
                     var sNo = task.sNo || index + 1;
@@ -201,7 +204,7 @@ function fetchAssignedFiles() {
                     var roles = task.roles || "Not Available";
                     var status = task.status || "Pending";
 
-                    // Status badges with background colors
+                    //  Status badge colors
                     var statusBadge = '';
                     if (status === "Pending") {
                         statusBadge = '<span class="badge badge-warning" style="background-color: #fff3cd; color: #856404; border: 1px solid #ffeaa7;">Pending</span>';
@@ -213,47 +216,37 @@ function fetchAssignedFiles() {
                         statusBadge = '<span class="badge badge-secondary">' + status + '</span>';
                     }
 
-                    var historyBtn = '<button class="btn btn-info btn-sm history-btn" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'> ' +
-    					'<i class="fas fa-history"></i> History' + '</button>';
-
-                    var preview = '<a href="' + task.previewUrl + '" target="_blank" style="color: inherit; text-decoration: none;"><i class="fas fa-eye"></i> Preview</a>';
-
+                    //  Actions dropdown (three dots)
                     var actions = '';
-                    var rowClass = ''; // For greyed-out rows
+                    actions += '<div class="dropdown">';
+                    actions += '<button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border:none;">';
+                    actions += '<i class="fas fa-ellipsis-v"></i>';
+                    actions += '</button>';
+                    actions += '<ul class="dropdown-menu">';
+                    actions += '<li><a class="dropdown-item" href="#" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'>';
+                    actions += '<i class="fas fa-history"></i> History</a></li>';
+                    actions += '<li><a class="dropdown-item" href="' + task.previewUrl + '" target="_blank">';
+                    actions += '<i class="fas fa-eye"></i> Preview</a></li>';
 
+                    // Add status-based options
                     if (status === "Pending") {
-                        actions = 
-                        	'<div class="dt-actions">' +
-                            '<button class="dt-action-btn approve" title="Approve" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<i class="fas fa-check"></i>' +
-                            '</button>' +
-                            '<button class="dt-action-btn reject" title="Reject" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<i class="fas fa-times"></i>' +
-                            '</button>' +
-                            '<button class="dt-action-btn assign" title="Assign To" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">' +
-                                '<i class="fas fa-share-alt"></i>' +
-                            '</button>' +
-                        '</div>';
-
-                    }else if (status === "Rejected") {
-                        actions = 
-                        	'<div class="dt-actions">' +
-                            '<button class="dt-action-btn reupload" title="Re-upload" ' +
-                            'onclick="openReuploadDialog(this,' +
-                                task.taskId + ',' +
-                                task.fileEntryId + ',\'' +
-                                task.documentName.replace(/'/g, "\\'") + '\',\'' +
-                                task.documentDescription.replace(/'/g, "\\'") +
-                            '\')">' +
-                                '<i class="fas fa-upload"></i> Re-upload' +
-                            '</button>' +
-                        '</div>';
-                    } else if (status === "Approved") {
-                        actions = '<span class="badge badge-success" style="background-color: #d1f2eb; color: #0d6256; border: 1px solid #a3e4d7;">Completed</span>';
-                        rowClass = 'approved-row';
+                        actions += '<li><a class="dropdown-item" href="#" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
+                        actions += '<i class="fas fa-check"></i> Approve</a></li>';
+                        actions += '<li><a class="dropdown-item" href="#" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
+                        actions += '<i class="fas fa-times"></i> Reject</a></li>';
+                        actions += '<li><a class="dropdown-item" href="#" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
+                        actions += '<i class="fas fa-share-alt"></i> Assign To</a></li>';
+                    } else if (status === "Rejected") {
+                        actions += '<li><a class="dropdown-item" href="#" onclick="openReuploadDialog(this,' +
+                            task.taskId + ',' + task.fileEntryId + ',\'' +
+                            task.documentName.replace(/'/g, "\\'") + '\',\'' +
+                            task.documentDescription.replace(/'/g, "\\'") + '\')">';
+                        actions += '<i class="fas fa-upload"></i> Re-upload</a></li>';
                     }
 
-                    var rowNode =  table.row.add([
+                    actions += '</ul></div>'; // close dropdown
+
+                    var rowNode = table.row.add([
                         sNo,
                         taskId,
                         createdDate,
@@ -263,21 +256,18 @@ function fetchAssignedFiles() {
                         department,
                         roles,
                         statusBadge,
-                        historyBtn,
-                        preview,
                         actions
-                        ]).draw(false).node();
+                    ]).draw(false).node();
 
-                    if (rowClass) {
-                        $(rowNode).addClass(rowClass);
+                    if (status === "Approved") {
+                        $(rowNode).addClass('approved-row');
                     }
                 });
-
             } catch (e) {
                 console.error("Failed to process assigned tasks", e);
             }
         },
-        error: function(xhr, status, error) {
+        error: function (xhr, status, error) {
             console.error("Failed to fetch assigned tasks", error);
         }
     });
