@@ -405,7 +405,7 @@
 .dms-container {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   max-width:1366px;
-  margin: 10px auto;
+  margin: 10px auto 60px;
 }
 
 .dms-container .user-table {
@@ -425,6 +425,7 @@
 
 .dms-container .data-table-box .dt-scroll-body{
   overflow: visible !important;
+  max-height: fit-content !important;
 }
 
 .dms-container .data-table-box table {
