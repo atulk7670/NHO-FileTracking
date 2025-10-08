@@ -329,7 +329,11 @@
 /* ---------------------------------------------------------- modal and datatable css ------------------------------------------------------------ */
 .dt-actions {
     display: flex;
+    gap:8px;
 }
+.badge{
+ font-size:14px;
+} 
 
 .dt-action-btn {
     border: none;
@@ -349,36 +353,32 @@
     transition: inherit;
 }
 
-.dt-action-btn.approve:hover {
+.dt-action-btn.approve {
     background: #dcfce7;
     color: #16a34a;
-    transform: translateY(-2px);
 }
 
-.dt-action-btn.approve:hover i {
+.dt-action-btn.approve i {
     color: #16a34a;
 }
 
-.dt-action-btn.reject:hover {
+.dt-action-btn.reject {
     background: #fee2e2;
     color: #dc2626;
-    transform: translateY(-2px);
 }
 
-.dt-action-btn.reject:hover i {
+.dt-action-btn.reject i {
     color: #dc2626;
 }
 
-.dt-action-btn.assign:hover {
+.dt-action-btn.assign {
     background: #dbeafe;
     color: #1d4ed8;
-    transform: translateY(-2px);
 }
 
-.dt-action-btn.assign:hover i {
+.dt-action-btn.assign i {
     color: #1d4ed8;
 }
-
 .history-btn {
  background: none !important;
   border: none !important;
@@ -414,6 +414,15 @@
   background: #fff;
 }
 
+.dms-container .data-table-box {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  padding: 12px;
+  overflow: hidden;
+}
+
 .dms-container .data-table-box table {
   width: 100%;
   border-collapse: separate;
@@ -428,14 +437,14 @@
   border: none;
   font-size: 14px;
   position: relative;
-  text-wrap-mode:nowrap;
+  white-space: nowrap;
 }
 
 .dms-container .data-table-box tbody td {
   padding: 12px;
   border-bottom: 1px solid #e9ecef;
   vertical-align: middle;
-  font-size: 13.5px;
+  text-align: left;
 }
 
 .dms-container .data-table-box tbody tr {
@@ -446,6 +455,9 @@
   background-color: #f8f9fa;
   transform: translateY(-1px);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+.dt-container .dt-paging .dt-paging-button.current{
+ border-radius: 10px;
 }
 
 .dms-container #historyTable {
@@ -754,7 +766,6 @@ textarea.form-control {
           <th>Department</th>
           <th>Roles</th>
           <th>Status</th>
-          <!-- <th>Comments</th> -->
           <th>History</th>
           <th>Preview</th>
           <th>Actions</th>
