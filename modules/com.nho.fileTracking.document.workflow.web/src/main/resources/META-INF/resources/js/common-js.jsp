@@ -9,7 +9,16 @@
 <%if(friendlyURL=="document-workflow") {%>
 <script>
 
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") { 
+        e.preventDefault(); 
+        document.getElementById("upload-btn").click();
+    }
+});
+
+
 function handleUpload(event){
+	$("#upload-btn").prop('disabled', true);
 	event.preventDefault();
     const fileInputId = "document-file";
     const docName = document.getElementById("document-name").value.trim();
@@ -27,6 +36,7 @@ async function uploadDocuments(inputId,docName,docDesc) {
 
 	  if (!file) {
 	    alert("Please choose a file to upload.");
+	    $("#upload-btn").prop('disabled', false);
 	    return;
 	  }
 	
@@ -41,6 +51,7 @@ async function uploadDocuments(inputId,docName,docDesc) {
 
 	  if (folderId === null) {
 	   Liferay.Util.openToast({message: "Upload failed! Target folder not found. Please try again or contact support.", type: 'danger'});
+	   $("#upload-btn").prop('disabled', false);
 	    return;
 	  }
 	  const safeFileName = generateSafeFileName(file);
@@ -77,6 +88,7 @@ async function uploadDocuments(inputId,docName,docDesc) {
 	    console.log("Response status:", response.status);
 
 	    if (response.ok) {
+	      $("#upload-btn").prop('disabled', false);
 	      const result = await response.json();
 	      console.log("Upload Success:", result);
 	      assigneTaskForWorkflow(result.id,result.creator.id,"Upload");
@@ -85,6 +97,7 @@ async function uploadDocuments(inputId,docName,docDesc) {
 	  	  $("#document-name").val("");
 	  	  $("#document-description").val("");
 	    } else {
+	      $("#upload-btn").prop('disabled', false);
 	      const errorText = await response.text();
 	      try {
 	    	  const errorObj = JSON.parse(errorText);
@@ -96,6 +109,7 @@ async function uploadDocuments(inputId,docName,docDesc) {
 	    	}
 	    }
 	  } catch (error) {
+		 $("#upload-btn").prop('disabled', false);
 	    console.error("Error during upload:", error);
 	    Liferay.Util.openToast({message: "Unexpected error occurred during file upload.", type: 'danger'});
 	  }
@@ -216,35 +230,37 @@ function fetchAssignedFiles() {
                         statusBadge = '<span class="badge badge-secondary">' + status + '</span>';
                     }
 
-                    //  Actions dropdown (three dots)
-                    var actions = '';
-                    actions += '<div class="dropdown">';
-                    actions += '<button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border:none;">';
-                    actions += '<i class="fas fa-ellipsis-v"></i>';
-                    actions += '</button>';
-                    actions += '<ul class="dropdown-menu">';
-                    actions += '<li><a class="dropdown-item" href="#" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'>';
-                    actions += '<i class="fas fa-history"></i> History</a></li>';
-                    actions += '<li><a class="dropdown-item" href="' + task.previewUrl + '" target="_blank">';
-                    actions += '<i class="fas fa-eye"></i> Preview</a></li>';
+	                //  Actions dropdown (three dots)
+	                var actions = '';
+					actions += '<div class="dropdown">';
+					actions += '<button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border:none;">';
+					actions += '<i class="fas fa-ellipsis-v"></i>';
+					actions += '</button>';
+					
+					actions += '<ul class="dropdown-menu">';
+					actions += '<li><button class="dropdown-item" type="button" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'>';
+					actions += '<i class="fas fa-history"></i> History</button></li>';
+					actions += '<li><button class="dropdown-item" type="button" onclick="window.open(\'' + task.previewUrl + '\', \'_blank\')">';
+					actions += '<i class="fas fa-eye"></i> Preview</button></li>';
+					
+					// Add status-based options
+					if (status === "Pending") {
+					    actions += '<li><button class="dropdown-item" type="button" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
+					    actions += '<i class="fas fa-check"></i> Approve</button></li>';
+					    actions += '<li><button class="dropdown-item" type="button" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
+					    actions += '<i class="fas fa-times"></i> Reject</button></li>';
+					    actions += '<li><button class="dropdown-item" type="button" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
+					    actions += '<i class="fas fa-share-alt"></i> Assign To</button></li>';
+					} else if (status === "Rejected") {
+					    actions += '<li><button class="dropdown-item" type="button" onclick="openReuploadDialog(this,' +
+					        task.taskId + ',' + task.fileEntryId + ',\'' +
+					        task.documentName.replace(/'/g, "\\'") + '\',\'' +
+					        task.documentDescription.replace(/'/g, "\\'") + '\')">';
+					    actions += '<i class="fas fa-upload"></i> Re-upload</button></li>';
+					}
+					
+					actions += '</ul></div>'; // close dropdown
 
-                    // Add status-based options
-                    if (status === "Pending") {
-                        actions += '<li><a class="dropdown-item" href="#" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
-                        actions += '<i class="fas fa-check"></i> Approve</a></li>';
-                        actions += '<li><a class="dropdown-item" href="#" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
-                        actions += '<i class="fas fa-times"></i> Reject</a></li>';
-                        actions += '<li><a class="dropdown-item" href="#" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
-                        actions += '<i class="fas fa-share-alt"></i> Assign To</a></li>';
-                    } else if (status === "Rejected") {
-                        actions += '<li><a class="dropdown-item" href="#" onclick="openReuploadDialog(this,' +
-                            task.taskId + ',' + task.fileEntryId + ',\'' +
-                            task.documentName.replace(/'/g, "\\'") + '\',\'' +
-                            task.documentDescription.replace(/'/g, "\\'") + '\')">';
-                        actions += '<i class="fas fa-upload"></i> Re-upload</a></li>';
-                    }
-
-                    actions += '</ul></div>'; // close dropdown
 
                     var rowNode = table.row.add([
                         sNo,
@@ -304,7 +320,11 @@ function openReuploadDialog(button, id,fileEntryId,documentName, documentDescrip
 
 $(document).on("click", "#confirmDeleteButton", function () {
 	let comment=$("#rejectionComment").val();
-    if (deleteId === null || deleteRowReference === null || rejectFileEntryId === null) return;
+    if (deleteId === null || deleteRowReference === null || rejectFileEntryId === null || comment.trim() === '') {
+    	$("#rejection-validation").removeClass("hide");
+    	return;
+    }
+    $("#rejection-validation").addClass("hide");
     updateDocumentStatus(rejectFileEntryId,deleteId,"reject","",comment);
 });
 $(document).on("click", "#confirmApproveButton", function () {
@@ -314,7 +334,19 @@ $(document).on("click", "#confirmApproveButton", function () {
 $(document).on("click", "#confirmAssignButton", function () {
 	let userId=$("#assignUserDropdown").val();
 	let comment=$("#assignComment").val();
-    if (assignId === null || assignRowReference === null || userId === null || assignFileEntryId === null)return;
+    if (assignId === null || assignRowReference === null || userId === null || assignFileEntryId === null || comment.trim() === ''){
+    	if(userId === null){
+    		$("#user-validation").removeClass("hide");
+    	}else{
+    		$("#user-validation").addClass("hide");
+    	}
+    	if(comment.trim() === ''){
+    		$("#assignComment-validation").removeClass("hide");
+    	}else{
+    		$("#assignComment-validation").addClass("hide");
+    	}
+    	return;
+    }
     updateDocumentStatus(assignFileEntryId,assignId,"assign",userId,comment);
 });
 $(document).on("click", "#confirmReuploadButton", async function () {
