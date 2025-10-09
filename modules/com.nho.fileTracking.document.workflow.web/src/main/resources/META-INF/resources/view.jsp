@@ -455,7 +455,14 @@
 .dms-container .data-table-box tbody tr {
   transition: all 0.2s ease;
 }
-
+.dms-container .data-table-box .dropdown-menu{
+     min-width: 155px;
+}
+.dms-container .data-table-box .dropdown-item{
+     display: flex;
+    align-items: center;
+    gap: 7px;
+}
 .dms-container .data-table-box tbody tr:hover {
   background-color: #f8f9fa;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
@@ -476,7 +483,14 @@
   border: none;
   padding: 12px;
 }
-
+#historyModal .table-bordered thead th, .table-bordered thead td{
+ font-size:15px;
+ font-weight:700;
+}
+#historyModal .table-striped thead th, .table-bordered thead td{
+ font-size:15px;
+ font-weight:700;
+}
 .dms-container #historyTable tbody td {
   padding: 10px 12px;
   border-bottom: 1px solid #e9ecef;
