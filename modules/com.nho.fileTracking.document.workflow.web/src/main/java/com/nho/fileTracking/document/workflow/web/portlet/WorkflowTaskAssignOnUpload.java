@@ -7,9 +7,11 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
@@ -50,6 +52,10 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
 
     @Reference
     private RoleLocalService _roleLocalService;
+    
+    @Reference
+    private OrganizationLocalService _organizationLocalService;
+    
 
     @Override
     public boolean serveResource(ResourceRequest resourceRequest, ResourceResponse resourceResponse)
@@ -70,7 +76,7 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
 
         _log.info("Starting workflow task assignment for fileEntryId: " + fileEntryId + ", uploaderUserId: " + uploaderUserId);
         
-        // Fetch uploader user
+     // Fetch uploader user
         User uploader;
         try {
             uploader = _userLocalService.getUser(uploaderUserId);
@@ -80,34 +86,90 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
             return false;
         }
 
-        // Fetch department custom field
-        String department = (String) uploader.getExpandoBridge().getAttribute("department");
-        if (Validator.isNull(department)) {
-            _log.error("Uploader department is null for userId: " + uploaderUserId);
-            return false;
-        }
-        _log.info("Uploader department: " + department);
+            // Check if uploader has Department Head role
+            Role departmentHeadRole=null;
+			try {
+				departmentHeadRole = _roleLocalService.getRole(uploader.getCompanyId(), "Department Head");
+			} catch (PortalException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+            boolean isDeptHead=false;
+			try {
+				isDeptHead = _userLocalService.hasRoleUser(
+				        uploader.getCompanyId(),
+				        "Department Head",
+				        uploader.getUserId(),
+				        true 
+				);
+			} catch (PortalException e) {
+				e.printStackTrace();
+			}
 
-        //  Find department head
-        Role headRole;
-        try {
-            headRole = _roleLocalService.getRole(uploader.getCompanyId(), "Department Head");
-        } catch (PortalException e) {
-            _log.error("Department Head role not found for companyId: " + uploader.getCompanyId(), e);
-            return false;
-        }
+            String department = null;
 
-        List<User> headUsers = _userLocalService.getRoleUsers(headRole.getRoleId());
-        User departmentHead = headUsers.stream()
-                .filter(u -> department.equals(u.getExpandoBridge().getAttribute("department")))
-                .findFirst()
-                .orElse(null);
+            if (isDeptHead) {
+                _log.info("Uploader is a Department Head.");
 
-        if (departmentHead == null) {
-            _log.error("No department head found for department: " + department);
-            return false;
-        }
-        _log.info("Department Head found: " + departmentHead.getFullName());
+                // Fetch organizations of uploader
+                List<Organization> userOrgs = _organizationLocalService.getUserOrganizations(uploader.getUserId());
+
+                if (userOrgs.isEmpty()) {
+                    _log.error("Department Head has no organization assigned.");
+                    return false;
+                }
+
+                // Assume uploader belongs to one department organization
+                Organization departmentOrg = userOrgs.get(0);
+
+                // Get parent organization of that department
+                long parentOrgId = departmentOrg.getParentOrganizationId();
+
+                if (parentOrgId == 0) {
+                    _log.error("No parent organization found for department head's department: " + departmentOrg.getName());
+                    return false;
+                }
+
+                Organization parentDepartment=null;
+				try {
+					parentDepartment = _organizationLocalService.getOrganization(parentOrgId);
+				} catch (PortalException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+                department = parentDepartment.getName(); // parent department name
+                _log.info("Department Head's parent department: " + department);
+
+            } else {
+                _log.info("Uploader is not a Department Head.");
+
+                // Fetch department from custom field
+                department = (String) uploader.getExpandoBridge().getAttribute("department");
+
+                if (Validator.isNull(department)) {
+                    _log.error("Uploader department is null for userId: " + uploaderUserId);
+                    return false;
+                }
+                _log.info("Uploader department: " + department);
+            }
+
+          
+            List<User> headUsers = _userLocalService.getRoleUsers(departmentHeadRole.getRoleId());
+
+            final String departmentFinal = department;
+            User departmentHead = headUsers.stream()
+                    .filter(u -> departmentFinal.equals(u.getExpandoBridge().getAttribute("department")))
+                    .findFirst()
+                    .orElse(null);
+
+            if (departmentHead == null) {
+                _log.error("No department head found for department: " + department);
+                return false;
+            }
+
+            _log.info("Department Head found: " + departmentHead.getFullName());
+
+
 
         //  Prepare workflow context
         Map<String, Serializable> workflowContext = new HashMap<>();

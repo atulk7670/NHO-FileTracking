@@ -9,26 +9,158 @@
 <%if(friendlyURL=="document-workflow") {%>
 <script>
 
-document.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") { 
-        e.preventDefault(); 
-        document.getElementById("upload-btn").click();
-    }
-});
+/*Document folder Creation(File)*/
 
 
-function handleUpload(event){
-	$("#upload-btn").prop('disabled', true);
-	event.preventDefault();
-    const fileInputId = "document-file";
-    const docName = document.getElementById("document-name").value.trim();
-    const docDesc = document.getElementById("document-description").value.trim();
-    uploadDocuments(fileInputId,docName,docDesc);
+ let folderIdd= null;
+ let isDraftMode = "true"; 
+ 
+ $(document).on("change", "#final-approved-dept", function() {
+	    var orgId = $(this).val();
+	    populateUsers(orgId); 
+	});
+
+ $(document).on("click", "#submitForm", function() {
+     isDraftMode = "false";
+ });
+ 
+ $(document).on("click", "#viewFilesBtn", function() {
+	 window.location.href = '/admin';
+ });
+ 
+ $(document).on("click", "#refreshBtn", function() {
+	 location.reload();
+ });
+ 
+ async function handleFolderCreate() {
+	 debugger;
+    const folderName = document.getElementById("fileName").value.trim();
+    const folderDesc = document.getElementById("fileDescription").value.trim();
+    const folderRelatedTo = document.getElementById("relatedTo").value.trim();
+    const folderApproverName = document.getElementById("final-approved-name").value.trim();
+    const folderApproverDepartmentName = document.getElementById("final-approved-dept").value.trim();
+    folderIdd =  await createFolderWithMetadata(folderName,folderDesc,folderRelatedTo,folderApproverName,folderApproverDepartmentName,20117,isDraftMode);
+    console.log("--folderIdd",folderIdd);
+    return false; 
+}
+ 
+ async function createFolderWithMetadata(folderName, description, relatedTo, finalApprovedName, finalApprovedDept, siteId, isDraftMode) {
+	    debugger;
+	    const currentUserId = Liferay.ThemeDisplay.getUserId();
+	    const url = "/o/headless-delivery/v1.0/sites/" + siteId + "/document-folders";
+	    isDraftMode = (isDraftMode === true || isDraftMode === "true");
+
+
+	    console.log("Checking for existing folders for user:", currentUserId);
+
+	    //  Check existing folders GET
+	    const listResponse = await fetch(url + "?pageSize=200", {
+	        method: "GET",
+	        headers: { "x-csrf-token": Liferay.authToken },
+	        credentials: "include"
+	    });
+
+	    if (!listResponse.ok) {
+	        console.error("Failed to fetch existing folders:", listResponse.statusText);
+	        throw new Error("Failed to fetch existing folders");
+	    }
+
+	    const listData = await listResponse.json();
+	    console.log("Fetched folders:", listData.items);
+
+	    const existingFolder = listData.items?.find(f =>
+	    f.name?.trim().toLowerCase() === folderName?.trim().toLowerCase() &&
+	    String(f.creator?.id) === String(currentUserId)
+	);
+
+
+
+	    //  Delete if draft
+	    if (existingFolder) {
+	        console.log("Existing folder found:", existingFolder);
+	        const deleteUrl = "/o/headless-delivery/v1.0/document-folders/" + existingFolder.id;
+	        if (isDraftMode) {
+	            console.log("Draft mode detected  deleting old folder");
+	            const deleteResponse = await fetch(deleteUrl, {
+	                method: "DELETE",
+	                headers: { "x-csrf-token": Liferay.authToken },
+	                credentials: "include"
+	            });
+
+	            if (!deleteResponse.ok) {
+	                console.error("Failed to delete old folder:", deleteResponse.statusText);
+	                throw new Error("Failed to delete old folder");
+	            }
+
+	            console.log("Old draft folder deleted successfully.");
+	        } else {
+	            console.warn("Duplicate folder detected in final mode!");
+	            Liferay.Util.openToast({
+	                message: "A folder with this name already exists!",
+	                type: "danger"
+	            });
+	            throw new Error("Duplicate folder not allowed");
+	        }
+	    }
+
+	    //  Create new folder POST
+	    console.log("Creating new folder:", folderName);
+
+	    const folderBody =
+	        '{' +
+	            '"name": "' + folderName + '",' +
+	            '"description": "' + description + '",' +
+	            '"viewableBy": "Anyone",' +
+	            '"customFields": [' +
+	                '{ "name": "relatedTo", "customValue": { "data": "' + relatedTo + '" } },' +
+	                '{ "name": "finalApprovedName", "customValue": { "data": "' + finalApprovedName + '" } },' +
+	                '{ "name": "finalApprovedDepartment", "customValue": { "data": "' + finalApprovedDept + '" } }' +
+	            ']' +
+	        '}';
+
+	    const response = await fetch(url, {
+	        method: "POST",
+	        body: folderBody,
+	        headers: {
+	            "Content-Type": "application/json",
+	            "x-csrf-token": Liferay.authToken
+	        },
+	        credentials: "include"
+	    });
+
+	    if (!response.ok) {
+	        const errorText = await response.text();
+	        try {
+	            const errorObj = JSON.parse(errorText);
+	            console.error("Folder creation failed:", errorObj);
+	            Liferay.Util.openToast({ message: 'Upload failed! ' + errorObj.title, type: 'danger' });
+	        } catch (e) {
+	            console.error("Folder creation failed:", errorText);
+	            Liferay.Util.openToast({ message: "Upload failed. Please try again.", type: 'danger' });
+	        }
+	        throw new Error("Folder creation failed: " + response.statusText);
+	    }
+
+	    const folderData = await response.json();
+	    console.log("Folder created successfully:", folderData);
+	    return folderData.id;
+	}
+
+
+
+
+function handleUpload(){
+	debugger;
+    const fileInputId = "fileInput";
+    const docName = document.getElementById("documentName").value.trim();
+    const docDesc = document.getElementById("documentDescription").value.trim();
+    uploadDocuments(fileInputId,docName,docDesc,folderIdd);
     return false; 
 }
   
 //upload a document
-async function uploadDocuments(inputId,docName,docDesc) {
+async function uploadDocuments(inputId,docName,docDesc,folderId) {
+	debugger;
 	  const input = document.getElementById(inputId);
 	  const file = input.files[0];
 
@@ -36,22 +168,11 @@ async function uploadDocuments(inputId,docName,docDesc) {
 
 	  if (!file) {
 	    alert("Please choose a file to upload.");
-	    $("#upload-btn").prop('disabled', false);
 	    return;
 	  }
 	
-	  const folderName = "NHO Documents";
-	  
-	  const groupId = Liferay.ThemeDisplay.getScopeGroupId();
-	  console.log("Group ID:", groupId);
-
-	  // Step 1: Get Folder ID by folder name
-	  const folderId = await getFolderIdByName(groupId, folderName);
-	  console.log("Folder ID for", folderName + ":", folderId);
-
 	  if (folderId === null) {
 	   Liferay.Util.openToast({message: "Upload failed! Target folder not found. Please try again or contact support.", type: 'danger'});
-	   $("#upload-btn").prop('disabled', false);
 	    return;
 	  }
 	  const safeFileName = generateSafeFileName(file);
@@ -88,16 +209,58 @@ async function uploadDocuments(inputId,docName,docDesc) {
 	    console.log("Response status:", response.status);
 
 	    if (response.ok) {
-	      $("#upload-btn").prop('disabled', false);
 	      const result = await response.json();
 	      console.log("Upload Success:", result);
 	      assigneTaskForWorkflow(result.id,result.creator.id,"Upload");
 	  	  Liferay.Util.openToast({message: "Document has been uploaded successfully.", type: 'success'});	
 	  	  input.value = "";
-	  	  $("#document-name").val("");
-	  	  $("#document-description").val("");
-	    } else {
-	      $("#upload-btn").prop('disabled', false);
+	  	  $("#documentName").val("");
+	  	  $("#documentDescription").val("");
+	  	  
+	  	 addReviewCard(result);
+	  	  
+	  	  const uploadedFiles = document.getElementById("uploadedFiles"); // container div
+	      if (uploadedFiles) {
+	    	  var fileName = result.fileName;
+	    	  var sizeText = formatFileSize(result.sizeInBytes);
+	    	  var fileExtension = result.fileExtension ? result.fileExtension.toLowerCase() : '';
+	    	  var fileIcon = 'fa-file';
+
+	    	  if (fileExtension === 'pdf') fileIcon = 'fa-file-pdf';
+	    	  else if (['doc', 'docx'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-word';
+	    	  else if (['xls', 'xlsx'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-excel';
+	    	  else if (['jpg','jpeg','png','gif'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-image';
+
+	    	  var fileItem = document.createElement('div');
+	    	  fileItem.className = 'file-item';
+
+	    	  fileItem.innerHTML =
+	    	      '<div class="file-info">' +
+	    	          '<i class="fas ' + fileIcon + ' file-icon"></i>' +
+	    	          '<div class="file-details">' +
+	    	              '<div class="file-name">' + fileName + '</div>' +
+	    	              '<div class="file-size">' + sizeText + '</div>' +
+	    	          '</div>' +
+	    	      '</div>' +
+	    	      '<div class="file-actions">' +
+	    	          '<button class="btn btn-danger delete-file" data-id="' + result.id + '">' +
+	    	              '<i class="fas fa-trash"></i>' +
+	    	          '</button>' +
+	    	      '</div>';
+	    	      
+	    	   // After creating fileItem
+	    	      fileItem.querySelector('.delete-file').addEventListener('click', function() {
+	    	          const docId = this.dataset.id;
+	    	          const index = parseInt(this.dataset.index); 
+	    	          const fileElement = this.closest('.file-item');
+
+	    	          deleteDocument(docId,fileElement);
+	    	      });
+	    	  uploadedFiles.prepend(fileItem);
+	      }
+	      document.getElementById('fileInput').value = ''; // reset input
+	      selectedFileName.textContent = ''; 
+	    }else {
 	      const errorText = await response.text();
 	      try {
 	    	  const errorObj = JSON.parse(errorText);
@@ -109,11 +272,75 @@ async function uploadDocuments(inputId,docName,docDesc) {
 	    	}
 	    }
 	  } catch (error) {
-		 $("#upload-btn").prop('disabled', false);
 	    console.error("Error during upload:", error);
 	    Liferay.Util.openToast({message: "Unexpected error occurred during file upload.", type: 'danger'});
 	  }
 	}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function deleteDocument(fileId,fileElement) {
+	debugger;
+    fetch("/o/headless-delivery/v1.0/documents/" + fileId, {
+        method: "DELETE",
+        headers: {
+            "x-csrf-token": Liferay.authToken  
+        },
+    })
+    .then(function(response) {
+    	if (response.ok) {
+    		debugger;
+            console.log("Deleted document:", fileId);
+            if (fileElement) fileElement.remove();
+            const reviewGrid = document.querySelector('#step3 .review-grid');
+            const reviewCards = reviewGrid.querySelectorAll('.review-item');
+            reviewCards.forEach(card => {
+                const btn = card.querySelector('.download-file');
+                if (btn && btn.dataset.id == fileId) {
+                    card.remove();
+                }
+            });
+            Liferay.Util.openToast({message: "Document deleted successfully.", type: 'success'});
+        } else {
+            console.error("Failed to delete file " + fileId + ": " + response.status);
+            alert("Failed to delete file from server.");
+        }
+    })
+    .catch(function(error) {
+        console.error("Error deleting file: " + error);
+    });
+}
+
+function addReviewCard(result) {
+    const reviewGrid = document.querySelector('#step3 .review-grid');
+
+    const card = document.createElement('div');
+    card.className = 'review-item full-width';
+
+    card.innerHTML =
+        '<div class="review-summary">' +
+            '<h5>Document Name</h5>' +
+            '<p>' + (result.title|| '-') + '</p>' +
+            '<h5>Document Description</h5>' +
+            '<p>' + (result.description || '-') + '</p>' +
+            '<button class="btn btn-primary download-file" data-id="' + result.id + '">Download</button>' +
+        '</div>';
+
+    // Download functionality
+    card.querySelector('.download-file').addEventListener('click', function() {
+        window.open(result.contentUrl, '_blank');
+    });
+
+    reviewGrid.appendChild(card);
+}
+
+
 
 	//getting a folder name
 async function getFolderIdByName(groupId, folderName) {
@@ -396,31 +623,6 @@ $(document).on("click", "#confirmReuploadButton", async function () {
         populateUsers(orgId); 
     });
 
- function populateUsers(orgId) {
-	  var $userDropdown = $("#assignUserDropdown"); // define here
-	  $userDropdown.empty().append('<option value="">-- Select User --</option>');
-		 $.ajax({
-		     type: "POST",
-		     url: "${populateUsersUrl}",
-		     data: {
-		         "<portlet:namespace/>orgId": orgId,
-		     },
-		     success: function(users) {
-		     	  if (typeof users === "string") {
-		                users = JSON.parse(users);
-		            }
-
-		            $.each(users, function(i, user) {
-		                $userDropdown.append(
-		                    $('<option>', { value: user.userId, text: user.fullName })
-		                );
-		            });
-		     },
-		     error: function() {
-		     }
-		 });
-		}
- 
 
  async function reuploadDocumentFile(file, taskId, fileEntryId,documentName,description) {
 	    if (!file) {
@@ -544,7 +746,7 @@ function assigneTaskForWorkflow(fileEntryId, userId,comment){
 	            "<portlet:namespace/>comment": comment
 	        },
 	        success: function(response) {
-	        	location.reload();
+	        	/* location.reload(); */
 	        },
 	        error: function(xhr) {
 	        }
@@ -568,6 +770,37 @@ function generateSafeFileName(file) {
 	  return { finalName, baseName };
 	}
 
+function populateUsers(orgId) {
+    var $userDropdown = $("#assignUserDropdown");
+    var $finalDropdown = $("#final-approved-name"); // second dropdown
+
+    $userDropdown.empty().append('<option value="">Select User</option>');
+    $finalDropdown.empty().append('<option value="">Select User</option>');
+
+    $.ajax({
+        type: "POST",
+        url: "${populateUsersUrl}",
+        data: {
+            "<portlet:namespace/>orgId": orgId,
+        },
+        success: function(users) {
+            if (typeof users === "string") {
+                users = JSON.parse(users);
+            }
+
+            $.each(users, function(i, user) {
+                var option = $('<option>', { value: user.userId, text: user.fullName });
+
+                // Append to both dropdowns
+                $userDropdown.append(option.clone()); 
+                $finalDropdown.append(option);
+            });
+        },
+        error: function() {
+            console.error("Failed to fetch users");
+        }
+    });
+}
 
 
 </script>

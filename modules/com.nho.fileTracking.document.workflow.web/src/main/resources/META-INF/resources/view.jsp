@@ -9,6 +9,9 @@
 <!-- DataTables CDN -->
 <script src="https://cdn.datatables.net/2.2.2/js/dataTables.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<%@ page import="com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil" %>
+<%@ page import="com.liferay.document.library.kernel.model.DLFolder" %>
+<%@ page import="java.util.List" %>
 
  
 <style>
@@ -713,78 +716,229 @@ textarea.form-control {
 
 </style>
 <% if(friendlyURL=="document-workflow") { %>
-<div class="upload-container">
-  <div class="upload-left">
-    <div class="left-content">
-      <div class="logo-container">
-        <div class="logo">
-          <i class="fas fa-file-contract"></i>
-          DocFlow
-        </div>
+<div class="wizard-outer-wrap">
+      <div class="wizard-header">
+          <div class="step-indicator">
+              <div class="step active" data-step="1">
+                  <div class="step-number">1</div>
+                  <div class="step-label">File Information</div>
+              </div>
+              <div class="step" data-step="2">
+                  <div class="step-number">2</div>
+                  <div class="step-label">Document Upload</div>
+              </div>
+              <div class="step" data-step="3">
+                  <div class="step-number">3</div>
+                  <div class="step-label">Final Submission</div>
+              </div>
+          </div>
       </div>
-      <h3>Streamline Your Document Workflow</h3>
-      <p>Upload, organize, and manage your documents with our intuitive workflow system designed for productivity.</p>
-      
-      <div class="features">
-        <div class="feature">
-          <i class="fas fa-shield-alt"></i>
-          <div class="feature-text">
-            <h4>Secure Storage</h4>
-            <p>Your documents are encrypted and securely stored</p>
-          </div>
+
+        <div class="wizard-content">
+         <!-- Step 1: File Information -->
+       <div class="step-content active" id="step1">
+           <h2 class="section-title"><i class="fas fa-info-circle"></i> File Information</h2>
+           <p class="section-subtitle">Please provide the basic information about the file.</p>
+           
+           <div class="form-grid">
+               <div class="form-group">
+                   <label for="fileName">Name of File</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-file-signature input-icon"></i>
+                       <input type="text" id="fileName" placeholder="Enter file name">
+                   </div>
+               </div>
+               
+               <div class="form-group">
+                   <label for="relatedTo">Related To</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-link input-icon"></i>
+                       <select id="relatedTo">
+                           <option value="">Select related department</option>
+				            <%
+				                long groupId = themeDisplay.getScopeGroupId(); // current site
+				                long parentFolderId = 0L; // root folders
+				                List<DLFolder> rootFolders = DLFolderLocalServiceUtil.getFolders(groupId, parentFolderId);
+				
+				                for (DLFolder folder : rootFolders) {
+				            %>
+				                <option value="<%= folder.getFolderId() %>">
+				                    <%= folder.getName() %>
+				                </option>
+				            <%
+				                }
+				            %>
+                       </select>
+                   </div>
+               </div>
+               
+               <div class="form-group full-width">
+                   <label for="fileDescription">Description</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-align-left input-icon"></i>
+                       <textarea id="fileDescription" placeholder="Enter file description"></textarea>
+                   </div>
+               </div>
+               
+               <div class="form-group">
+                   <label for="final-approved-dept">Final Approver Department</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-building input-icon"></i>
+                       <select id="final-approved-dept">
+                           <option selected disabled>Select department</option>
+                            <%
+					            java.util.List<Organization> allOrgs =
+					                OrganizationLocalServiceUtil.getOrganizations(QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+					
+					            for (Organization org : allOrgs) {
+					        %>
+					            <option value="<%= org.getOrganizationId() %>"><%= org.getName() %></option>
+					        <%
+					            }
+					        %>
+                       </select>
+                   </div>
+               </div>
+               
+               <div class="form-group">
+                   <label for="final-approved-name">Final Approver Name</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-user-check input-icon"></i>
+                       <select id="final-approved-name"></select>
+                   </div>
+               </div>
+           </div>
+           
+           <div class="wizard-actions">
+               <div></div> <!-- Empty div for spacing -->
+               <button class="btn btn-primary next-step" data-next="2" onclick="handleFolderCreate();">
+                   Next <i class="fas fa-arrow-right"></i>
+               </button>
+           </div>
+       </div>
+
+       <!-- Step 2: Document Upload -->
+       <div class="step-content" id="step2">
+           <h2 class="section-title"><i class="fas fa-file-upload"></i> Document Upload</h2>
+           <p class="section-subtitle">Upload the documents related to this file.</p>
+           
+           <div class="form-grid">
+               <div class="form-group">
+                   <label for="documentName">Document Name</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-file input-icon"></i>
+                       <input type="text" id="documentName" placeholder="Enter document name">
+                   </div>
+               </div>
+               
+               <div class="form-group full-width">
+                   <label for="documentDescription">Description</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-align-left input-icon"></i>
+                       <textarea id="documentDescription" placeholder="Enter document description"></textarea>
+                   </div>
+               </div>
+           </div>
+           
+           <div class="form-group">
+               <label>Upload Files</label>
+               <div class="file-upload-area" id="dropZone">
+                   <i class="fas fa-cloud-upload-alt"></i>
+                   <p>Drag & drop files here or click to browse</p>
+                   <div class="upload-btn">Browse Files</div>
+                   <input type="file" id="fileInput" style="display: none;">
+                    <div id="selectedFileName" class="selected-file-name"></div>
+               </div>
+              
+               <div class="add-document-btn-wrap">
+				    <button class="btn btn-outline-primary" id="addDocumentBtn" onclick="handleUpload();">
+				        <i class="fas fa-plus-circle"></i> Add Document
+				    </button>
+			   </div>
+			   
+			    <div class="uploaded-files" id="uploadedFiles">
+                   <!-- Uploaded files will appear here -->
+               </div>
+           </div>
+           
+           
+           
+           <div class="wizard-actions">
+               <button class="btn btn-secondary prev-step" data-prev="1">
+                   <i class="fas fa-arrow-left"></i> Previous
+               </button>
+               <button class="btn btn-primary next-step" data-next="3">
+                   Next <i class="fas fa-arrow-right"></i>
+               </button>
+           </div>
+       </div>
+
+       <!-- Step 3: Final Submission -->
+       <div class="step-content" id="step3">
+           <h2 class="section-title"><i class="fas fa-check-circle"></i> Final Submission</h2>
+           <div class="review-summary">
+               <p>Please review all entered details and uploaded files carefully before submitting. Once submitted, the file will be forwarded to the approver for further processing.</p>
+           </div>
+           
+           <h3 class="section-title" style="font-size: 1.3rem;">Review Details</h3>
+            
+            <div class="review-grid">
+                <div class="review-item">
+                    <div class="review-label">File Name</div>
+                    <div class="review-value" id="reviewFileName">-</div>
+                </div>
+                 <div class="review-item full-width">
+                    <div class="review-label">File Description</div>
+                    <div class="review-value" id="reviewFileDescription">-</div>
+                </div>
+                <div class="review-item">
+                    <div class="review-label">Related To</div>
+                    <div class="review-value" id="reviewRelatedTo">-</div>
+                </div>
+                <div class="review-item">
+                    <div class="review-label">Approver Department</div>
+                    <div class="review-value" id="reviewApproverDepartment">-</div>
+                </div>
+                <div class="review-item">
+                    <div class="review-label">Approver Name</div>
+                    <div class="review-value" id="reviewApproverName">-</div>
+                </div>
+            </div>
+            
+            <div class="wizard-actions">
+                <button class="btn btn-secondary prev-step" data-prev="2">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="btn btn-success" id="submitForm">
+                    Submit <i class="fas fa-check"></i>
+                </button>
+            </div>
         </div>
-        <div class="feature">
-          <i class="fas fa-bolt"></i>
-          <div class="feature-text">
-            <h4>Fast Processing</h4>
-            <p>Quick upload and processing of all your files</p>
-          </div>
-        </div>
-        <div class="feature">
-          <i class="fas fa-sync-alt"></i>
-          <div class="feature-text">
-            <h4>Automated Workflow</h4>
-            <p>Documents are automatically routed to the right teams</p>
-          </div>
-        </div>
-      </div>
     </div>
-  </div>
-  
-  <div class="upload-right">
-    <div class="form-header">
-      <h2>Upload Document</h2>
-      <p class="subtitle">Add your document to the workflow system</p>
-    </div>
-    
-    <form id="uploadForm" onsubmit="return handleUpload(event)">
-      <div class="form-group">
-        <label for="document-name">Document Name</label>
-        <input type="text" id="document-name" placeholder="Enter document name" required>
-      </div>
-      
-      <div class="form-group">
-        <label for="document-description">Description</label>
-        <textarea id="document-description" placeholder="Add a brief description of your document" required></textarea>
-      </div>
-      
-      <div class="form-group">
-        <label for="document-file">Select Document</label>
-        <div class="file-upload-area">
-          <i class="fas fa-cloud-upload-alt"></i>
-          <div class="file-upload-text">Drag & drop files</div>
-          <p class="file-hint">Supports: PDF, DOC, DOCX, TXT</p>
-          <input type="file" id="document-file" required>
-        </div>
-      </div>
-      
-      <button id="upload-btn" type="submit">
-        <span>Upload Document</span>
-        <i class="fas fa-arrow-up"></i>
-      </button>
-    </form>
-  </div>
 </div>
+
+  <!-- Success Modal -->
+<div class="modal" id="successModal">
+    <div class="modal-content">
+        <div class="success-message">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="success-title">File Submitted Successfully!</div>
+            <div class="success-text">
+                Your file has been submitted and is now pending approval.
+                You will be notified once it's reviewed.
+            </div>
+
+            <!-- Buttons at bottom -->
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="viewFilesBtn">View Files</button>
+                <button class="btn btn-primary" id="refreshBtn">Submit New File</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <% } else if(friendlyURL=="document-admin") { %>
 
 <div class="container-fluid dms-container">
@@ -994,6 +1148,164 @@ textarea.form-control {
     </div>
   </div>
 </div>
+
+<script>
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Step navigation
+    const steps = document.querySelectorAll('.step');
+    const stepContents = document.querySelectorAll('.step-content');
+    const nextButtons = document.querySelectorAll('.next-step');
+    const prevButtons = document.querySelectorAll('.prev-step');
+    
+    // File upload functionality
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadedFiles = document.getElementById('uploadedFiles');
+    const addDocumentBtn = document.getElementById('addDocumentBtn');
+    const uploadBtn = dropZone.querySelector('.upload-btn');
+    
+    // Form submission
+    const submitBtn = document.getElementById('submitForm');
+    const successModal = document.getElementById('successModal');
+    const viewFilesBtn = document.getElementById('viewFilesBtn'); 
+    const refreshBtn = document.getElementById('refreshBtn'); 
+    
+    const selectedFileName = document.getElementById('selectedFileName');
+
+    fileInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            selectedFileName.textContent =  file.name;
+            selectedFileName.style.color = "#4caf50"; // optional styling
+            selectedFileName.style.marginTop = "10px";
+            selectedFileName.style.fontWeight = "bold";
+        } else {
+            selectedFileName.textContent = "";
+        }
+    });
+
+    
+    // Initialize
+    let currentStep = 1;
+    let uploadedFileList = [];
+    
+    // Step navigation
+    function goToStep(step) {
+        // Update step indicators
+        steps.forEach(s => {
+            if (parseInt(s.dataset.step) === step) {
+                s.classList.add('active');
+            } else {
+                s.classList.remove('active');
+            }
+            
+            if (parseInt(s.dataset.step) < step) {
+                s.classList.add('completed');
+            } else {
+                s.classList.remove('completed');
+            }
+        });
+        
+        // Update step contents
+        stepContents.forEach(content => {
+            if (content.id === `step${step}`) {
+                content.classList.add('active');
+            } else {
+                content.classList.remove('active');
+            }
+        });
+        
+        currentStep = step;
+        
+        // Update review section if we're on step 3
+        if (step === 3) {
+            updateReviewSection();
+        }
+    }
+    
+    nextButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const nextStep = parseInt(this.dataset.next);
+            goToStep(nextStep);
+        });
+    });
+    
+    prevButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const prevStep = parseInt(this.dataset.prev);
+            goToStep(prevStep);
+        });
+    });
+    
+    // File upload functionality
+    uploadBtn.addEventListener('click', function() {
+        fileInput.click();
+    });
+    
+    /*
+    fileInput.addEventListener('change', function(e) {
+        handleFiles(e.target.files);
+    });
+     */
+     
+    
+    dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        dropZone.style.borderColor = 'var(--accent)';
+        dropZone.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+    });
+    
+    dropZone.addEventListener('dragleave', function() {
+        dropZone.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+        dropZone.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+    });
+    
+  /*   dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dropZone.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+        dropZone.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+        
+        if (e.dataTransfer.files.length) {
+            handleFiles(e.dataTransfer.files);
+        }
+    }); */
+    
+    
+    // Form submission
+    submitBtn.addEventListener('click', function() {
+        successModal.classList.add('active');
+    });
+    
+    viewFilesBtn.addEventListener('click', function() {
+    	location.reload();
+    }); 
+    refreshBtn.addEventListener('click', function() {
+    	window.location.href = '/admin';
+    }); 
+    
+    
+    // Update review section
+    function updateReviewSection() {
+        document.getElementById('reviewFileName').textContent = document.getElementById('fileName').value || '-';
+        document.getElementById('reviewFileDescription').textContent = document.getElementById('fileDescription').value || '-';
+        document.getElementById('reviewRelatedTo').textContent = document.getElementById('relatedTo').options[document.getElementById('relatedTo').selectedIndex].text || '-';
+        document.getElementById('reviewApproverDepartment').textContent = document.getElementById('final-approved-dept').options[document.getElementById('final-approved-dept').selectedIndex].text || '-';
+        document.getElementById('reviewApproverName').textContent = document.getElementById('final-approved-name').options[document.getElementById('final-approved-name').selectedIndex].text || '-';
+    }
+    
+ 
+});
+
+
+
+
+
+</script>
+
+
+
 
 
 
