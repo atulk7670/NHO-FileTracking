@@ -751,25 +751,11 @@ textarea.form-control {
                </div>
                
                <div class="form-group">
-                   <label for="relatedTo">Related To</label>
+                   <label for="fileType">Type of File</label>
                    <div class="input-with-icon">
-                       <i class="fas fa-link input-icon"></i>
-                       <select id="relatedTo">
-                           <option value="">Select related department</option>
-				            <%
-				                long groupId = themeDisplay.getScopeGroupId(); // current site
-				                long parentFolderId = 0L; // root folders
-				                List<DLFolder> rootFolders = DLFolderLocalServiceUtil.getFolders(groupId, parentFolderId);
-				
-				                for (DLFolder folder : rootFolders) {
-				            %>
-				                <option value="<%= folder.getFolderId() %>">
-				                    <%= folder.getName() %>
-				                </option>
-				            <%
-				                }
-				            %>
-                       </select>
+                       <i class="fas fa-file-signature input-icon"></i>
+                       <input type="text" id="fileType" placeholder="Enter file Type">
+                        <span id="fileTypeValidation" class="hide error-text">Please enter File Type</span>
                    </div>
                </div>
                
@@ -809,6 +795,29 @@ textarea.form-control {
                        <i class="fas fa-user-check input-icon"></i>
                        <select id="final-approved-name"></select>
                        <span id="folderApproverNameValidation" class="hide error-text">Please enter Final Approver Name</span>
+                   </div>
+               </div>
+               
+                <div class="form-group">
+                   <label for="relatedTo">Related To</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-link input-icon"></i>
+                       <select id="relatedTo">
+                           <option value="">Select related department</option>
+				            <%
+				                long groupId = themeDisplay.getScopeGroupId(); // current site
+				                long parentFolderId = 0L; // root folders
+				                List<DLFolder> rootFolders = DLFolderLocalServiceUtil.getFolders(groupId, parentFolderId);
+				
+				                for (DLFolder folder : rootFolders) {
+				            %>
+				                <option value="<%= folder.getFolderId() %>">
+				                    <%= folder.getName() %>
+				                </option>
+				            <%
+				                }
+				            %>
+                       </select>
                    </div>
                </div>
            </div>

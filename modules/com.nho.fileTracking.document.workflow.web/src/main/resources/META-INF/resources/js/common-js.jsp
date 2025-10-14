@@ -37,6 +37,7 @@
 	 debugger;
 	 submit = true;
     const folderName = document.getElementById("fileName").value.trim();
+    const fileType = document.getElementById("fileType").value.trim();
     const folderDesc = document.getElementById("fileDescription").value.trim();
     const folderRelatedTo = document.getElementById("relatedTo").value.trim();
     const folderApproverName = document.getElementById("final-approved-name").value.trim();
@@ -46,6 +47,12 @@
 		submit = false;
 	} else {
 		$("#folderNameValidation").addClass("hide")
+	}
+    if (!fileType) {
+		$("#fileTypeValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#fileTypeValidation").addClass("hide")
 	}
     if (!folderDesc) {
 		$("#folderDescValidation").removeClass("hide")
@@ -66,7 +73,7 @@
 		$("#folderApproverDepartmentNameValidation").addClass("hide")
 	}
     if (submit) {
-    	 folderIdd =  await createFolderWithMetadata(folderName,folderDesc,folderRelatedTo,folderApproverName,folderApproverDepartmentName,20117,isDraftMode);
+    	 folderIdd =  await createFolderWithMetadata(folderName,fileType,folderDesc,folderRelatedTo,folderApproverName,folderApproverDepartmentName,20117,isDraftMode);
 	}
     if (folderIdd) {
     	debugger;
@@ -78,7 +85,7 @@
     return false; 
 }
  
- async function createFolderWithMetadata(folderName, description, relatedTo, finalApprovedName, finalApprovedDept, siteId, isDraftMode) {
+ async function createFolderWithMetadata(folderName,fileType, description, relatedTo, finalApprovedName, finalApprovedDept, siteId, isDraftMode) {
 	    debugger;
 	    const currentUserId = Liferay.ThemeDisplay.getUserId();
 	    const url = "/o/headless-delivery/v1.0/sites/" + siteId + "/document-folders";
@@ -148,7 +155,8 @@
 	            '"customFields": [' +
 	                '{ "name": "relatedTo", "customValue": { "data": "' + relatedTo + '" } },' +
 	                '{ "name": "finalApprovedName", "customValue": { "data": "' + finalApprovedName + '" } },' +
-	                '{ "name": "finalApprovedDepartment", "customValue": { "data": "' + finalApprovedDept + '" } }' +
+	                '{ "name": "finalApprovedDepartment", "customValue": { "data": "' + finalApprovedDept + '" } },' +
+	                '{ "name": "fileType", "customValue": { "data": "' + fileType + '" } }' +
 	            ']' +
 	        '}';
 
@@ -270,7 +278,7 @@ async function uploadDocuments(inputId,docName,docDesc,folderId) {
 	  	  
 	  	  const uploadedFiles = document.getElementById("uploadedFiles"); // container div
 	      if (uploadedFiles) {
-	    	  var fileName = result.fileName;
+	    	  var fileName = result.title;
 	    	  var sizeText = formatFileSize(result.sizeInBytes);
 	    	  var fileExtension = result.fileExtension ? result.fileExtension.toLowerCase() : '';
 	    	  var fileIcon = 'fa-file';
