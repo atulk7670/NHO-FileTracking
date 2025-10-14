@@ -14,6 +14,7 @@
 
  let folderIdd= null;
  let isDraftMode = "true"; 
+ let currentStep = 1;
  
  $(document).on("change", "#final-approved-dept", function() {
 	    var orgId = $(this).val();
@@ -34,12 +35,45 @@
  
  async function handleFolderCreate() {
 	 debugger;
+	 submit = true;
     const folderName = document.getElementById("fileName").value.trim();
     const folderDesc = document.getElementById("fileDescription").value.trim();
     const folderRelatedTo = document.getElementById("relatedTo").value.trim();
     const folderApproverName = document.getElementById("final-approved-name").value.trim();
     const folderApproverDepartmentName = document.getElementById("final-approved-dept").value.trim();
-    folderIdd =  await createFolderWithMetadata(folderName,folderDesc,folderRelatedTo,folderApproverName,folderApproverDepartmentName,20117,isDraftMode);
+    if (!folderName) {
+		$("#folderNameValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#folderNameValidation").addClass("hide")
+	}
+    if (!folderDesc) {
+		$("#folderDescValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#folderDescValidation").addClass("hide")
+	}
+    if (!folderApproverName) {
+		$("#folderApproverNameValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#folderApproverNameValidation").addClass("hide")
+	}
+    if (folderApproverDepartmentName=="Select department") {
+		$("#folderApproverDepartmentNameValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#folderApproverDepartmentNameValidation").addClass("hide")
+	}
+    if (submit) {
+    	 folderIdd =  await createFolderWithMetadata(folderName,folderDesc,folderRelatedTo,folderApproverName,folderApproverDepartmentName,20117,isDraftMode);
+	}
+    if (folderIdd) {
+    	debugger;
+        console.log("Folder created successfully. Moving to next step...");
+        const nextStep = 2;
+        goToSteps(nextStep);
+    }
     console.log("--folderIdd",folderIdd);
     return false; 
 }
@@ -151,10 +185,25 @@
 
 function handleUpload(){
 	debugger;
+	submit = true;
     const fileInputId = "fileInput";
     const docName = document.getElementById("documentName").value.trim();
     const docDesc = document.getElementById("documentDescription").value.trim();
+    if (!docName) {
+		$("#docNameValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#docNameValidation").addClass("hide")
+	}
+    if (!docDesc) {
+		$("#docDescValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#docDescValidation").addClass("hide")
+	}
+    if(submit){
     uploadDocuments(fileInputId,docName,docDesc,folderIdd);
+    }
     return false; 
 }
   
@@ -362,6 +411,63 @@ async function getFolderIdByName(groupId, folderName) {
 	  const folder = data.items.find((f) => f.name === folderName);
 	  return folder ? folder.id : null;
 	}
+	
+function goToSteps(step) {
+	 debugger;
+	 
+    if (step === 3) {
+        const uploadedFiles = document.getElementById("uploadedFiles");
+        const existingFiles = uploadedFiles.querySelectorAll('.file-item');
+
+        //  Check if at least 1 file is uploaded
+        if (existingFiles.length === 0) {
+            alert("Please upload at least one document before proceeding.");
+            return; // stop moving to next step
+        }
+      }
+    // Update step indicators
+   
+     const steps = document.querySelectorAll('.step');
+     const stepContents = document.querySelectorAll('.step-content');
+    steps.forEach(s => {
+        if (parseInt(s.dataset.step) === step) {
+            s.classList.add('active');
+        } else {
+            s.classList.remove('active');
+        }
+        
+        if (parseInt(s.dataset.step) < step) {
+            s.classList.add('completed');
+        } else {
+            s.classList.remove('completed');
+        }
+    });
+    
+    // Update step contents
+    stepContents.forEach(content => {
+    	debugger;
+    	if (content.id === 'step' + step){
+            content.classList.add('active');
+        } else {
+            content.classList.remove('active');
+        }
+    });
+    
+    currentStep = step;
+    
+    // Update review section if we're on step 3
+    if (step === 3) {
+        updateReviewSection();
+    }
+}
+
+function updateReviewSection() {
+    document.getElementById('reviewFileName').textContent = document.getElementById('fileName').value || '-';
+    document.getElementById('reviewFileDescription').textContent = document.getElementById('fileDescription').value || '-';
+    document.getElementById('reviewRelatedTo').textContent = document.getElementById('relatedTo').options[document.getElementById('relatedTo').selectedIndex].text || '-';
+    document.getElementById('reviewApproverDepartment').textContent = document.getElementById('final-approved-dept').options[document.getElementById('final-approved-dept').selectedIndex].text || '-';
+    document.getElementById('reviewApproverName').textContent = document.getElementById('final-approved-name').options[document.getElementById('final-approved-name').selectedIndex].text || '-';
+}
    
 </script>
 
