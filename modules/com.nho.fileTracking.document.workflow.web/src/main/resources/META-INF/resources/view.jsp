@@ -746,6 +746,7 @@ textarea.form-control {
                    <div class="input-with-icon">
                        <i class="fas fa-file-signature input-icon"></i>
                        <input type="text" id="fileName" placeholder="Enter file name">
+                        <span id="folderNameValidation" class="hide error-text">Please enter File Name</span>
                    </div>
                </div>
                
@@ -777,6 +778,7 @@ textarea.form-control {
                    <div class="input-with-icon">
                        <i class="fas fa-align-left input-icon"></i>
                        <textarea id="fileDescription" placeholder="Enter file description"></textarea>
+                        <span id="folderDescValidation" class="hide error-text">Please enter File Description</span>
                    </div>
                </div>
                
@@ -797,6 +799,7 @@ textarea.form-control {
 					            }
 					        %>
                        </select>
+                        <span id="folderApproverDepartmentNameValidation" class="hide error-text">Please enter Final Approver Department</span>
                    </div>
                </div>
                
@@ -805,6 +808,7 @@ textarea.form-control {
                    <div class="input-with-icon">
                        <i class="fas fa-user-check input-icon"></i>
                        <select id="final-approved-name"></select>
+                       <span id="folderApproverNameValidation" class="hide error-text">Please enter Final Approver Name</span>
                    </div>
                </div>
            </div>
@@ -828,6 +832,7 @@ textarea.form-control {
                    <div class="input-with-icon">
                        <i class="fas fa-file input-icon"></i>
                        <input type="text" id="documentName" placeholder="Enter document name">
+                       <span id="docNameValidation" class="hide error-text">Please enter Document Name</span>
                    </div>
                </div>
                
@@ -836,6 +841,7 @@ textarea.form-control {
                    <div class="input-with-icon">
                        <i class="fas fa-align-left input-icon"></i>
                        <textarea id="documentDescription" placeholder="Enter document description"></textarea>
+                        <span id="docDescValidation" class="hide error-text">Please enter Document Description</span>
                    </div>
                </div>
            </div>
@@ -867,7 +873,7 @@ textarea.form-control {
                <button class="btn btn-secondary prev-step" data-prev="1">
                    <i class="fas fa-arrow-left"></i> Previous
                </button>
-               <button class="btn btn-primary next-step" data-next="3">
+               <button class="btn btn-primary next-step" data-next="3" onclick="goToSteps(3);">
                    Next <i class="fas fa-arrow-right"></i>
                </button>
            </div>
@@ -883,27 +889,28 @@ textarea.form-control {
            <h3 class="section-title" style="font-size: 1.3rem;">Review Details</h3>
             
             <div class="review-grid">
-                <div class="review-item">
-                    <div class="review-label">File Name</div>
-                    <div class="review-value" id="reviewFileName">-</div>
-                </div>
-                 <div class="review-item full-width">
-                    <div class="review-label">File Description</div>
-                    <div class="review-value" id="reviewFileDescription">-</div>
-                </div>
-                <div class="review-item">
-                    <div class="review-label">Related To</div>
-                    <div class="review-value" id="reviewRelatedTo">-</div>
-                </div>
-                <div class="review-item">
-                    <div class="review-label">Approver Department</div>
-                    <div class="review-value" id="reviewApproverDepartment">-</div>
-                </div>
-                <div class="review-item">
-                    <div class="review-label">Approver Name</div>
-                    <div class="review-value" id="reviewApproverName">-</div>
-                </div>
+			    <div class="review-item">
+			        <div class="review-label">File Name</div>
+			        <div class="review-value" id="reviewFileName">-</div>
+			    </div>
+			    <div class="review-item">
+			        <div class="review-label">Related To</div>
+			        <div class="review-value" id="reviewRelatedTo">-</div>
+			    </div>
+			    <div class="review-item full-width">
+			        <div class="review-label">File Description</div>
+			        <div class="review-value" id="reviewFileDescription">-</div>
+			    </div>
+			    <div class="review-item">
+			        <div class="review-label">Approver Department</div>
+			        <div class="review-value" id="reviewApproverDepartment">-</div>
+			    </div>
+			    <div class="review-item">
+			        <div class="review-label">Approver Name</div>
+			        <div class="review-value" id="reviewApproverName">-</div>
+			    </div>
             </div>
+            
             
             <div class="wizard-actions">
                 <button class="btn btn-secondary prev-step" data-prev="2">
@@ -1225,13 +1232,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    nextButtons.forEach(button => {
+   /*  nextButtons.forEach(button => {
         button.addEventListener('click', function() {
             const nextStep = parseInt(this.dataset.next);
             goToStep(nextStep);
         });
     });
-    
+     */
     prevButtons.forEach(button => {
         button.addEventListener('click', function() {
             const prevStep = parseInt(this.dataset.prev);
