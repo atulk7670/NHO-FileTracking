@@ -2,8 +2,11 @@ package com.nho.fileTracking.document.workflow.web.portlet;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileVersion;
+import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalServiceUtil;
+import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
+import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
@@ -18,6 +21,8 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowTask;
@@ -67,6 +72,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
             throws PortletException {
 
         ThemeDisplay themeDisplay = (ThemeDisplay) resourceRequest.getAttribute(WebKeys.THEME_DISPLAY);
+        long folderIdd = ParamUtil.getLong(resourceRequest, "folderId");
         User currentUser = themeDisplay.getUser();
         long userId = currentUser.getUserId();
         long companyId = currentUser.getCompanyId();
@@ -124,12 +130,37 @@ public class FetchAssignedTask implements MVCResourceCommand {
                  // Check if we should show task for creator even if rejected
                     boolean showTaskForCreator = false;
                     String documentStatus="";
+                    
+                    long folderId=0;
 
                     if (DLFileEntry.class.getName().equals(entryClassName)) {
                         try {
                             DLFileVersion fileVersion = DLFileVersionLocalServiceUtil.getFileVersion(entryClassPK);
                             DLFileEntry fileEntry = DLFileEntryLocalServiceUtil.getDLFileEntry(fileVersion.getFileEntryId());
 
+                             folderId = fileEntry.getFolderId();
+
+	                        // Get Folder Object
+	                        DLFolder folder = DLFolderLocalServiceUtil.getDLFolder(folderId);
+	
+	                        // Get Expando (custom fields)
+	                        ExpandoBridge expandoBridge = folder.getExpandoBridge();
+	                        
+	                        String approverUserIdStr = (String) expandoBridge.getAttribute("finalApprovedName");
+	                        String approverOrgIdStr = (String) expandoBridge.getAttribute("finalApprovedDepartment");
+
+	                        Long approverUserId = null;
+	                        Long approverOrgId = null;
+
+	                        if (Validator.isNotNull(approverUserIdStr)) {
+	                            approverUserId = Long.parseLong(approverUserIdStr);
+	                        }
+
+	                        if (Validator.isNotNull(approverOrgIdStr)) {
+	                            approverOrgId = Long.parseLong(approverOrgIdStr);
+	                        }
+
+	                         
                             uploaderUserId = fileEntry.getUserId();
 
                             // fileEntry status check
@@ -152,6 +183,8 @@ public class FetchAssignedTask implements MVCResourceCommand {
                             jsonTask.put("history", historyArray);  
 
                             jsonTask.put("fileEntryId", fileEntry.getFileEntryId());
+                            jsonTask.put("approverUserId", approverUserId);
+                            jsonTask.put("approverOrgId", approverOrgId);
                             jsonTask.put("documentName", fileEntry.getTitle());
                             jsonTask.put("documentDescription", fileEntry.getDescription());
                             jsonTask.put("previewUrl", "/documents/" + fileEntry.getGroupId() + "/" + fileEntry.getFolderId() + "/" + fileEntry.getTitle());
@@ -165,6 +198,9 @@ public class FetchAssignedTask implements MVCResourceCommand {
 
                     if (uploaderUserId == assignedByUserId && !showTaskForCreator) {
                         continue;
+                    }
+                    if(folderId!=folderIdd) {
+                    	continue;
                     }
 
                     // Uploaded By Name

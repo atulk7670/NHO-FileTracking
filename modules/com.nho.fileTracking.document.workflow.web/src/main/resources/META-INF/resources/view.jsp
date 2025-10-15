@@ -903,10 +903,14 @@ textarea.form-control {
 			        <div class="review-value" id="reviewFileName">-</div>
 			    </div>
 			    <div class="review-item">
+			        <div class="review-label">File Type</div>
+			        <div class="review-value" id="reviewFileType">-</div>
+			    </div>
+			    <div class="review-item">
 			        <div class="review-label">Related To</div>
 			        <div class="review-value" id="reviewRelatedTo">-</div>
 			    </div>
-			    <div class="review-item full-width">
+			    <div class="review-item">
 			        <div class="review-label">File Description</div>
 			        <div class="review-value" id="reviewFileDescription">-</div>
 			    </div>
@@ -957,7 +961,7 @@ textarea.form-control {
 
 <% } else if(friendlyURL=="document-admin") { %>
 
-<div class="container-fluid dms-container">
+<div class="container-fluid dms-container" style="display:none;" id="documentsTableDiv">
   <div class="user-table data-table-box">
     <table id="dataTable" class="dt-table display">
       <thead>
@@ -967,13 +971,36 @@ textarea.form-control {
           <th>Created Date</th>
           <th>Document Name</th>
           <th>Uploaded By</th>
-          <th>Assigned To</th>
           <th>Department</th>
-          <th>Roles</th>
+          <th>Assigned To</th>
+      <!--<th>Roles</th> -->
           <th>Status</th>
      <!-- <th>History</th>
           <th>Preview</th> -->
           <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="dataTableList">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="container-fluid dms-container">
+  <div class="user-table data-table-box">
+    <table id="assignedFoldersTable" class="dt-table display">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Date</th>
+          <th>File Name</th>
+          <th>File Type</th>
+          <th>Created By</th>
+          <th>Department</th>
+          <th>Assigned To</th>
+          <th>Final Approver Name</th>
+          <th>Final Department Name</th>
+          <th>Status</th>
         </tr>
       </thead>
       <tbody id="dataTableList">
@@ -1307,6 +1334,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('reviewFileName').textContent = document.getElementById('fileName').value || '-';
         document.getElementById('reviewFileDescription').textContent = document.getElementById('fileDescription').value || '-';
         document.getElementById('reviewRelatedTo').textContent = document.getElementById('relatedTo').options[document.getElementById('relatedTo').selectedIndex].text || '-';
+        document.getElementById('reviewFileType').textContent =  document.getElementById('fileType').value || '-';
         document.getElementById('reviewApproverDepartment').textContent = document.getElementById('final-approved-dept').options[document.getElementById('final-approved-dept').selectedIndex].text || '-';
         document.getElementById('reviewApproverName').textContent = document.getElementById('final-approved-name').options[document.getElementById('final-approved-name').selectedIndex].text || '-';
     }
