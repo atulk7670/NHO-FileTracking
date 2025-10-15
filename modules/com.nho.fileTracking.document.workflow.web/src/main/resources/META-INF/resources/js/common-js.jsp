@@ -1,5 +1,6 @@
 <portlet:resourceURL var="assigneTaskForWorkflowURL" id="/assign/Task/URL"></portlet:resourceURL>
 <portlet:resourceURL var="fetchAssignedFilesURL" id="fetch/assigned/files"></portlet:resourceURL>
+<portlet:resourceURL var="fetchAssignedFoldersURL" id="fetch/assigned/folders"></portlet:resourceURL>
 <portlet:resourceURL var="updateDocumentStatusUrl" id="update/document/status"></portlet:resourceURL>
 <portlet:resourceURL var="populateUsersUrl" id="populate/user/url"></portlet:resourceURL>
 <portlet:resourceURL var="reuploadDocumentFileUrl" id="reupload/document/url"></portlet:resourceURL>
@@ -472,6 +473,7 @@ function goToSteps(step) {
 function updateReviewSection() {
     document.getElementById('reviewFileName').textContent = document.getElementById('fileName').value || '-';
     document.getElementById('reviewFileDescription').textContent = document.getElementById('fileDescription').value || '-';
+    document.getElementById('reviewFileType').textContent =  document.getElementById('fileType').value || '-';
     document.getElementById('reviewRelatedTo').textContent = document.getElementById('relatedTo').options[document.getElementById('relatedTo').selectedIndex].text || '-';
     document.getElementById('reviewApproverDepartment').textContent = document.getElementById('final-approved-dept').options[document.getElementById('final-approved-dept').selectedIndex].text || '-';
     document.getElementById('reviewApproverName').textContent = document.getElementById('final-approved-name').options[document.getElementById('final-approved-name').selectedIndex].text || '-';
@@ -510,8 +512,9 @@ var reuploadDocumentDescription=null;
  */
  
 var table;
+var documentsTable; 
 
-$(document).ready(function () {
+/* $(document).ready(function () {
     // Initialize DataTable once
     table = $('#dataTable').DataTable({
         columnDefs: [
@@ -537,16 +540,137 @@ $(document).ready(function () {
 
     // Fetch and populate assigned files
     fetchAssignedFiles(); 
+}); */
+
+$(document).ready(function () {
+	debugger;
+    // Initialize DataTable once
+    table = $('#assignedFoldersTable').DataTable({
+        columnDefs: [
+            { targets: [0], orderData: [0, 1] },
+            { targets: [1], orderData: [1, 0] },
+            { targets: [4], orderData: [4, 0] }
+        ],
+        pageLength: 10,          // Show all rows or set to default
+        lengthChange: true,
+        scrollY: '400px',
+        scrollCollapse: true
+    });
+    
+    // Hide first layout row if needed
+    $(".data-table-box").find(".dt-layout-row").first().addClass("hide");
+
+    // Fetch and populate assigned files
+    fetchAssignedFolders(); 
+    
+    documentsTable = $('#dataTable').DataTable({
+        pageLength: 10,
+        lengthChange: true,
+        scrollY: '400px',
+        scrollCollapse: true,
+        columnDefs: [
+            { targets: [0,1,2,3,4,5,6,7,8], orderable: true }
+        ]
+    });
+
+    // Hide documents table div initially
+    $('#documentsTableDiv').hide();
 });
 
-function fetchAssignedFiles() {
+$(document).on('click', '.folder-link', function() {
+    var folderId = $(this).data('folderid');
+    $('#documentsTableDiv').show();
+    documentsTable.clear().draw();
+    fetchAssignedFiles(folderId);
+});
+
+
+
+function fetchAssignedFolders() {
+	debugger;
+    $.ajax({
+        type: "GET",
+        url: "${fetchAssignedFoldersURL}",
+        success: function (data) {
+        	debugger;
+            try {
+                var parsedData = data;
+                console.log(parsedData);
+
+                table.clear();
+
+                $.each(parsedData, function (index, folder) {
+                    var sNo = index + 1;
+                    var createDate = folder.createDate || "-";
+                    var folderName = folder.folderName || "Not Available";
+                    var fileType = folder.fileType || "Not Available";
+                    var uploadedBy = folder.uploadedBy || "Not Available";
+                    var uploadedDepartment = folder.uploadedDepartment || "Not Available";
+                    var assignedTo = folder.assignedTo || "Not Available";
+                    var approverName = folder.approverName || "Not Available";
+                    var approverDepartment = folder.approverDepartment || "Not Available";
+                    var status = folder.status || "Pending";
+
+                    // Status badge
+                    var statusBadge = '';
+                    if (status === "Pending") {
+                        statusBadge = '<span class="badge badge-warning" style="background-color: #fff3cd; color: #856404; border: 1px solid #ffeaa7;">Pending</span>';
+                    } else if (status === "Approved") {
+                        statusBadge = '<span class="badge badge-success" style="background-color: #d1f2eb; color: #0d6256; border: 1px solid #a3e4d7;">Approved</span>';
+                    } else if (status === "Rejected") {
+                        statusBadge = '<span class="badge badge-danger" style="background-color: #fadbd8; color: #78281f; border: 1px solid #f5b7b1;">Rejected</span>';
+                    } else {
+                        statusBadge = '<span class="badge badge-secondary">' + status + '</span>';
+                    }
+
+
+                    // Folder Name clickable
+                   var folderLink = '<span class="folder-link" data-folderid="' + folder.folderId + '" ' +
+                 'style="cursor:pointer; color:#0d6efd; text-decoration:underline;">' +
+                 folder.folderName + '</span>';
+
+
+
+                    table.row.add([
+                        sNo,
+                        createDate,
+                        folderLink,
+                        fileType,
+                        uploadedBy,
+                        uploadedDepartment,
+                        assignedTo,
+                        approverName,
+                        approverDepartment,
+                        statusBadge
+                    ]).draw(false);
+                });
+
+            } catch (e) {
+                console.error("Failed to process assigned folders", e);
+            }
+        },
+        error: function (xhr, status, error) {
+            console.error("Failed to fetch assigned folders", error);
+        }
+    });
+}
+
+
+function fetchAssignedFiles(folderId) {
+	debugger;
+	var currentUserId = <%= themeDisplay.getUserId() %>;
     $.ajax({
         type: "GET",
         url: "${fetchAssignedFilesURL}",
+        data: {
+            "<portlet:namespace/>folderId": folderId
+        },
         success: function (data) {
+        	debugger;
             try {
                 var parsedData = data;
-                table.clear();
+                console.log(parsedData);
+                documentsTable.clear();
 
                 $.each(parsedData, function (index, task) {
                     var sNo = task.sNo || index + 1;
@@ -557,6 +681,7 @@ function fetchAssignedFiles() {
                     var assignedBy = task.assignedBy || "Not Available";
                     var department = task.department || "Not Available";
                     var roles = task.roles || "Not Available";
+                    var approverUserId = task.approverUserId || "Not Available";
                     var status = task.status || "Pending";
 
                     //  Status badge colors
@@ -586,10 +711,12 @@ function fetchAssignedFiles() {
 					
 					// Add status-based options
 					if (status === "Pending") {
+						if(approverUserId == currentUserId){
 					    actions += '<li><button class="dropdown-item" type="button" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
 					    actions += '<i class="fas fa-check"></i> Approve</button></li>';
 					    actions += '<li><button class="dropdown-item" type="button" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
 					    actions += '<i class="fas fa-times"></i> Reject</button></li>';
+						}
 					    actions += '<li><button class="dropdown-item" type="button" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
 					    actions += '<i class="fas fa-share-alt"></i> Assign To</button></li>';
 					} else if (status === "Rejected") {
@@ -603,15 +730,14 @@ function fetchAssignedFiles() {
 					actions += '</ul></div>'; // close dropdown
 
 
-                    var rowNode = table.row.add([
+                    var rowNode = documentsTable.row.add([
                         sNo,
                         taskId,
                         createdDate,
                         documentName,
                         uploadedBy,
-                        assignedBy,
                         department,
-                        roles,
+                        assignedBy,
                         statusBadge,
                         actions
                     ]).draw(false).node();

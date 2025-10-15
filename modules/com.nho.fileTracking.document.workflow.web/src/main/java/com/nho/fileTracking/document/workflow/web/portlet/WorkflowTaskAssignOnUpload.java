@@ -2,7 +2,11 @@ package com.nho.fileTracking.document.workflow.web.portlet;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileVersion;
+import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalServiceUtil;
+import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
+import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
@@ -169,6 +173,34 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
 
             _log.info("Department Head found: " + departmentHead.getFullName());
 
+
+            DLFileEntry fileEntry=null;
+			try {
+				fileEntry = DLFileEntryLocalServiceUtil.getDLFileEntry(fileEntryId);
+			} catch (PortalException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+            long folderId = fileEntry.getFolderId();
+            DLFolder folder=null;
+            try {
+				 folder = DLFolderLocalServiceUtil.getDLFolder(folderId);
+			} catch (PortalException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+            
+            try {
+            ExpandoBridge expandoBridge = folder.getExpandoBridge();
+            expandoBridge.setAttribute("assignedUserId", String.valueOf(departmentHead.getUserId()));
+            expandoBridge.setAttribute("assignedUserName", departmentHead.getFullName());
+            expandoBridge.setAttribute("status", "Pending");
+
+            DLFolderLocalServiceUtil.updateDLFolder(folder);
+            }catch(Exception e) {
+            	e.printStackTrace();
+            }
+            System.out.println("-----folder"+folder);
 
 
         //  Prepare workflow context
