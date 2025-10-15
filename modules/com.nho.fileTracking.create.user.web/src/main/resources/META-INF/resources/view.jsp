@@ -8,325 +8,397 @@
 <portlet:resourceURL var="editUserDetails" id="/edit/user/details"></portlet:resourceURL>
 <portlet:resourceURL var="deleteUser" id="/delete/user"></portlet:resourceURL>
 <style>
-.top-image-intro {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-
-.heading-top h2 {
-    font-size: 32px;
-    font-weight: 700;
-    color: #2c5aa0;
-    text-align: center;
-    margin: 0;
-    position: relative;
-    padding-bottom: 15px;
-}
-
 .user-management {
-    max-width: 1366px;
-    margin: 0 auto;
-    padding: 20px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #333;
+    background: linear-gradient(135deg, #0a1f44 0%, #1e3a8a 100%);
+    color: #f8fafc;
+    line-height: 1.6;
     min-height: 100vh;
+    padding: 0px;
+    font-family: 'Inter', sans-serif;
 }
 
 .user-management .form-content {
-    background: #fff;
+    max-width: 1366px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
     border-radius: 16px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-    padding: 32px;
-    margin-bottom: 32px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    padding: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
-.user-management .form-content:hover {
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-    transform: translateY(-2px);
+.user-management .top-image-intro {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.user-management .heading-top h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #f8fafc;
+}
+
+.user-management .heading-top h2 i {
+    color: #f59e0b;
 }
 
 .user-management .form-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-    gap: 30px;
-    margin-bottom: 50px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
 }
 
 .user-management .form-group {
-    margin-bottom: 0;
-    position: relative;
+    margin-bottom: 20px;
+}
+
+.user-management .form-group:last-child {
+    grid-column: 1 / -1;
 }
 
 .user-management .form-label {
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     font-weight: 600;
-    color: #1a4f72;
-    font-size: 16px;
-    transition: color 0.3s ease;
+    color: #f8fafc;
+}
+
+/* Input with Icon Styles */
+.user-management .input-with-icon {
+    position: relative;
+}
+
+.user-management .input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #cbd5e1;
+    z-index: 2;
 }
 
 .user-management .form-control {
     width: 100%;
-    border: 2px solid #e2e8f0;
-    border-radius: 10px;
-    font-size: 16px;
+    padding: 15px 15px 15px 45px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    font-size: 1rem;
+    color: #f8fafc;
+    height: inherit !important;
     transition: all 0.3s ease;
-    background-color: #fff;
-    box-sizing: border-box;
-    min-height: 52px;
-    padding: 12px 16px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    font-family: 'Inter', sans-serif;
 }
 
 .user-management .form-control:focus {
-    outline: none;
-    border-color: #2c5aa0;
-    box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.15);
-    transform: translateY(-1px);
+    outline: none !important;
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3) !important;
+    background: rgba(255, 255, 255, 0.15) !important;
 }
 
-.user-management .password-box {
-    position: relative;
-}
-.user-management .eye-icon {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    color: #64748b;
-    transition: color 0.2s ease;
-    background: rgba(255, 255, 255, 0.8);
-    padding: 4px;
-    border-radius: 4px;
+.user-management .form-control::placeholder {
+    color: #cbd5e1;
+    opacity: 1;
 }
 
-.user-management .eye-icon:hover {
-    color: #1a4f72;
-    background: rgba(255, 255, 255, 0.9);
-}
-
+/* Select Styles */
 .user-management .select-wrapper {
     position: relative;
 }
 
-.user-management .select2-container--default .select2-selection--multiple,
-.user-management .select2-container--default .select2-selection--single {
-    border: 2px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 12px 16px;
-    min-height: 52px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-    transition: all 0.3s ease;
+.user-management select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 16px;
+    cursor: pointer;
+    padding-right: 45px;
 }
 
-.user-management .select2-container--default .select2-selection--multiple:focus,
-.user-management .select2-container--default .select2-selection--single:focus {
-    border-color: #2c5aa0;
-    box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.15);
+.user-management select.form-control option {
+    background-color: #0a1f44;
+    color: #f8fafc;
+    padding: 10px;
 }
 
-.user-management .select2-container--default .select2-selection--multiple .select2-selection__choice,
-.user-management .select2-container--default .select2-selection--single .select2-selection__rendered {
-    color: #333;
+/* Password Box Styles */
+.user-management .password-box {
+    position: relative;
 }
 
+.user-management .eye-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    z-index: 2;
+}
+
+.user-management .eye-icon:hover {
+    color: #f59e0b;
+}
+/* Captcha Styles */
 .user-management .captcha-container {
     display: flex;
+    gap: 15px;
     align-items: center;
-    gap: 16px;
 }
 
 .user-management .captcha-images {
     display: flex;
+    gap: 10px;
     align-items: center;
-    gap: 12px;
 }
 
 .user-management .captcha-img {
-    height: 52px;
+    width: 120px;
+    height: 40px;
     border-radius: 8px;
-    border: 2px solid #e2e8f0;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .user-management .refresh {
     cursor: pointer;
-    height: 28px;
-    transition: transform 0.5s ease;
-    padding: 4px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.8);
 }
 
 .user-management .refresh:hover {
     transform: rotate(180deg);
-    background: rgba(255, 255, 255, 0.9);
 }
 
+/* Submit Button */
 .user-management .submit-btn {
-    background: linear-gradient(135deg, #2c5aa0, #1a4f72);
-    color: white;
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    color: #0a1f44;
     border: none;
-    border-radius: 10px;
-    padding: 16px 24px;
+    padding: 15px 30px;
+    border-radius: 12px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    margin-top: 8px;
-    width: 100%;
-    font-size: 16px;
-    letter-spacing: 0.5px;
-    box-shadow: 0 4px 12px rgba(44, 90, 160, 0.25);
-    position: relative;
-    overflow: hidden;
-}
-
-.user-management .submit-btn:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    transition: 0.5s;
+    font-family: 'Inter', sans-serif;
 }
 
 .user-management .submit-btn:hover {
-    background: linear-gradient(135deg, #1e3d6f, #2c5aa0);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(44, 90, 160, 0.35);
-}
-
-.user-management .submit-btn:hover:before {
-    left: 100%;
-}
-
-.user-management .submit-btn:active {
-    transform: translateY(-1px);
-}
-
-.user-management .submit-btn:disabled {
-    background: #9ca3af;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-}
-
-.user-management .error-text {
-    color: #dc2626;
-    font-size: 13px;
-    margin-top: 6px;
-    display: block;
-    font-weight: 500;
-}
-
-.user-management .success-text {
-    color: #059669;
-    font-size: 13px;
-    margin-top: 6px;
-    display: block;
-    font-weight: 500;
-}
-
-.user-management .hide {
-    display: none;
-}
-
-.user-management .user-table {
-     background: #fff;
-  border: 1px solid #dee2e6;
-  border-radius: 10px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-  padding: 12px;
-  overflow: hidden;
-}
-
-.user-management .user-table:hover {
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
     transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
 }
 
-.user-management .dataTables_wrapper {
-    background: #fff;
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-    padding: 16px;
-    overflow: hidden;
+/* User Table Styles */
+/* DataTable Container */
+.user-management .dt-container {
+    background: transparent;
 }
 
-/* Table styling */
 .user-management .dt-table {
-    width: 100% !important;
-    border-collapse: collapse;
-}
-
-.user-management .dt-table thead th {
-    background: #1a4f72;
-    color: white;
-    font-weight: 600;
-    padding: 18px 16px;
-    border: none;
-    font-size: 15px;
-    position: relative;
-    overflow: hidden;
-    text-align:left;
-}
-
-.user-management .dt-table thead th:after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
     width: 100%;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.3);
+    border-collapse: collapse;
+    color: #f8fafc;
+    background: transparent;
 }
 
-.user-management .dt-table tbody td {
-     padding: 12px;
-  border-bottom: 1px solid #e9ecef;
-  vertical-align: middle;
-  font-size: 13.5px;
-  text-align: left;
+/* Table Head */
+.user-management .dt-table thead {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.user-management .dt-table th {
+    padding: 15px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #fbbf24;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Table Body with Scroll */
+.user-management .dt-container div.dt-layout-row{
+ display:block;
+}
+.user-management .dt-layout-table {
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 8px;
+}
+
+.user-management .dt-table td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 13px;
+    background: transparent;
+    color: #f8fafc;
+}
+.user-management .dt-table .dt-type-numeric{
+ text-align:center;
 }
 
 .user-management .dt-table tbody tr {
-    transition: all 0.25s ease;
+    transition: all 0.3s ease;
 }
 
 .user-management .dt-table tbody tr:hover {
-    background-color: #f8fafc;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
-}
-.dt-container .dt-paging .dt-paging-button.current{
- border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
 }
 
-
-/* Actions */
+/* Action Buttons */
 .user-management .dt-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
+    justify-content: center;
 }
 
 .user-management .dt-action-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
     padding: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+}
+
+.user-management .dt-action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.user-management .dt-action-btn.edit:hover {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #f59e0b;
+}
+
+.user-management .dt-action-btn.delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #ef4444;
+}
+
+/* Pagination */
+.user-management .dt-paging {
+    margin-top: 15px;
+}
+
+.user-management .dt-paging-button {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 6px 12px;
+    color: #f8fafc;
+    transition: all 0.3s ease;
+    margin: 0 2px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.user-management .dt-paging-button:hover:not(.disabled) {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.user-management .dt-paging-button.current {
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    border-color: #f59e0b;
+    color: #0a1f44;
+    font-weight: 600;
+}
+
+.user-management .dt-paging-button.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Info Text */
+.user-management .dt-info {
+    color: #cbd5e1;
+    padding: 8px 0;
+    font-size: 13px;
+}
+
+/* Length Select */
+.user-management .dt-length select.dt-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #f8fafc;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+.user-management .dt-length label {
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+/* Search Input */
+.user-management .dt-search input.dt-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #f8fafc;
+    padding: 6px 10px;
+    font-size: 13px;
+}
+
+.user-management .dt-search label {
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+/* Scrollbar Styling */
+.user-management .dt-layout-table::-webkit-scrollbar {
+    width: 6px;
+}
+
+.user-management .dt-layout-table::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+.user-management .dt-layout-table::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+}
+
+.user-management .dt-layout-table::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Action Buttons */
+.user-management .dt-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.user-management .dt-action-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 8px;
-    transition: all 0.2s ease;
-    color: #64748b;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #cbd5e1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -335,109 +407,160 @@
 }
 
 .user-management .dt-action-btn:hover {
-    background: #e9eff6;
-    color: #1a4f72;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-
 .user-management .dt-action-btn.edit:hover {
-    background: #dbeafe;
-    color: #2563eb;
-    transform: translateY(-2px);
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #f59e0b;
 }
 
 .user-management .dt-action-btn.delete:hover {
-    background: #fee2e2;
-    color: #dc2626;
-    transform: translateY(-2px);
-}
-.btn-primary {
-    background: linear-gradient(135deg, #2c5aa0, #1a4f72);
-    border: none;
-    border-radius: 10px;
-    padding: 12px 24px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(44, 90, 160, 0.25);
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #ef4444;
 }
 
-.btn-primary:hover {
-    background: linear-gradient(135deg, #1e3d6f, #2c5aa0);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(44, 90, 160, 0.35);
+/* Hide the original select */
+.user-management .select2-hidden-accessible {
+    display: none;
 }
 
-.btn-secondary {
-    background: #64748b;
-    border: none;
-    border-radius: 10px;
-    padding: 12px 24px;
-    font-weight: 600;
-    transition: all 0.3s ease;
+/* Select2 container - match other form fields */
+.user-management .select2-container {
+    width: 100% !important;
 }
 
-.btn-secondary:hover {
-    background: #475569;
-    transform: translateY(-2px);
+.user-management .select2-selection--multiple {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 12px !important;
+    min-height: 52px !important;
+    padding: 8px 12px !important;
+    font-family: 'Inter', sans-serif !important;
 }
 
-.btn-danger {
-    background: linear-gradient(135deg, #dc2626, #b91c1c);
-    border: none;
-    border-radius: 10px;
-    padding: 12px 24px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+.user-management .select2-selection--multiple:focus {
+    outline: none !important;
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3) !important;
 }
 
-.btn-danger:hover {
-    background: linear-gradient(135deg, #b91c1c, #991b1b);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+/* Selected choices */
+.user-management .select2-selection__choice {
+    background: rgba(245, 158, 11, 0.2) !important;
+    border: 1px solid rgba(245, 158, 11, 0.3) !important;
+    color: #fbbf24 !important;
+    border-radius: 6px !important;
+    margin: 2px !important;
+    font-size: 13px !important;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
+.user-management .select2-selection__choice__remove {
+    color: #fbbf24 !important;
+    margin-right: 4px !important;
+}
+
+/* Search input */
+.user-management .select2-search__field {
+    background: transparent !important;
+    border: none !important;
+    color: #f8fafc !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size:1rem !important;
+}
+
+.user-management .select2-search__field::placeholder {
+    color: #cbd5e1 !important;
+}
+
+/* Dropdown */
+.user-management .select2-dropdown {
+    background: #0a1f44 !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 12px !important;
+}
+
+.user-management .select2-results__option {
+    color: #f8fafc !important;
+    padding: 10px 15px !important;
+}
+
+.user-management .select2-results__option--highlighted {
+    background: rgba(245, 158, 11, 0.2) !important;
+    color: #fbbf24 !important;
+}
+
+.user-management .select2-results__option[aria-selected=true] {
+    background: rgba(245, 158, 11, 0.3) !important;
+    color: #fbbf24 !important;
+}
+
+/* Validation Messages */
+.user-management .error-text {
+    color: #ef4444;
+    font-size: 12px;
+    margin-top: 5px;
+    display: block;
+}
+
+.user-management .success-text {
+    color: #10b981;
+    font-size: 12px;
+    margin-top: 5px;
+    display: block;
+}
+
+.user-management .hide {
+    display: none;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
     .user-management .form-grid {
         grid-template-columns: 1fr;
+        gap: 20px;
     }
     
+    .user-management .captcha-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+    
+    .user-management .captcha-images {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
     .user-management {
-        padding: 12px;
+        padding: 15px;
     }
     
     .user-management .form-content {
         padding: 20px;
     }
     
-    .user-management .dt-table thead th,
-    .user-management .dt-table tbody td {
-        padding: 12px 8px;
+    .user-management .user-table {
+        padding: 20px;
     }
     
-    .heading-top h2 {
-        font-size: 26px;
+    .user-management .heading-top h2 {
+        font-size: 1.3rem;
     }
-}
-
-/* Custom scrollbar for table */
-.user-management .user-table::-webkit-scrollbar {
-    height: 8px;
-}
-
-.user-management .user-table::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 4px;
-}
-
-.user-management .user-table::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
-}
-
-.user-management .user-table::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    
+    .user-management .dt-table {
+        font-size: 12px;
+    }
+    
+    .user-management .dt-table th,
+    .user-management .dt-table td {
+        padding: 10px 15px;
+    }
 }
 </style>
 
@@ -445,39 +568,49 @@
     <div class="form-content">
         <div class="top-image-intro">
             <div class="heading-top">
-                <h2>User Management</h2>
+                <h2><i class="fas fa-users"></i> User Management</h2>
             </div>
         </div>
         <div class="form-grid">
             <div class="form-group">
                 <label class="form-label" for="first-name">First Name</label>
-                <input type="text" class="form-control" placeholder="Enter first name" id="first-name" name="first-name" required>
+                <div class="input-with-icon">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" class="form-control" placeholder="Enter first name" id="first-name" name="first-name" required>
+                </div>
                 <span id="first-name-validation" class="hide error-text">Please enter your first name</span>
             </div>
             
             <div class="form-group">
                 <label class="form-label" for="last-name">Last Name</label>
-                <input type="text" class="form-control" placeholder="Enter last name" id="last-name" name="last-name" required>
+                <div class="input-with-icon">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" class="form-control" placeholder="Enter last name" id="last-name" name="last-name" required>
+                </div>
                 <span id="last-name-validation" class="hide error-text">Please enter your last name</span>
             </div>
             
             <div class="form-group">
                 <label class="form-label" for="email">Email Address</label>
-                <input type="text" class="form-control" placeholder="brooklynSimmons@example.com" id="email" name="email" required>
+                <div class="input-with-icon">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="text" class="form-control" placeholder="brooklynSimmons@example.com" id="email" name="email" required>
+                </div>
                 <span id="email-validation" class="hide error-text"></span>
             </div>
             
             <div class="form-group">
                 <label class="form-label" for="role">Role</label>
-                <div class="select-wrapper">
+                <div class="input-with-icon">
                     <select class="form-control select2" multiple="multiple" id="role" name="role" required></select>
                 </div>
-                  <span id="role-validation" class="hide error-text">Please select a role</span>
+                <span id="role-validation" class="hide error-text">Please select a role</span>
             </div>
             
             <div class="form-group">
                 <label class="form-label" for="department">Department</label>
-                <div class="select-wrapper">
+                <div class="input-with-icon">
+                    <i class="fas fa-building input-icon"></i>
                     <select class="form-control select2" id="department" name="department" required>
                         <option selected disabled>Select Department</option>
                     </select>
@@ -487,18 +620,23 @@
             
             <div class="form-group">
                 <label class="form-label" for="password">Password</label>
-                <div class="password-box">
+                <div class="input-with-icon password-box">
+                    <i class="fas fa-lock input-icon"></i>
                     <input type="password" class="form-control" placeholder="Password" id="password" name="password" required>
+                    <span class="eye-icon" id="toggle-password">
+                        <i id="eye-icon" class="fas fa-eye"></i>
+                    </span>
                 </div>
                 <span id="password-validation" class="hide error-text">Please enter your password</span>
             </div>
             
             <div class="form-group">
                 <label class="form-label" for="confirm-password">Confirm Password</label>
-                <div class="password-box">
+                <div class="input-with-icon password-box">
+                    <i class="fas fa-lock input-icon"></i>
                     <input type="password" class="form-control" placeholder="Confirm Password" id="confirm-password" name="confirm-password" required>
-                    <span class="eye-icon" id="toggle-password">
-                        <i id="eye-icon" class="fa fa-eye"></i>
+                    <span class="eye-icon" id="toggle-confirm-password">
+                        <i id="confirm-eye-icon" class="fas fa-eye"></i>
                     </span>
                 </div>
                 <span id="confirm-password-validation" class="hide error-text">Passwords do not match</span>
@@ -509,7 +647,7 @@
                 <div class="captcha-container">
                     <div class="captcha-images">
                         <img id="captchaImage" alt="captcha" src="/documents/d/asset-library-42997/refresh" class="captcha-img">
-                        <img src="/documents/d/guest/synchronization-arrows-couple_45888-1" alt="refresh" class="refresh" id="refresh-captcha-btn">
+                        <i class="fas fa-sync-alt refresh" id="refresh-captcha-btn"></i>
                     </div>
                     <div style="flex: 1;">
                         <input class="form-control" type="text" placeholder="Enter Captcha" name="captcha-solved-text" id="captcha-solved-text">
@@ -520,7 +658,9 @@
             </div>
             
             <div class="form-group" style="display: flex; align-items: flex-end;">
-                <button class="submit-btn" id="submit-btn" onclick="validatingCaptcha()">Add User</button>
+                <button class="submit-btn" id="submit-btn" onclick="validatingCaptcha()">
+                    <i class="fas fa-user-plus"></i> Add User
+                </button>
             </div>
         </div>
         
@@ -528,12 +668,12 @@
             <table id="user-list-table" class="dt-table display" style="width: 100%">
                 <thead>
                     <tr>
-                        <th>Sr. No.</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Roles</th>
-                        <th>Department</th>
-                        <th>Actions</th>
+                        <th> Sr. No.</th>
+                        <th> Name</th>
+                        <th> Email</th>
+                        <th> Roles</th>
+                        <th> Department</th>
+                        <th> Actions</th>
                     </tr>
                 </thead>
                 <tbody id="user-list">
