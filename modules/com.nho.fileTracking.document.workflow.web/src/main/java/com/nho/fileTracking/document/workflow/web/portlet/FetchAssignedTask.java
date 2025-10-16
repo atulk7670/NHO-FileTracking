@@ -91,12 +91,13 @@ public class FetchAssignedTask implements MVCResourceCommand {
         	);
 
         	List<WorkflowTask> approvedTasksForCreator = getApprovedTasksForCreator(companyId, userId,themeDisplay);
+            List<WorkflowTask> pendingTasksForCreator = getPendingTasksForCreator(companyId, userId, themeDisplay);
 
-        	//  Combine both lists
-        	List<WorkflowTask> allTasks = new ArrayList<>();
-        	if (pendingTasks != null) allTasks.addAll(pendingTasks);
-        	if (approvedTasksForCreator != null) allTasks.addAll(approvedTasksForCreator);
-
+        		// Combine all lists
+        		List<WorkflowTask> allTasks = new ArrayList<>();
+        		if (pendingTasks != null) allTasks.addAll(pendingTasks);
+        		if (pendingTasksForCreator != null) allTasks.addAll(pendingTasksForCreator);
+        		if (approvedTasksForCreator != null) allTasks.addAll(approvedTasksForCreator);
 
             if (allTasks != null) {
                 for (WorkflowTask task : allTasks) {
@@ -196,8 +197,11 @@ public class FetchAssignedTask implements MVCResourceCommand {
 
                     // Skip task if uploader = assignee AND not creator+rejected
 
-                    if (uploaderUserId == assignedByUserId && !showTaskForCreator) {
-                        continue;
+//                    if (uploaderUserId == assignedByUserId && !showTaskForCreator) {
+//                        continue;
+//                    }
+                    if (uploaderUserId != userId && task.getAssigneeUserId() != userId) {
+                        continue; // skip tasks neither uploaded nor assigned to current user
                     }
                     if(folderId!=folderIdd) {
                     	continue;
@@ -481,6 +485,55 @@ public class FetchAssignedTask implements MVCResourceCommand {
 
         return allApprovedTasks;
     }
+    
+    public List<WorkflowTask> getPendingTasksForCreator(long companyId, long userId, ThemeDisplay themeDisplay) {
+        List<WorkflowTask> allPendingTasks = new ArrayList<>();
+
+        try {
+            // Fetch all DLFileEntries uploaded by this user (creator)
+            List<DLFileEntry> myFiles = DLFileEntryLocalServiceUtil.getFileEntries(
+                QueryUtil.ALL_POS,
+                QueryUtil.ALL_POS
+            );
+
+            // Fetch all workflow tasks that are still active (pending)
+            List<WorkflowTask> allPendingWorkflowTasks = WorkflowTaskManagerUtil.getWorkflowTasks(
+                companyId,
+                false, // false = not completed
+                QueryUtil.ALL_POS,
+                QueryUtil.ALL_POS,
+                null
+            );
+
+            for (DLFileEntry fileEntry : myFiles) {
+                if (fileEntry.getUserId() == userId) {
+                    
+                    DLFileVersion latestFileVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(userId,fileEntry.getFileEntryId());
+                    long latestFileVersionId = latestFileVersion.getFileVersionId();
+
+
+                    List<WorkflowTask> tasksForThisFile = allPendingWorkflowTasks.stream()
+                        .filter(t -> {
+                            Map<String, Serializable> ctx = t.getOptionalAttributes();
+                            Object pkObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
+                            long pk = 0;
+                            if (pkObj instanceof Long) pk = (Long) pkObj;
+                            else if (pkObj instanceof String) pk = Long.parseLong((String) pkObj);
+                            return pk == latestFileVersionId;
+                        })
+                        .collect(Collectors.toList());
+
+                    allPendingTasks.addAll(tasksForThisFile);
+                }
+            }
+
+        } catch (Exception e) {
+            _log.error("Error fetching pending tasks for creator", e);
+        }
+
+        return allPendingTasks;
+    }
+
 
 
 }

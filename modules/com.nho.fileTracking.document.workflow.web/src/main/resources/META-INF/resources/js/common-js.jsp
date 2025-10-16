@@ -23,6 +23,7 @@
 	});
 
  $(document).on("click", "#submitForm", function() {
+	 $('#successModal').modal('show');
      isDraftMode = "false";
  });
  
@@ -216,124 +217,6 @@ function handleUpload(){
     return false; 
 }
   
-//upload a document
-async function uploadDocuments(inputId,docName,docDesc,folderId) {
-	debugger;
-	  const input = document.getElementById(inputId);
-	  const file = input.files[0];
-
-	  console.log("Selected file:", file);
-
-	  if (!file) {
-	    alert("Please choose a file to upload.");
-	    return;
-	  }
-	
-	  if (folderId === null) {
-	   Liferay.Util.openToast({message: "Upload failed! Target folder not found. Please try again or contact support.", type: 'danger'});
-	    return;
-	  }
-	  const safeFileName = generateSafeFileName(file);
-	  const { finalName, baseName } = generateSafeFileName(file);
-	  const renamedFile = new File([file], finalName, { type: file.type });
-	  
-	  const metadata = {
-		        title: docName,  
-		        description: docDesc,
-		    };
-
-	  // Step 2: Prepare FormData
-	  const formData = new FormData();
-	  formData.append("file", renamedFile);
-	  formData.append("document", JSON.stringify(metadata));
-
-	  console.log(" FormData ready to be uploaded");
-
-	  // Step 3: Upload via REST API
-	  try {
-		const url = "/o/headless-delivery/v1.0/document-folders/" + folderId + "/documents";
-	    const response = await fetch(url, {
-	    	
-	      method: "POST",
-	      body: formData,
-	      headers: {
-              "Accept": "application/json",
-              "x-csrf-token": Liferay.authToken  // <-- use authToken
-          },
-          credentials: "include" // important: send cookies/session
-
-	    });
-
-	    console.log("Response status:", response.status);
-
-	    if (response.ok) {
-	      const result = await response.json();
-	      console.log("Upload Success:", result);
-	      assigneTaskForWorkflow(result.id,result.creator.id,"Upload");
-	  	  Liferay.Util.openToast({message: "Document has been uploaded successfully.", type: 'success'});	
-	  	  input.value = "";
-	  	  $("#documentName").val("");
-	  	  $("#documentDescription").val("");
-	  	  
-	  	 addReviewCard(result);
-	  	  
-	  	  const uploadedFiles = document.getElementById("uploadedFiles"); // container div
-	      if (uploadedFiles) {
-	    	  var fileName = result.title;
-	    	  var sizeText = formatFileSize(result.sizeInBytes);
-	    	  var fileExtension = result.fileExtension ? result.fileExtension.toLowerCase() : '';
-	    	  var fileIcon = 'fa-file';
-
-	    	  if (fileExtension === 'pdf') fileIcon = 'fa-file-pdf';
-	    	  else if (['doc', 'docx'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-word';
-	    	  else if (['xls', 'xlsx'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-excel';
-	    	  else if (['jpg','jpeg','png','gif'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-image';
-
-	    	  var fileItem = document.createElement('div');
-	    	  fileItem.className = 'file-item';
-
-	    	  fileItem.innerHTML =
-	    	      '<div class="file-info">' +
-	    	          '<i class="fas ' + fileIcon + ' file-icon"></i>' +
-	    	          '<div class="file-details">' +
-	    	              '<div class="file-name">' + fileName + '</div>' +
-	    	              '<div class="file-size">' + sizeText + '</div>' +
-	    	          '</div>' +
-	    	      '</div>' +
-	    	      '<div class="file-actions">' +
-	    	          '<button class="btn btn-danger delete-file" data-id="' + result.id + '">' +
-	    	              '<i class="fas fa-trash"></i>' +
-	    	          '</button>' +
-	    	      '</div>';
-	    	      
-	    	   // After creating fileItem
-	    	      fileItem.querySelector('.delete-file').addEventListener('click', function() {
-	    	          const docId = this.dataset.id;
-	    	          const index = parseInt(this.dataset.index); 
-	    	          const fileElement = this.closest('.file-item');
-
-	    	          deleteDocument(docId,fileElement);
-	    	      });
-	    	  uploadedFiles.prepend(fileItem);
-	      }
-	      document.getElementById('fileInput').value = ''; // reset input
-	      selectedFileName.textContent = ''; 
-	    }else {
-	      const errorText = await response.text();
-	      try {
-	    	  const errorObj = JSON.parse(errorText);
-	    	  console.error("Upload failed:", errorObj);
-	    	  Liferay.Util.openToast({message: 'Upload failed! ' + errorObj.title, type: 'danger'});
-	    	} catch (e) {
-	    	  console.error("Upload failed:", errorText);
-	    	  Liferay.Util.openToast({message: "Upload failed. Please try again.", type: 'danger'});
-	    	}
-	    }
-	  } catch (error) {
-	    console.error("Error during upload:", error);
-	    Liferay.Util.openToast({message: "Unexpected error occurred during file upload.", type: 'danger'});
-	  }
-	}
 
 function formatFileSize(bytes) {
     if (bytes === 0) return '0 Bytes';
@@ -503,6 +386,9 @@ var reuploadFileEntryId=null;
 var reuploadDocumentName=null;
 var reuploadDocumentDescription=null;
 
+var uploadRowReference = null;
+var uploadfolderId = null;
+
 
 /* $(document).on("click", ".hidePopup", function () {
     $("#approveModal").modal("hide");
@@ -569,7 +455,7 @@ $(document).ready(function () {
         scrollY: '400px',
         scrollCollapse: true,
         columnDefs: [
-            { targets: [0,1,2,3,4,5,6,7,8], orderable: true }
+            { targets: [0,1,2,3,4,5,6,7], orderable: true }
         ]
     });
 
@@ -623,6 +509,24 @@ function fetchAssignedFolders() {
                         statusBadge = '<span class="badge badge-secondary">' + status + '</span>';
                     }
 
+                 // Actions dropdown (three dots)
+					var actions = '';
+					actions += '<div class="dropdown">';
+					actions += '<button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border:none;">';
+					actions += '<i class="fas fa-ellipsis-v"></i>';
+					actions += '</button>';
+					
+					actions += '<ul class="dropdown-menu">';
+					
+					// Option 1: Upload New Document
+					actions += '<li><button class="dropdown-item" type="button" onclick="openUploadDialog(this,' + folder.folderId + ')">';
+					actions += '<i class="fas fa-upload"></i> Upload Document</button></li>';
+					
+					// Option 2: Assign To
+					actions += '<li><button class="dropdown-item" type="button" onclick="assignRow(this,' + folder.folderId + ')">';
+					actions += '<i class="fas fa-share-alt"></i> Assign To</button></li>';
+					
+					actions += '</ul></div>'; // close dropdown
 
                     // Folder Name clickable
                    var folderLink = '<span class="folder-link" data-folderid="' + folder.folderId + '" ' +
@@ -641,7 +545,8 @@ function fetchAssignedFolders() {
                         assignedTo,
                         approverName,
                         approverDepartment,
-                        statusBadge
+                        statusBadge,
+                        actions
                     ]).draw(false);
                 });
 
@@ -717,8 +622,8 @@ function fetchAssignedFiles(folderId) {
 					    actions += '<li><button class="dropdown-item" type="button" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
 					    actions += '<i class="fas fa-times"></i> Reject</button></li>';
 						}
-					    actions += '<li><button class="dropdown-item" type="button" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
-					    actions += '<i class="fas fa-share-alt"></i> Assign To</button></li>';
+					  /*   actions += '<li><button class="dropdown-item" type="button" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
+					    actions += '<i class="fas fa-share-alt"></i> Assign To</button></li>'; */
 					} else if (status === "Rejected") {
 					    actions += '<li><button class="dropdown-item" type="button" onclick="openReuploadDialog(this,' +
 					        task.taskId + ',' + task.fileEntryId + ',\'' +
@@ -737,7 +642,6 @@ function fetchAssignedFiles(folderId) {
                         documentName,
                         uploadedBy,
                         department,
-                        assignedBy,
                         statusBadge,
                         actions
                     ]).draw(false).node();
@@ -783,6 +687,13 @@ function openReuploadDialog(button, id,fileEntryId,documentName, documentDescrip
 	reuploadDocumentDescription = documentDescription;
     $('#reuploadModal').modal('show');
 }
+function openUploadDialog(button, folderId) {
+	debugger;
+	uploadfolderId = folderId;
+	uploadRowReference = $(button).closest("tr");
+	var modal = new bootstrap.Modal(document.getElementById('uploadDocumentModal'));
+    modal.show();
+}
 
 
 $(document).on("click", "#confirmDeleteButton", function () {
@@ -815,6 +726,37 @@ $(document).on("click", "#confirmAssignButton", function () {
     	return;
     }
     updateDocumentStatus(assignFileEntryId,assignId,"assign",userId,comment);
+});
+$(document).on("click", "#confirmUploadButton", function () {
+	debugger;
+	let docName=$("#uploadDocumentName").val();
+	let docDescription=$("#uplaodDocumentDescription").val();
+	const input = document.getElementById("newUploadFile");
+	const file = input.files[0];
+    if (uploadfolderId === null || uploadRowReference === null || docDescription.trim() === '' || docName.trim() === '' || !file){
+    	if(docName.trim() === ''){
+    		$("#uploadDocumentNameValidation").removeClass("hide");
+    	}else{
+    		$("#uploadDocumentNameValidation").addClass("hide");
+    	}
+    	if(docDescription.trim() === ''){
+    		$("#uplaodDocumentDescriptionValidation").removeClass("hide");
+    	}else{
+    		$("#uplaodDocumentDescriptionValidation").addClass("hide");
+    	}
+    	if(docDescription.trim() === ''){
+    		$("#newUploadFileValidation").removeClass("hide");
+    	}else{
+    		$("#newUploadFileValidation").addClass("hide");
+    	}
+    	 if (!file) {
+    		$("#newUploadFileValidation").removeClass("hide");
+    	}else{
+    		$("#newUploadFileValidation").addClass("hide");
+    	}
+    	return;
+    }
+    uploadDocuments("newUploadFile",docName,docDescription,uploadfolderId,"MidWorkflow");
 });
 $(document).on("click", "#confirmReuploadButton", async function () {
 	 var inputId="reuploadFile";
@@ -1041,6 +983,130 @@ function populateUsers(orgId) {
         }
     });
 }
+
+//upload a document
+async function uploadDocuments(inputId,docName,docDesc,folderId,comment) {
+	debugger;
+	  const input = document.getElementById(inputId);
+	  const file = input.files[0];
+
+	  console.log("Selected file:", file);
+
+	  if (!file) {
+	    alert("Please choose a file to upload.");
+	    return;
+	  }
+	
+	  if (folderId === null) {
+	   Liferay.Util.openToast({message: "Upload failed! Target folder not found. Please try again or contact support.", type: 'danger'});
+	    return;
+	  }
+	  const safeFileName = generateSafeFileName(file);
+	  const { finalName, baseName } = generateSafeFileName(file);
+	  const renamedFile = new File([file], finalName, { type: file.type });
+	  
+	  const metadata = {
+		        title: docName,  
+		        description: docDesc,
+		    };
+
+	  // Step 2: Prepare FormData
+	  const formData = new FormData();
+	  formData.append("file", renamedFile);
+	  formData.append("document", JSON.stringify(metadata));
+
+	  console.log(" FormData ready to be uploaded");
+
+	  // Step 3: Upload via REST API
+	  try {
+		const url = "/o/headless-delivery/v1.0/document-folders/" + folderId + "/documents";
+	    const response = await fetch(url, {
+	    	
+	      method: "POST",
+	      body: formData,
+	      headers: {
+              "Accept": "application/json",
+              "x-csrf-token": Liferay.authToken  // <-- use authToken
+          },
+          credentials: "include" // important: send cookies/session
+
+	    });
+
+	    console.log("Response status:", response.status);
+
+	    if (response.ok) {
+	      const result = await response.json();
+	      console.log("Upload Success:", result);
+	      assigneTaskForWorkflow(result.id,result.creator.id,"Upload");
+	  	  Liferay.Util.openToast({message: "Document has been uploaded successfully.", type: 'success'});	
+	  	  input.value = "";
+	  	  $("#documentName").val("");
+	  	  $("#documentDescription").val("");
+	  	  $("#uploadDocumentName").val("");
+	  	  $("#uplaodDocumentDescription").val("");
+	  	  
+	  	 if(comment!="MidWorkflow"){
+	  	  addReviewCard(result);
+	  	 
+	  	  
+	  	  const uploadedFiles = document.getElementById("uploadedFiles"); // container div
+	      if (uploadedFiles) {
+	    	  var fileName = result.title;
+	    	  var sizeText = formatFileSize(result.sizeInBytes);
+	    	  var fileExtension = result.fileExtension ? result.fileExtension.toLowerCase() : '';
+	    	  var fileIcon = 'fa-file';
+
+	    	  if (fileExtension === 'pdf') fileIcon = 'fa-file-pdf';
+	    	  else if (['doc', 'docx'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-word';
+	    	  else if (['xls', 'xlsx'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-excel';
+	    	  else if (['jpg','jpeg','png','gif'].indexOf(fileExtension) !== -1) fileIcon = 'fa-file-image';
+
+	    	  var fileItem = document.createElement('div');
+	    	  fileItem.className = 'file-item';
+
+	    	  fileItem.innerHTML =
+	    	      '<div class="file-info">' +
+	    	          '<i class="fas ' + fileIcon + ' file-icon"></i>' +
+	    	          '<div class="file-details">' +
+	    	              '<div class="file-name">' + fileName + '</div>' +
+	    	              '<div class="file-size">' + sizeText + '</div>' +
+	    	          '</div>' +
+	    	      '</div>' +
+	    	      '<div class="file-actions">' +
+	    	          '<button class="btn btn-danger delete-file" data-id="' + result.id + '">' +
+	    	              '<i class="fas fa-trash"></i>' +
+	    	          '</button>' +
+	    	      '</div>';
+	    	      
+	    	   // After creating fileItem
+	    	      fileItem.querySelector('.delete-file').addEventListener('click', function() {
+	    	          const docId = this.dataset.id;
+	    	          const index = parseInt(this.dataset.index); 
+	    	          const fileElement = this.closest('.file-item');
+
+	    	          deleteDocument(docId,fileElement);
+	    	      });
+	    	  uploadedFiles.prepend(fileItem);
+	      }
+	      document.getElementById('fileInput').value = ''; // reset input
+	      selectedFileName.textContent = ''; 
+	  	 } 
+	    }else {
+	      const errorText = await response.text();
+	      try {
+	    	  const errorObj = JSON.parse(errorText);
+	    	  console.error("Upload failed:", errorObj);
+	    	  Liferay.Util.openToast({message: 'Upload failed! ' + errorObj.title, type: 'danger'});
+	    	} catch (e) {
+	    	  console.error("Upload failed:", errorText);
+	    	  Liferay.Util.openToast({message: "Upload failed. Please try again.", type: 'danger'});
+	    	}
+	    }
+	  } catch (error) {
+	    console.error("Error during upload:", error);
+	    Liferay.Util.openToast({message: "Unexpected error occurred during file upload.", type: 'danger'});
+	  }
+	}
 
 
 </script>
