@@ -714,6 +714,192 @@ textarea.form-control {
     }
 }
 
+
+/*popup css*/
+/* Backdrop blur */
+.custom-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 31, 68, 0.7);
+    backdrop-filter: blur(10px);
+    z-index: 1040;
+    display: none;
+}
+
+/* Modal container */
+.custom-user-modal {
+    z-index: 1050;
+}
+
+/* Modal content box */
+.custom-user-modal .modal-content {
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Header with logo and close button */
+.custom-user-modal .modal-header {
+    background: linear-gradient(135deg, #0a1f44 0%, #1e3a8a 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 25px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.custom-user-modal .modal-header .modal-logo {
+    height: 45px;
+}
+
+.custom-user-modal .modal-header .close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+    padding: 8px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.custom-user-modal .modal-header .close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+/* Body */
+.custom-user-modal .modal-body {
+    padding: 35px;
+    background: transparent;
+    text-align: center;
+}
+
+/* Footer buttons */
+.custom-user-modal .modal-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 25px 35px;
+    background: rgba(248, 250, 252, 0.8);
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+/* Buttons */
+.custom-user-modal .btn {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    min-width: 120px;
+}
+
+.custom-user-modal .close-btn {
+    background: #64748b;
+    color: white;
+    border: 2px solid #64748b;
+}
+
+.custom-user-modal .close-btn:hover {
+    background: #475569;
+    border-color: #475569;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(100, 116, 139, 0.3);
+}
+
+.custom-user-modal .update-btn {
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    color: #0a1f44;
+    border: 2px solid transparent;
+}
+
+.custom-user-modal .update-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+}
+
+/* Success message text */
+.custom-user-modal .delete-modal-title {
+    color: #1e293b;
+    margin-bottom: 15px;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.custom-user-modal .delete-modal-text {
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Hide default Bootstrap backdrop */
+.modal-backdrop {
+    display: none !important;
+}
+
+body.modal-open {
+    overflow: auto !important;
+    padding-right: 0 !important;
+}
+
+/* Responsive tweak */
+@media (max-width: 768px) {
+    .custom-user-modal .modal-dialog {
+        margin: 1rem;
+        max-width: calc(100% - 2rem);
+    }
+    .custom-user-modal .modal-body {
+        padding: 25px;
+    }
+    .custom-user-modal .modal-header,
+    .custom-user-modal .modal-footer {
+        padding: 20px 25px;
+    }
+}
+
+.custom-user-modal .modal-logo {
+    width: 120px;
+    height: auto;
+}
+
+.success-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
+}
+
+.success-text {
+    font-size: 16px;
+    color: #555;
+}
+
+.modal-footer .btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+}
+
+.modal-footer .btn-primary {
+    background-color: #007bff;
+    border: none;
+}
+
+
 </style>
 <% if(friendlyURL=="document-workflow") { %>
 <div class="wizard-outer-wrap">
@@ -938,7 +1124,7 @@ textarea.form-control {
 </div>
 
   <!-- Success Modal -->
-<div class="modal" id="successModal">
+<!-- <div class="modal" id="successModal">
     <div class="modal-content">
         <div class="success-message">
             <div class="success-icon">
@@ -950,14 +1136,47 @@ textarea.form-control {
                 You will be notified once it's reviewed.
             </div>
 
-            <!-- Buttons at bottom -->
+            Buttons at bottom
             <div class="modal-actions">
                 <button class="btn btn-primary" id="viewFilesBtn">View Files</button>
                 <button class="btn btn-primary" id="refreshBtn">Submit New File</button>
             </div>
         </div>
     </div>
+</div> -->
+<div class="modal fade custom-user-modal" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true" data-backdrop="false" style="display: none;">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <img src="/documents/d/guest/nho-logo-1" alt="NHO Hydrobharat Logo" class="modal-logo">
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <div class="success-message text-center">
+                    <div class="success-icon mb-3">
+                        <i class="fas fa-check-circle" style="font-size: 50px; color: #28a745;"></i>
+                    </div>
+                    <h3 class="success-title mb-2">File Submitted Successfully!</h3>
+                    <p class="success-text">
+                        Your file has been submitted and is now pending approval.<br>
+                        You will be notified once it's reviewed.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary" id="viewFilesBtn">View Files</button>
+                <button type="button" class="btn btn-primary" id="refreshBtn">Submit New File</button>
+            </div>
+        </div>
+    </div>
 </div>
+
+
 
 <% } else if(friendlyURL=="document-admin") { %>
 
@@ -972,7 +1191,7 @@ textarea.form-control {
           <th>Document Name</th>
           <th>Uploaded By</th>
           <th>Department</th>
-          <th>Assigned To</th>
+      <!--<th>Assigned To</th> -->
       <!--<th>Roles</th> -->
           <th>Status</th>
      <!-- <th>History</th>
@@ -999,8 +1218,9 @@ textarea.form-control {
           <th>Department</th>
           <th>Assigned To</th>
           <th>Final Approver Name</th>
-          <th>Final Department Name</th>
+          <th>Final Approver Department</th>
           <th>Status</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody id="dataTableList">
@@ -1191,6 +1411,57 @@ textarea.form-control {
     </div>
   </div>
 </div>
+
+<!-- Upload Document Modal -->
+<div class="modal fade" id="uploadDocumentModal" tabindex="-1" aria-labelledby="uploadDocumentModalLabel" aria-hidden="true" style="display:none;">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <img src="/documents/d/guest/nho-logo-1" alt="Logo" class="modal-logo" height="55">
+        <h5 class="modal-title ms-3" id="uploadDocumentModalLabel">Upload New Document</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <form id="uploadDocumentForm">
+          
+          <!-- Document Name -->
+          <div class="mb-3">
+            <label for="uploadDocumentName" class="form-label fw-bold">Document Name</label>
+            <input type="text" class="form-control" id="uploadDocumentName" placeholder="Enter document name" required>
+            <span id="uploadDocumentNameValidation" class="hide error-text">Document Name cannot be empty</span>
+          </div>
+
+          <!-- Document Description -->
+          <div class="mb-3">
+            <label for="uplaodDocumentDescription" class="form-label fw-bold">Document Description</label>
+            <textarea class="form-control" id="uplaodDocumentDescription" rows="3" placeholder="Enter document description"></textarea>
+             <span id="uplaodDocumentDescriptionValidation" class="hide error-text">Document Description cannot be empty</span>
+          </div>
+
+          <!-- File Upload -->
+          <div class="mb-3">
+            <label for="uploadFile" class="form-label fw-bold">Choose File</label>
+            <input type="file" class="form-control" id="newUploadFile" required>
+            <span id="newUploadFileValidation" class="hide error-text">Please select a file</span>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-success" id="confirmUploadButton">Upload</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 
 <script>
 
