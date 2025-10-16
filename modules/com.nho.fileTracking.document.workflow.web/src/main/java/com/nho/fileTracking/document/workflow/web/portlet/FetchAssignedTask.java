@@ -81,23 +81,34 @@ public class FetchAssignedTask implements MVCResourceCommand {
 
         try {
         	// Fetch pending + rejected tasks (false) 
-        	List<WorkflowTask> pendingTasks = WorkflowTaskManagerUtil.getWorkflowTasksByUser(
-        	        companyId,
-        	        userId,
-        	        false, // pending + rejected
-        	        QueryUtil.ALL_POS,
-        	        QueryUtil.ALL_POS,
-        	        null
-        	);
+//        	List<WorkflowTask> pendingTasks = WorkflowTaskManagerUtil.getWorkflowTasksByUser(
+//        	        companyId,
+//        	        userId,
+//        	        false, // pending + rejected
+//        	        QueryUtil.ALL_POS,
+//        	        QueryUtil.ALL_POS,
+//        	        null
+//        	);
 
-        	List<WorkflowTask> approvedTasksForCreator = getApprovedTasksForCreator(companyId, userId,themeDisplay);
-            List<WorkflowTask> pendingTasksForCreator = getPendingTasksForCreator(companyId, userId, themeDisplay);
+        	List<WorkflowTask> approvedTasksForCreator = getApprovedTasksForCreator(companyId, userId,themeDisplay,folderIdd);
+            List<WorkflowTask> pendingTasksForCreator = getPendingTasksForCreator(companyId, userId, themeDisplay,folderIdd);
 
-        		// Combine all lists
-        		List<WorkflowTask> allTasks = new ArrayList<>();
-        		if (pendingTasks != null) allTasks.addAll(pendingTasks);
-        		if (pendingTasksForCreator != null) allTasks.addAll(pendingTasksForCreator);
-        		if (approvedTasksForCreator != null) allTasks.addAll(approvedTasksForCreator);
+        	// Combine all lists
+            List<WorkflowTask> allTasks = new ArrayList<>();
+			/* if (pendingTasks != null) allTasks.addAll(pendingTasks); */
+            if (pendingTasksForCreator != null) allTasks.addAll(pendingTasksForCreator);
+            if (approvedTasksForCreator != null) allTasks.addAll(approvedTasksForCreator);
+
+            // Remove duplicates based on workflowTaskId
+            Map<Long, WorkflowTask> uniqueTasks = allTasks.stream()
+                .collect(Collectors.toMap(
+                    WorkflowTask::getWorkflowTaskId,
+                    t -> t,
+                    (existing, replacement) -> existing // keep first occurrence
+                ));
+
+            allTasks = new ArrayList<>(uniqueTasks.values());
+
 
             if (allTasks != null) {
                 for (WorkflowTask task : allTasks) {
@@ -200,9 +211,9 @@ public class FetchAssignedTask implements MVCResourceCommand {
 //                    if (uploaderUserId == assignedByUserId && !showTaskForCreator) {
 //                        continue;
 //                    }
-                    if (uploaderUserId != userId && task.getAssigneeUserId() != userId) {
-                        continue; // skip tasks neither uploaded nor assigned to current user
-                    }
+//                    if (uploaderUserId != userId && task.getAssigneeUserId() != userId) {
+//                        continue; // skip tasks neither uploaded nor assigned to current user
+//                    }
                     if(folderId!=folderIdd) {
                     	continue;
                     }
@@ -430,10 +441,9 @@ public class FetchAssignedTask implements MVCResourceCommand {
         return historyArray;
     }
     
-    public List<WorkflowTask> getApprovedTasksForCreator(long companyId, long userId, ThemeDisplay themeDisplay) {
+    public List<WorkflowTask> getApprovedTasksForCreator(long companyId, long userId, ThemeDisplay themeDisplay,long folderId) {
         List<WorkflowTask> allApprovedTasks = new ArrayList<>();
         try {
-            long folderId = 32571;
             List<DLFileEntry> myFiles = DLFileEntryLocalServiceUtil.getFileEntries(
                     themeDisplay.getScopeGroupId(),
                     folderId,
@@ -452,10 +462,9 @@ public class FetchAssignedTask implements MVCResourceCommand {
                     null
             );
             
-            System.out.println("--completedTasks--"+completedTasks);
 
             for (DLFileEntry fileEntry : myFiles) {
-                if (fileEntry.getUserId() == userId && fileEntry.getStatus() == 0) { // creator + approved
+                if (fileEntry.getStatus() == 0) { // creator + approved
 
                     DLFileVersion latestFileVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(userId,fileEntry.getFileEntryId());
                     long latestFileVersionId = latestFileVersion.getFileVersionId();
@@ -479,6 +488,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
                     allApprovedTasks.addAll(tasksForThisFile);
                 }
             }
+            _log.info("Total Approved Tasks Found: " + allApprovedTasks.size());
         } catch (Exception e) {
             _log.error("Error fetching approved tasks for creator", e);
         }
@@ -486,16 +496,20 @@ public class FetchAssignedTask implements MVCResourceCommand {
         return allApprovedTasks;
     }
     
-    public List<WorkflowTask> getPendingTasksForCreator(long companyId, long userId, ThemeDisplay themeDisplay) {
+    public List<WorkflowTask> getPendingTasksForCreator(long companyId, long userId, ThemeDisplay themeDisplay,long folderId) {
         List<WorkflowTask> allPendingTasks = new ArrayList<>();
 
         try {
             // Fetch all DLFileEntries uploaded by this user (creator)
             List<DLFileEntry> myFiles = DLFileEntryLocalServiceUtil.getFileEntries(
-                QueryUtil.ALL_POS,
-                QueryUtil.ALL_POS
+                    themeDisplay.getScopeGroupId(),
+                    folderId,
+                    1,
+                    QueryUtil.ALL_POS,
+                    QueryUtil.ALL_POS,
+                    null
             );
-
+            
             // Fetch all workflow tasks that are still active (pending)
             List<WorkflowTask> allPendingWorkflowTasks = WorkflowTaskManagerUtil.getWorkflowTasks(
                 companyId,
@@ -506,7 +520,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
             );
 
             for (DLFileEntry fileEntry : myFiles) {
-                if (fileEntry.getUserId() == userId) {
+            	  if (fileEntry.getStatus() == 1) {
                     
                     DLFileVersion latestFileVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(userId,fileEntry.getFileEntryId());
                     long latestFileVersionId = latestFileVersion.getFileVersionId();
@@ -526,6 +540,8 @@ public class FetchAssignedTask implements MVCResourceCommand {
                     allPendingTasks.addAll(tasksForThisFile);
                 }
             }
+            
+            _log.info("Total Pending Tasks Found: " + allPendingTasks.size());
 
         } catch (Exception e) {
             _log.error("Error fetching pending tasks for creator", e);
