@@ -260,27 +260,30 @@ function deleteDocument(fileId,fileElement) {
 
 function addReviewCard(result) {
     const reviewGrid = document.querySelector('#step3 .review-grid');
-
+ 
     const card = document.createElement('div');
     card.className = 'review-item full-width';
-
+ 
     card.innerHTML =
         '<div class="review-summary">' +
+        '<div class="doc-header">' +
             '<h5>Document Name</h5>' +
-            '<p>' + (result.title|| '-') + '</p>' +
-            '<h5>Document Description</h5>' +
-            '<p>' + (result.description || '-') + '</p>' +
-            '<button class="btn btn-primary download-file" data-id="' + result.id + '">Download</button>' +
-        '</div>';
-
+            '<button class="btn-download" data-id="' + result.id + '" title="Download">' +
+                '<i class="fas fa-download"></i>' +
+            '</button>' +
+        '</div>' +
+        '<p>' + (result.title|| '-') + '</p>' +
+        '<h5>Document Description</h5>' +
+        '<p>' + (result.description || '-') + '</p>' +
+    '</div>';
+ 
     // Download functionality
-    card.querySelector('.download-file').addEventListener('click', function() {
+    card.querySelector('.btn-download').addEventListener('click', function() {
         window.open(result.contentUrl, '_blank');
     });
-
+ 
     reviewGrid.appendChild(card);
 }
-
 
 
 	//getting a folder name
@@ -374,11 +377,13 @@ var rejectFileEntryId=null;
 
 var approveRowReference = null;
 var approveId = null;
-var approveFileEntryId = null;
+var approveFolderId = null;
+/* var approveFileEntryId = null; */
 
 var assignRowReference = null;
 var assignId = null;
-var assignFileEntryId=null;
+var assignFolderId = null;
+/* var assignFileEntryId=null; */
 
 var reuploadRowReference = null;
 var reuploadId = null;
@@ -388,6 +393,7 @@ var reuploadDocumentDescription=null;
 
 var uploadRowReference = null;
 var uploadfolderId = null;
+var folderCreatorId = null;
 
 
 /* $(document).on("click", ".hidePopup", function () {
@@ -474,6 +480,7 @@ $(document).on('click', '.folder-link', function() {
 
 function fetchAssignedFolders() {
 	debugger;
+	var currentUserId = <%= themeDisplay.getUserId() %>;
     $.ajax({
         type: "GET",
         url: "${fetchAssignedFoldersURL}",
@@ -518,13 +525,24 @@ function fetchAssignedFolders() {
 					
 					actions += '<ul class="dropdown-menu">';
 					
+					if (status === "Pending") {
 					// Option 1: Upload New Document
-					actions += '<li><button class="dropdown-item" type="button" onclick="openUploadDialog(this,' + folder.folderId + ')">';
+					actions += '<li><button class="dropdown-item" type="button" onclick="openUploadDialog(this,' + folder.folderId + ',' + folder.creatorId + ')">';
 					actions += '<i class="fas fa-upload"></i> Upload Document</button></li>';
+					}
 					
+                     if(currentUserId==folder.approverUserId){
+					    actions += '<li><button class="dropdown-item" type="button" onclick="approveRow(this,' + folder.folderId +')">';
+					    actions += '<i class="fas fa-check"></i> Approve</button></li>';
+					    actions += '<li><button class="dropdown-item" type="button" onclick="deleteRow(this,' + folder.folderId + ')">';
+					    actions += '<i class="fas fa-times"></i> Reject</button></li>';
+						}
+					
+                     if(currentUserId!=folder.creatorId){
 					// Option 2: Assign To
 					actions += '<li><button class="dropdown-item" type="button" onclick="assignRow(this,' + folder.folderId + ')">';
 					actions += '<i class="fas fa-share-alt"></i> Assign To</button></li>';
+                     }
 					
 					actions += '</ul></div>'; // close dropdown
 
@@ -616,12 +634,12 @@ function fetchAssignedFiles(folderId) {
 					
 					// Add status-based options
 					if (status === "Pending") {
-						if(approverUserId == currentUserId){
+						/* if(approverUserId == currentUserId){
 					    actions += '<li><button class="dropdown-item" type="button" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
 					    actions += '<i class="fas fa-check"></i> Approve</button></li>';
 					    actions += '<li><button class="dropdown-item" type="button" onclick="deleteRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
 					    actions += '<i class="fas fa-times"></i> Reject</button></li>';
-						}
+						} */
 					  /*   actions += '<li><button class="dropdown-item" type="button" onclick="assignRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
 					    actions += '<i class="fas fa-share-alt"></i> Assign To</button></li>'; */
 					} else if (status === "Rejected") {
@@ -667,15 +685,26 @@ function deleteRow(button, id, fileEntryId) {
     deleteRowReference = $(button).closest("tr");
     $('#deleteModal').modal('show');
 }
-function approveRow(button, id,fileEntryId) {
+/* function approveRow(button, id,fileEntryId) {
 	approveId = id;
 	approveFileEntryId = fileEntryId;
 	approveRowReference = $(button).closest("tr");
     $('#approveModal').modal('show');
+} */
+function approveRow(button,folderId) {
+	approveFolderId = folderId;
+	approveRowReference = $(button).closest("tr");
+    $('#approveModal').modal('show');
 }
-function assignRow(button, id,fileEntryId) {
+/* function assignRow(button, id,fileEntryId) {
 	assignId = id;
 	assignFileEntryId = fileEntryId;
+	assignRowReference = $(button).closest("tr");
+    $('#assignModal').modal('show');
+} */
+function assignRow(button,folderId) {
+	debugger;
+	assignFolderId = folderId;
 	assignRowReference = $(button).closest("tr");
     $('#assignModal').modal('show');
 }
@@ -687,9 +716,10 @@ function openReuploadDialog(button, id,fileEntryId,documentName, documentDescrip
 	reuploadDocumentDescription = documentDescription;
     $('#reuploadModal').modal('show');
 }
-function openUploadDialog(button, folderId) {
+function openUploadDialog(button, folderId,creatorId) {
 	debugger;
 	uploadfolderId = folderId;
+	folderCreatorId = creatorId;
 	uploadRowReference = $(button).closest("tr");
 	var modal = new bootstrap.Modal(document.getElementById('uploadDocumentModal'));
     modal.show();
@@ -706,13 +736,14 @@ $(document).on("click", "#confirmDeleteButton", function () {
     updateDocumentStatus(rejectFileEntryId,deleteId,"reject","",comment);
 });
 $(document).on("click", "#confirmApproveButton", function () {
-    if (approveId === null || approveRowReference === null || approveFileEntryId === null) return;
-    updateDocumentStatus(approveFileEntryId,approveId,"approve");
+	debugger;
+    if (approveRowReference === null || approveFolderId === null) return;
+    updateDocumentStatus("","","approve","","",approveFolderId);
 });
 $(document).on("click", "#confirmAssignButton", function () {
 	let userId=$("#assignUserDropdown").val();
 	let comment=$("#assignComment").val();
-    if (assignId === null || assignRowReference === null || userId === null || assignFileEntryId === null || comment.trim() === ''){
+    if  (assignRowReference === null || userId === null || assignFolderId === null || comment.trim() === ''){
     	if(userId === null){
     		$("#user-validation").removeClass("hide");
     	}else{
@@ -725,7 +756,7 @@ $(document).on("click", "#confirmAssignButton", function () {
     	}
     	return;
     }
-    updateDocumentStatus(assignFileEntryId,assignId,"assign",userId,comment);
+    updateDocumentStatus("","","assign",userId,comment,assignFolderId);
 });
 $(document).on("click", "#confirmUploadButton", function () {
 	debugger;
@@ -756,7 +787,7 @@ $(document).on("click", "#confirmUploadButton", function () {
     	}
     	return;
     }
-    uploadDocuments("newUploadFile",docName,docDescription,uploadfolderId,"MidWorkflow");
+    uploadDocuments("newUploadFile",docName,docDescription,uploadfolderId,"MidWorkflow",folderCreatorId);
 });
 $(document).on("click", "#confirmReuploadButton", async function () {
 	 var inputId="reuploadFile";
@@ -768,7 +799,8 @@ $(document).on("click", "#confirmReuploadButton", async function () {
 
 	
 	
-	function updateDocumentStatus(fileEntryId,taskId, action,assignUserId,comment) {
+	function updateDocumentStatus(fileEntryId,taskId, action,assignUserId,comment,folderId) {
+		debugger;
     $.ajax({
         type: "POST",
         url: "${updateDocumentStatusUrl}",
@@ -777,7 +809,8 @@ $(document).on("click", "#confirmReuploadButton", async function () {
             "<portlet:namespace/>action": action,
             "<portlet:namespace/>fileEntryId": fileEntryId,
             "<portlet:namespace/>assignUserId": assignUserId,
-            "<portlet:namespace/>comment": comment
+            "<portlet:namespace/>comment": comment,
+            "<portlet:namespace/>folderId": folderId
         },
         success: function(response) {
         	 try {
@@ -918,14 +951,15 @@ $(document).on("click", "#confirmReuploadButton", async function () {
 
 //for assigning a task
 
-function assigneTaskForWorkflow(fileEntryId, userId,comment){
+function assigneTaskForWorkflow(fileEntryId, userId,comment,extraInfo){
 	    $.ajax({
 	        type: "POST",
 	        url: "${assigneTaskForWorkflowURL}",
 	        data: {
 	            "<portlet:namespace/>fileEntryId": fileEntryId,
 	            "<portlet:namespace/>userId": userId,
-	            "<portlet:namespace/>comment": comment
+	            "<portlet:namespace/>comment": comment,
+	            "<portlet:namespace/>extraInfo": extraInfo
 	        },
 	        success: function(response) {
 	        	/* location.reload(); */
@@ -985,7 +1019,7 @@ function populateUsers(orgId) {
 }
 
 //upload a document
-async function uploadDocuments(inputId,docName,docDesc,folderId,comment) {
+async function uploadDocuments(inputId,docName,docDesc,folderId,comment,folderCreatorId) {
 	debugger;
 	  const input = document.getElementById(inputId);
 	  const file = input.files[0];
@@ -1035,10 +1069,19 @@ async function uploadDocuments(inputId,docName,docDesc,folderId,comment) {
 	    console.log("Response status:", response.status);
 
 	    if (response.ok) {
+	    	debugger;
 	      const result = await response.json();
 	      console.log("Upload Success:", result);
-	      assigneTaskForWorkflow(result.id,result.creator.id,"Upload");
-	  	  Liferay.Util.openToast({message: "Document has been uploaded successfully.", type: 'success'});	
+	  	  Liferay.Util.openToast({message: "Document has been uploaded successfully.", type: 'success'});
+	  	  const currentUserId = <%=themeDisplay.getUserId()%>;
+	  	    if (folderCreatorId) {
+	  	    	debugger;
+	  	        if (folderCreatorId === currentUserId) {
+	  	            assigneTaskForWorkflow(result.id, result.creator.id, "Upload", comment);
+	  	        }
+	  	    } else {
+	  	        assigneTaskForWorkflow(result.id, result.creator.id, "Upload", comment);
+	  	    }
 	  	  input.value = "";
 	  	  $("#documentName").val("");
 	  	  $("#documentDescription").val("");
@@ -1046,9 +1089,8 @@ async function uploadDocuments(inputId,docName,docDesc,folderId,comment) {
 	  	  $("#uplaodDocumentDescription").val("");
 	  	  
 	  	 if(comment!="MidWorkflow"){
+	  		 debugger;
 	  	  addReviewCard(result);
-	  	 
-	  	  
 	  	  const uploadedFiles = document.getElementById("uploadedFiles"); // container div
 	      if (uploadedFiles) {
 	    	  var fileName = result.title;

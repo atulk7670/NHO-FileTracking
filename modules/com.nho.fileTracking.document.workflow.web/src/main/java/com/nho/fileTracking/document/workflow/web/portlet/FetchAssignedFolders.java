@@ -80,7 +80,9 @@ public class FetchAssignedFolders implements MVCResourceCommand {
                 jsonFolder.put("createDate", sdf.format(folder.getCreateDate()));
                 jsonFolder.put("folderName", folder.getName());
                 jsonFolder.put("folderId", folder.getFolderId());
+                jsonFolder.put("creatorId", folder.getUserId());
                 jsonFolder.put("fileType", fileType);
+                jsonFolder.put("approverUserId", approverUserId);
 
                 // Uploaded By
                 User uploader =null;

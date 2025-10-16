@@ -68,6 +68,7 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
         long fileEntryId = ParamUtil.getLong(resourceRequest, "fileEntryId");
         long uploaderUserId = ParamUtil.getLong(resourceRequest, "userId");
         String comment = ParamUtil.getString(resourceRequest, "comment");
+        String extraInfo = ParamUtil.getString(resourceRequest, "extraInfo");
         System.out.println("-------comment"+comment);
         String commentStatus = "";
 
@@ -174,6 +175,7 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
             _log.info("Department Head found: " + departmentHead.getFullName());
 
 
+            if(!extraInfo.equals("MidWorkflow")) {
             DLFileEntry fileEntry=null;
 			try {
 				fileEntry = DLFileEntryLocalServiceUtil.getDLFileEntry(fileEntryId);
@@ -201,6 +203,7 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
             	e.printStackTrace();
             }
             System.out.println("-----folder"+folder);
+          }
 
 
         //  Prepare workflow context
