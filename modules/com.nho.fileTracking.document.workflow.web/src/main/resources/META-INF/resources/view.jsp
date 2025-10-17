@@ -1,3 +1,4 @@
+<%@page import="com.liferay.expando.kernel.service.ExpandoValueLocalServiceUtil"%>
 <%@page import="com.liferay.portal.kernel.dao.orm.QueryUtil"%>
 <%@page import="com.liferay.portal.kernel.service.OrganizationLocalServiceUtil"%>
 <%@page import="com.liferay.portal.kernel.model.Organization"%>
@@ -983,29 +984,39 @@ body.modal-open {
                        <span id="folderApproverNameValidation" class="hide error-text">Please enter Final Approver Name</span>
                    </div>
                </div>
-               
-                <div class="form-group">
-                   <label for="relatedTo">Related To</label>
-                   <div class="input-with-icon">
-                       <i class="fas fa-link input-icon"></i>
-                       <select id="relatedTo">
-                           <option value="">Select related department</option>
+               <div class="form-group">
+				    <label for="relatedTo">Related To</label>
+				    <div class="input-with-icon">
+				        <i class="fas fa-link input-icon"></i>
+				        <select id="relatedTo">
+				            <option value="">Select related department</option>
 				            <%
-				                long groupId = themeDisplay.getScopeGroupId(); // current site
-				                long parentFolderId = 0L; // root folders
-				                List<DLFolder> rootFolders = DLFolderLocalServiceUtil.getFolders(groupId, parentFolderId);
+				                long groupId = themeDisplay.getScopeGroupId();
+				                List<DLFolder> rootFolders = DLFolderLocalServiceUtil.getFolders(groupId, 0);
 				
 				                for (DLFolder folder : rootFolders) {
+				                    String value = ExpandoValueLocalServiceUtil.getData(
+				                        folder.getCompanyId(),
+				                        DLFolder.class.getName(),
+				                        "CUSTOM_FIELDS",
+				                        "createdByCode",
+				                        folder.getFolderId(),
+				                        "false" // default if not found
+				                    );
+				
+				                    if ("true".equalsIgnoreCase(value)) {
 				            %>
-				                <option value="<%= folder.getFolderId() %>">
-				                    <%= folder.getName() %>
-				                </option>
+				                        <option value="<%= folder.getFolderId() %>">
+				                            <%= folder.getName() %>
+				                        </option>
 				            <%
+				                    }
 				                }
 				            %>
-                       </select>
-                   </div>
-               </div>
+				        </select>
+				    </div>
+				</div>
+               
            </div>
            
            <div class="wizard-actions">
@@ -1229,7 +1240,7 @@ body.modal-open {
   </div>
 </div>
 
-<!-- Delete Modal -->
+<!-- Reject Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true" style="display:none;">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -1259,6 +1270,29 @@ body.modal-open {
     </div>
   </div>
 </div>
+
+<!-- Delete Document Modal -->
+<div class="modal fade" id="deleteDocModal" tabindex="-1" aria-labelledby="deleteDocumentModalLabel" aria-hidden="true" style="display:none;">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <img src="/documents/d/guest/nho-logo-1" alt="Logo" class="modal-logo" height="55">
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span><i class="fas fa-xmark"></i></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <h3 class="modal-title text-danger">Confirm Delete</h3>
+        <p class="modal-description">Are you sure you want to delete this document? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn close-btn" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteDocButton">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- Approve Modal -->
 <div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveUserModalLabel" aria-hidden="true" style="display:none;">

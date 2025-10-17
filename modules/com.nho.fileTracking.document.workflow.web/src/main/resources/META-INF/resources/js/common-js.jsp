@@ -158,7 +158,8 @@
 	                '{ "name": "relatedTo", "customValue": { "data": "' + relatedTo + '" } },' +
 	                '{ "name": "finalApprovedName", "customValue": { "data": "' + finalApprovedName + '" } },' +
 	                '{ "name": "finalApprovedDepartment", "customValue": { "data": "' + finalApprovedDept + '" } },' +
-	                '{ "name": "fileType", "customValue": { "data": "' + fileType + '" } }' +
+	                '{ "name": "fileType", "customValue": { "data": "' + fileType + '" } },' +
+	                '{ "name": "createdByCode", "customValue": { "data": "' + "true" + '" } }' +
 	            ']' +
 	        '}';
 
@@ -224,38 +225,6 @@ function formatFileSize(bytes) {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-}
-
-function deleteDocument(fileId,fileElement) {
-	debugger;
-    fetch("/o/headless-delivery/v1.0/documents/" + fileId, {
-        method: "DELETE",
-        headers: {
-            "x-csrf-token": Liferay.authToken  
-        },
-    })
-    .then(function(response) {
-    	if (response.ok) {
-    		debugger;
-            console.log("Deleted document:", fileId);
-            if (fileElement) fileElement.remove();
-            const reviewGrid = document.querySelector('#step3 .review-grid');
-            const reviewCards = reviewGrid.querySelectorAll('.review-item');
-            reviewCards.forEach(card => {
-                const btn = card.querySelector('.download-file');
-                if (btn && btn.dataset.id == fileId) {
-                    card.remove();
-                }
-            });
-            Liferay.Util.openToast({message: "Document deleted successfully.", type: 'success'});
-        } else {
-            console.error("Failed to delete file " + fileId + ": " + response.status);
-            alert("Failed to delete file from server.");
-        }
-    })
-    .catch(function(error) {
-        console.error("Error deleting file: " + error);
-    });
 }
 
 function addReviewCard(result) {
@@ -374,6 +343,10 @@ function updateReviewSection() {
 var deleteRowReference = null;
 var deleteId = null;
 var rejectFileEntryId=null;
+
+var deleteDocRowReference = null;
+var deleteDocFileEntryId = null;
+var deleteDocfilefolderId = null;
 
 var approveRowReference = null;
 var approveId = null;
@@ -634,6 +607,10 @@ function fetchAssignedFiles(folderId) {
 					
 					// Add status-based options
 					if (status === "Pending") {
+						if(task.uploaderUserId == currentUserId ){
+							actions += '<li><button class="dropdown-item text-danger" type="button" onclick="deleteDoc(this,' + task.fileEntryId + ',' + task.filefolderId +')">';
+							actions += '<i class="fas fa-trash"></i> Delete Document</button></li>';
+						}
 						/* if(approverUserId == currentUserId){
 					    actions += '<li><button class="dropdown-item" type="button" onclick="approveRow(this,' + task.taskId + ',' + task.fileEntryId + ')">';
 					    actions += '<i class="fas fa-check"></i> Approve</button></li>';
@@ -685,6 +662,12 @@ function deleteRow(button, id, fileEntryId) {
     deleteRowReference = $(button).closest("tr");
     $('#deleteModal').modal('show');
 }
+function deleteDoc(button,fileEntryId,filefolderId) {
+    deleteDocFileEntryId = fileEntryId;
+    deleteDocfilefolderId = filefolderId;
+    deleteDocRowReference = $(button).closest("tr");
+    $('#deleteDocModal').modal('show');
+}
 /* function approveRow(button, id,fileEntryId) {
 	approveId = id;
 	approveFileEntryId = fileEntryId;
@@ -734,6 +717,13 @@ $(document).on("click", "#confirmDeleteButton", function () {
     }
     $("#rejection-validation").addClass("hide");
     updateDocumentStatus(rejectFileEntryId,deleteId,"reject","",comment);
+});
+$(document).on("click", "#confirmDeleteDocButton", function () {
+	debugger;
+    if (deleteDocRowReference === null || deleteDocFileEntryId === null || deleteDocfilefolderId === null) {
+    	return;
+    }
+    deleteDocument(deleteDocFileEntryId,"","MidWorkFlow",deleteDocfilefolderId);
 });
 $(document).on("click", "#confirmApproveButton", function () {
 	debugger;
@@ -1150,6 +1140,42 @@ async function uploadDocuments(inputId,docName,docDesc,folderId,comment,folderCr
 	  }
 	}
 
+function deleteDocument(fileId,fileElement,comment,filefolderId) {
+	debugger;
+    fetch("/o/headless-delivery/v1.0/documents/" + fileId, {
+        method: "DELETE",
+        headers: {
+            "x-csrf-token": Liferay.authToken  
+        },
+    })
+    .then(function(response) {
+    	if (response.ok) {
+    		debugger;
+            console.log("Deleted document:", fileId);
+            if(comment!="MidWorkFlow"){
+            if (fileElement) fileElement.remove();
+            const reviewGrid = document.querySelector('#step3 .review-grid');
+            const reviewCards = reviewGrid.querySelectorAll('.review-item');
+            reviewCards.forEach(card => {
+                const btn = card.querySelector('.download-file');
+                if (btn && btn.dataset.id == fileId) {
+                    card.remove();
+                }
+            });
+           } if(comment=="MidWorkFlow"){
+        	   debugger;
+        	   fetchAssignedFiles(filefolderId);
+           }
+            Liferay.Util.openToast({message: "Document deleted successfully.", type: 'success'});
+        } else {
+            console.error("Failed to delete file " + fileId + ": " + response.status);
+            alert("Failed to delete file from server.");
+        }
+    })
+    .catch(function(error) {
+        console.error("Error deleting file: " + error);
+    });
+}
 
 </script>
 
