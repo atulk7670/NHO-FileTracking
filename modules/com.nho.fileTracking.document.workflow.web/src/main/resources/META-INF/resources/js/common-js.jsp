@@ -4,6 +4,8 @@
 <portlet:resourceURL var="updateDocumentStatusUrl" id="update/document/status"></portlet:resourceURL>
 <portlet:resourceURL var="populateUsersUrl" id="populate/user/url"></portlet:resourceURL>
 <portlet:resourceURL var="reuploadDocumentFileUrl" id="reupload/document/url"></portlet:resourceURL>
+<portlet:resourceURL var="submitFileCommentUrl" id="submit/file/comment/url"></portlet:resourceURL>
+<portlet:resourceURL var="getFileCommentUrl" id="get/file/comment/url"></portlet:resourceURL>
 <!-- Font Awesome for icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
@@ -368,6 +370,9 @@ var uploadRowReference = null;
 var uploadfolderId = null;
 var folderCreatorId = null;
 
+var commnetFolderRowReference = null;
+var commentfolderId = null;
+
 
 /* $(document).on("click", ".hidePopup", function () {
     $("#approveModal").modal("hide");
@@ -516,6 +521,10 @@ function fetchAssignedFolders() {
 					actions += '<li><button class="dropdown-item" type="button" onclick="assignRow(this,' + folder.folderId + ')">';
 					actions += '<i class="fas fa-share-alt"></i> Assign To</button></li>';
                      }
+                     
+                     actions += '<li><button class="dropdown-item" type="button" onclick="openFolderCommentModal(this,' + folder.folderId + ')">';
+                     actions += '<i class="fas fa-comments"></i> Comments</button></li>';
+
 					
 					actions += '</ul></div>'; // close dropdown
 
@@ -707,6 +716,14 @@ function openUploadDialog(button, folderId,creatorId) {
 	var modal = new bootstrap.Modal(document.getElementById('uploadDocumentModal'));
     modal.show();
 }
+function openFolderCommentModal(button, folderId) {
+	debugger;
+	getFileComments(folderId);
+	commentfolderId = folderId;
+	commnetFolderRowReference = $(button).closest("tr");
+	var modal = new bootstrap.Modal(document.getElementById('folderCommentModal'));
+    modal.show();
+}
 
 
 $(document).on("click", "#confirmDeleteButton", function () {
@@ -729,6 +746,11 @@ $(document).on("click", "#confirmApproveButton", function () {
 	debugger;
     if (approveRowReference === null || approveFolderId === null) return;
     updateDocumentStatus("","","approve","","",approveFolderId);
+});
+$(document).on("click", "#confirmAddCommentButton", function () {
+	debugger;
+    if (commnetFolderRowReference === null || commentfolderId === null) return;
+    submitFileComment(commentfolderId);
 });
 $(document).on("click", "#confirmAssignButton", function () {
 	let userId=$("#assignUserDropdown").val();
@@ -1169,13 +1191,118 @@ function deleteDocument(fileId,fileElement,comment,filefolderId) {
             Liferay.Util.openToast({message: "Document deleted successfully.", type: 'success'});
         } else {
             console.error("Failed to delete file " + fileId + ": " + response.status);
-            alert("Failed to delete file from server.");
+            Liferay.Util.openToast({message: "Failed to delete. Please try again.", type: 'danger'});
         }
     })
     .catch(function(error) {
         console.error("Error deleting file: " + error);
     });
 }
+
+
+function submitFileComment(folderId){
+	debugger;
+	var newFolderComment=$("#newFolderComment").val();
+	 $.ajax({
+	        type: "POST",
+	        url: "${submitFileCommentUrl}",
+	        data: {
+	            "<portlet:namespace/>newFolderComment": newFolderComment,
+	            "<portlet:namespace/>folderId": folderId,
+	        },
+	        success: function(result) { 
+	        	debugger;
+	            if(result.status === "success") {
+	                var comment = result.comment;
+	                var formattedDate = new Date(comment.dateCreate).toLocaleString('en-IN', {
+	                    day: '2-digit',
+	                    month: 'short',
+	                    year: 'numeric',
+	                    hour: '2-digit',
+	                    minute: '2-digit',
+	                    hour12: true
+	                });
+	                console.log(result);
+
+	                Liferay.Util.openToast({message: "Comment Added successfully.", type: 'success'});
+	                
+	                $("#existingComments").find(".no-comments").remove();
+
+	                $("#existingComments").append(
+	                    '<div class="comment-card" style="border:1px solid #ddd; padding:10px; margin-bottom:10px; border-radius:5px; background-color:#f9f9f9;">' +
+	                        '<div style="font-weight:bold; color:#333;">' + comment.creatorName + 
+	                            '<span style="font-size:12px; color:#999; margin-left:10px;">' + formattedDate + '</span>' +
+	                        '</div>' +
+	                        '<div style="margin-top:5px; color:#555;">' + comment.commentText + '</div>' +
+	                    '</div>'
+	                );
+
+	                $("#newFolderComment").val('');
+	            } else {
+	                Liferay.Util.openToast({message: "Failed to Add Comment. Please try again.", type: 'danger'});
+	            }
+	        },
+	        error: function() {
+	            Liferay.Util.openToast({message: "Error while submitting comment.", type: 'danger'});
+	        }
+	    });
+	}
+	
+	function getFileComments(folderId) {
+		debugger;
+	    $.ajax({
+	        type: "POST",
+	        url: "${getFileCommentUrl}",
+	        data: {
+	            "<portlet:namespace/>folderId": folderId
+	        },
+	        success: function(result) { 
+	            debugger;
+	            console.log(result);
+
+	            var response = typeof result === "string" ? JSON.parse(result) : result;
+	            var comments = response.comment || [];
+
+	            $("#existingComments").empty();
+
+	            if (comments.length === 0) {
+	                $("#existingComments").append(
+	                    "<p class='no-comments' style='color: gray;'>No comments available.</p>"
+	                );
+	                return;
+	            }
+
+	            // Loop through each comment
+	            comments.forEach(function(comment) {
+	                var formattedDate = comment.dateCreate
+	                    ? new Date(comment.dateCreate).toLocaleString('en-IN', {
+	                        day: '2-digit',
+	                        month: 'short',
+	                        year: 'numeric',
+	                        hour: '2-digit',
+	                        minute: '2-digit',
+	                        hour12: true
+	                      })
+	                    : "No date";
+
+	                $("#existingComments").append(
+	                    '<div class="comment-card" style="border:1px solid #ddd; padding:10px; margin-bottom:10px; border-radius:5px; background-color:#f9f9f9;">' +
+	                        '<div style="font-weight:bold; color:#333;">' + comment.creatorName +
+	                            '<span style="font-size:12px; color:#999; margin-left:10px;">' + formattedDate + '</span>' +
+	                        '</div>' +
+	                        '<div style="margin-top:5px; color:#555;">' + comment.commentText + '</div>' +
+	                    '</div>'
+	                );
+	            });
+	        },
+	        error: function() {
+	            Liferay.Util.openToast({
+	                message: "Error while showing comment.",
+	                type: 'danger'
+	            });
+	        }
+	    });
+	}
 
 </script>
 

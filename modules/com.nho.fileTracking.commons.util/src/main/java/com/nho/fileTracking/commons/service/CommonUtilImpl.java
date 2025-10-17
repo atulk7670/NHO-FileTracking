@@ -28,8 +28,7 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = ComNhoFileTrackingCommonsUtil.class)
 
 public class CommonUtilImpl implements ComNhoFileTrackingCommonsUtil {
-	public static final String ROLE="https://localhost:8080/o/c/roles/";
-	public static final String DEPARTMENT="https://localhost:8080/o/c/departments/";
+	public static final String Comments="http://localhost:8080/o/c/filecomments/";
 	
 	private static Log _log = LogFactoryUtil.getLog(CommonUtilImpl.class.getName());
 	public static String tokenValue = "";
@@ -40,7 +39,7 @@ public class CommonUtilImpl implements ComNhoFileTrackingCommonsUtil {
 		JSONObject jsonObj = null;
 		ThemeDisplay themeDisplay = (ThemeDisplay) resourceRequest.getAttribute(WebKeys.THEME_DISPLAY);
 		String clientId = (String) themeDisplay.getScopeGroup().getExpandoBridge().getAttribute("Client Id");
-		String clientSecret = (String) themeDisplay.getScopeGroup().getExpandoBridge().getAttribute("Client secret");
+		String clientSecret = (String) themeDisplay.getScopeGroup().getExpandoBridge().getAttribute("Client Secret");
 		HttpResponse<String> response = null;
 		try {
 			response = Unirest.post(url).header("Content-Type", "application/x-www-form-urlencoded")
@@ -177,10 +176,8 @@ public class CommonUtilImpl implements ComNhoFileTrackingCommonsUtil {
 
 	@Override
 	public String constantsUtil(String Type) {
-	    if (Type != null && Type.contains("role")) {
-            return ROLE;
-        }else if (Type != null && Type.contains("department")) {
-            return DEPARTMENT;
+	    if (Type != null && Type.contains("comment")) {
+            return Comments;
         }else {
 			return "Invalid URL type";
 		}
