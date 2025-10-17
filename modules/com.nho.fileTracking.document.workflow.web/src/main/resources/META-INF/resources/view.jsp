@@ -938,12 +938,12 @@ body.modal-open {
                
                <div class="form-group">
                    <label for="fileType">Type of File</label>
-                   <div class="input-with-icon">
-                       <i class="fas fa-file-signature input-icon"></i>
-                       <input type="text" id="fileType" placeholder="Enter file Type">
-                        <span id="fileTypeValidation" class="hide error-text">Please enter File Type</span>
-                   </div>
-               </div>
+                                   <div class="input-with-icon">
+                                       <i class="fas fa-file-alt input-icon"></i>
+                                       <input type="text" id="fileType" placeholder="Enter file Type">
+                                       <span id="fileTypeValidation" class="hide error-text">Please enter File Type</span>
+                                  </div>
+                               </div>
                
                <div class="form-group full-width">
                    <label for="fileDescription">Description</label>
@@ -1052,7 +1052,7 @@ body.modal-open {
                </div>
               
                <div class="add-document-btn-wrap">
-				    <button class="btn btn-outline-primary" id="addDocumentBtn" onclick="handleUpload();">
+				    <button class="btn btn-primary" id="addDocumentBtn" onclick="handleUpload();">
 				        <i class="fas fa-plus-circle"></i> Add Document
 				    </button>
 			   </div>
@@ -1077,7 +1077,7 @@ body.modal-open {
        <!-- Step 3: Final Submission -->
        <div class="step-content" id="step3">
            <h2 class="section-title"><i class="fas fa-check-circle"></i> Final Submission</h2>
-           <div class="review-summary">
+           <div class="review-summary-info">
                <p>Please review all entered details and uploaded files carefully before submitting. Once submitted, the file will be forwarded to the approver for further processing.</p>
            </div>
            
