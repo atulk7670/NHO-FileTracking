@@ -10,17 +10,19 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
 import com.liferay.portal.kernel.service.OrganizationLocalServiceUtil;
+import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.nho.fileTracking.document.workflow.web.constants.ComNhoFileTrackingDocumentWorkflowWebPortletKeys;
 
 import java.io.PrintWriter;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.portlet.PortletException;
@@ -55,25 +57,51 @@ public class FetchAssignedFolders implements MVCResourceCommand {
         try {
             // Fetch all folders in group
             List<DLFolder> folders = DLFolderLocalServiceUtil.getDLFolders(QueryUtil.ALL_POS,QueryUtil.ALL_POS);
+            List<DLFolder> mutableFolders = new ArrayList<>(folders);
+
+         // Sort descending by createDate (latest first)
+            mutableFolders.sort((f1, f2) -> f2.getCreateDate().compareTo(f1.getCreateDate()));
 
             int serialNo = 1;
-            for (DLFolder folder : folders) {
+            for (DLFolder folder : mutableFolders) {
 
                 ExpandoBridge expandoBridge = folder.getExpandoBridge();
 
+                String createdByCodeStr = "";
                 String assignedUserIdStr = (String) expandoBridge.getAttribute("assignedUserId");
                 String approverUserIdStr = (String) expandoBridge.getAttribute("finalApprovedName");
                 String approverOrgIdStr = (String) expandoBridge.getAttribute("finalApprovedDepartment");
+                createdByCodeStr = (String) expandoBridge.getAttribute("createdByCode");
                 String fileType = (String) expandoBridge.getAttribute("fileType");
 
-                if (Validator.isNull(assignedUserIdStr)) continue;
+				/* if (Validator.isNull(assignedUserIdStr)) continue; */
 
-                long assignedUserId = Long.parseLong(assignedUserIdStr);
-                long approverUserId = Long.parseLong(approverUserIdStr);
-                long approverOrgId = Long.parseLong(approverOrgIdStr);
+                long assignedUserId = 0;
+                long approverUserId = 0;
+                long approverOrgId = 0;
+
+                if (assignedUserIdStr != null && !assignedUserIdStr.trim().isEmpty()) {
+                    assignedUserId = Long.parseLong(assignedUserIdStr.trim());
+                }
+                if (approverUserIdStr != null && !approverUserIdStr.trim().isEmpty()) {
+                    approverUserId = Long.parseLong(approverUserIdStr.trim());
+                }
+                if (approverOrgIdStr != null && !approverOrgIdStr.trim().isEmpty()) {
+                    approverOrgId = Long.parseLong(approverOrgIdStr.trim());
+                }
+
 
                 // Show only folders assigned to current user or creator
-                if (assignedUserId != userId && folder.getUserId() != userId) continue;
+				/* if (assignedUserId != userId && folder.getUserId() != userId) continue; */
+                Role nhoAdminRole = RoleLocalServiceUtil.getRole(themeDisplay.getCompanyId(), "NHO Admin");
+                boolean isNhoAdmin = UserLocalServiceUtil.hasRoleUser(
+                        nhoAdminRole.getRoleId(), userId
+                );
+                if ((!isNhoAdmin && assignedUserId != userId && folder.getUserId() != userId)
+                        || !"true".equalsIgnoreCase(createdByCodeStr)) {
+                    continue;
+                }
+
 
                 JSONObject jsonFolder = JSONFactoryUtil.createJSONObject();
                 jsonFolder.put("sNo", serialNo++);

@@ -108,6 +108,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
                 ));
 
             allTasks = new ArrayList<>(uniqueTasks.values());
+            allTasks.sort((t1, t2) -> t2.getCreateDate().compareTo(t1.getCreateDate()));
 
 
             if (allTasks != null) {
@@ -195,6 +196,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
                             jsonTask.put("history", historyArray);  
 
                             jsonTask.put("fileEntryId", fileEntry.getFileEntryId());
+                            jsonTask.put("filefolderId", fileEntry.getFolderId());
                             jsonTask.put("approverUserId", approverUserId);
                             jsonTask.put("approverOrgId", approverOrgId);
                             jsonTask.put("documentName", fileEntry.getTitle());
@@ -222,6 +224,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
                     try {
                         User uploader = UserLocalServiceUtil.getUser(uploaderUserId);
                         jsonTask.put("uploadedBy", uploader.getFullName());
+                        jsonTask.put("uploaderUserId", uploaderUserId);
                     } catch (Exception e) {
                         jsonTask.put("uploadedBy", "Unknown");
                     }
