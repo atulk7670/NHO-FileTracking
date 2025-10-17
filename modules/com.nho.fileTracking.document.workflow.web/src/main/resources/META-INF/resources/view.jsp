@@ -1496,6 +1496,49 @@ body.modal-open {
   </div>
 </div>
 
+<!-- File(Folder) Commenting -->
+
+<div class="modal fade" id="folderCommentModal" tabindex="-1" aria-labelledby="folderCommentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="folderCommentModalLabel">File Comments</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <!-- Existing Comments -->
+        <div id="existingComments" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 15px;">
+          <!-- Comments will be dynamically loaded here -->
+          <!-- Example Comment -->
+          <!--
+          <div class="comment mb-2 p-2 border rounded">
+            <strong>John Doe</strong> <small class="text-muted">17-10-2025 12:00</small>
+            <p>This folder needs approval.</p>
+          </div>
+          -->
+        </div>
+
+        <!-- Add New Comment -->
+        <div>
+          <textarea id="newFolderComment" class="form-control" rows="3" placeholder="Write your comment..."></textarea>
+          <button type="button" class="btn btn-primary mt-2" id="confirmAddCommentButton">Add Comment</button>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
 
 <script>
 
