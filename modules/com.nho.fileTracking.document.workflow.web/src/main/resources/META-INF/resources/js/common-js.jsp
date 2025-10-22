@@ -6,6 +6,9 @@
 <portlet:resourceURL var="reuploadDocumentFileUrl" id="reupload/document/url"></portlet:resourceURL>
 <portlet:resourceURL var="submitFileCommentUrl" id="submit/file/comment/url"></portlet:resourceURL>
 <portlet:resourceURL var="getFileCommentUrl" id="get/file/comment/url"></portlet:resourceURL>
+<portlet:resourceURL var="addFileHistoryUrl" id="add/file/history/url"></portlet:resourceURL>
+<portlet:resourceURL var="getFileHistoryUrl" id="get/file/history/url"></portlet:resourceURL>
+<portlet:resourceURL var="getDocumentInsideFolderUrl" id="get/document/inside/folder"></portlet:resourceURL>
 <!-- Font Awesome for icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
@@ -187,9 +190,11 @@
 	        }
 	        throw new Error("Folder creation failed: " + response.statusText);
 	    }
-
-	    const folderData = await response.json();
-	    console.log("Folder created successfully:", folderData);
+	    
+   	    const folderData = await response.json();
+   	    addFileHistory(folderData.id,"Created","","Pending");
+   	    Liferay.Util.openToast({message: "File has been created successfully.", type: 'success'});
+        console.log("Folder created successfully:", folderData);
 	    return folderData.id;
 	}
 
@@ -344,7 +349,8 @@ function updateReviewSection() {
 
 var deleteRowReference = null;
 var deleteId = null;
-var rejectFileEntryId=null;
+/* var rejectFileEntryId=null; */
+var rejectFolderId=null;
 
 var deleteDocRowReference = null;
 var deleteDocFileEntryId = null;
@@ -372,6 +378,9 @@ var folderCreatorId = null;
 
 var commnetFolderRowReference = null;
 var commentfolderId = null;
+
+var historyFolderRowReference = null;
+var historyfolderId = null;
 
 
 /* $(document).on("click", ".hidePopup", function () {
@@ -524,6 +533,9 @@ function fetchAssignedFolders() {
                      
                      actions += '<li><button class="dropdown-item" type="button" onclick="openFolderCommentModal(this,' + folder.folderId + ')">';
                      actions += '<i class="fas fa-comments"></i> Comments</button></li>';
+                     
+                     actions += '<li><button class="dropdown-item" type="button"  onclick="openFolderHistoryModal(this,' + folder.folderId + ')">';
+ 					 actions += '<i class="fas fa-history"></i> History</button></li>';
 
 					
 					actions += '</ul></div>'; // close dropdown
@@ -665,9 +677,15 @@ function fetchAssignedFiles(folderId) {
 }
 
 
-function deleteRow(button, id, fileEntryId) {
+/* function deleteRow(button, id, fileEntryId) {
     deleteId = id;
     rejectFileEntryId = fileEntryId;
+    deleteRowReference = $(button).closest("tr");
+    $('#deleteModal').modal('show');
+} */
+function deleteRow(button,folderId) {
+	getDocumentInsideFolder(folderId);
+    rejectFolderId = folderId;
     deleteRowReference = $(button).closest("tr");
     $('#deleteModal').modal('show');
 }
@@ -724,9 +742,15 @@ function openFolderCommentModal(button, folderId) {
 	var modal = new bootstrap.Modal(document.getElementById('folderCommentModal'));
     modal.show();
 }
+function openFolderHistoryModal(button, folderId) {
+	debugger;
+	getFileHistory(folderId);
+	historyfolderId = folderId;
+	historyFolderRowReference = $(button).closest("tr");
+}
 
 
-$(document).on("click", "#confirmDeleteButton", function () {
+/* $(document).on("click", "#confirmDeleteButton", function () {
 	let comment=$("#rejectionComment").val();
     if (deleteId === null || deleteRowReference === null || rejectFileEntryId === null || comment.trim() === '') {
     	$("#rejection-validation").removeClass("hide");
@@ -734,6 +758,24 @@ $(document).on("click", "#confirmDeleteButton", function () {
     }
     $("#rejection-validation").addClass("hide");
     updateDocumentStatus(rejectFileEntryId,deleteId,"reject","",comment);
+}); */
+$(document).on("click", "#confirmDeleteButton", function () {
+	let comment=$("#rejectionComment").val();
+	let documentDropdown=$("#documentDropdown").val();
+    if (deleteRowReference === null || rejectFolderId === null || comment.trim() === '' || documentDropdown.trim() === '') {
+    	if(documentDropdown.trim() === ''){
+    		$("#document-validation").removeClass("hide");
+    	}else{
+    		$("#document-validation").addClass("hide");
+    	}
+    	if(comment.trim() === ''){
+    		$("#rejection-validation").removeClass("hide");
+    	}else{
+    		$("#rejection-validation").addClass("hide");
+    	}
+    	return;
+    }
+    updateDocumentStatus(documentDropdown,"","reject","",comment,rejectFolderId);
 });
 $(document).on("click", "#confirmDeleteDocButton", function () {
 	debugger;
@@ -832,6 +874,13 @@ $(document).on("click", "#confirmReuploadButton", async function () {
                  }
 
                  if (response.status === "success") {
+                	 if(action=="assign"){
+                	 addFileHistory(folderId,"Assign",assignUserId,"Review");
+                	 }else if(action=="approve"){
+                     addFileHistory(folderId,"Approved","","Approved"); 
+                	 }else if(action=="reject"){
+                	 addFileHistory(folderId,"Rejected",response.creatorId,"Rejected",comment); 
+                	 }
                 	 Liferay.Util.openToast({message: response.message, type: 'success'});
                 	 location.reload(); // Refresh table
                  } else {
@@ -898,6 +947,7 @@ $(document).on("click", "#confirmReuploadButton", async function () {
 	            console.log("Document re-uploaded successfully:", result);
 	            Liferay.Util.openToast({ message: "Document has been re-uploaded successfully.", type: "success" });
 	            assigneTaskForWorkflow(result.id,result.creator.id,"ReUpload");
+	            addFileHistory(result.documentFolderId,"ReUpload Document","","Pending","",result.title);
 	        } else {
 	            const errorText = await response.text();
 	            try {
@@ -974,7 +1024,10 @@ function assigneTaskForWorkflow(fileEntryId, userId,comment,extraInfo){
 	            "<portlet:namespace/>extraInfo": extraInfo
 	        },
 	        success: function(response) {
-	        	/* location.reload(); */
+	        	debugger;
+	        	var folderId = response.folderId;
+                var assignUserId = response.assignedUserId;
+	        	addFileHistory(folderId,"Assign",assignUserId,"Review");
 	        },
 	        error: function(xhr) {
 	        }
@@ -1084,6 +1137,7 @@ async function uploadDocuments(inputId,docName,docDesc,folderId,comment,folderCr
 	    	debugger;
 	      const result = await response.json();
 	      console.log("Upload Success:", result);
+	      addFileHistory(folderId,"Document Added","","Pending","",result.title);
 	  	  Liferay.Util.openToast({message: "Document has been uploaded successfully.", type: 'success'});
 	  	  const currentUserId = <%=themeDisplay.getUserId()%>;
 	  	    if (folderCreatorId) {
@@ -1214,6 +1268,7 @@ function submitFileComment(folderId){
 	        	debugger;
 	            if(result.status === "success") {
 	                var comment = result.comment;
+	                addFileHistory(folderId,"Comment","","Added Comment",newFolderComment);
 	                var formattedDate = new Date(comment.dateCreate).toLocaleString('en-IN', {
 	                    day: '2-digit',
 	                    month: 'short',
@@ -1302,6 +1357,151 @@ function submitFileComment(folderId){
 	            });
 	        }
 	    });
+	}
+	
+	function addFileHistory(folderId,actionType,performedToUserId,statusAfterAction,reason,fileName){
+		debugger;
+		 $.ajax({
+		        type: "POST",
+		        url: "${addFileHistoryUrl}",
+		        data: {
+		            "<portlet:namespace/>actionType": actionType,
+		            "<portlet:namespace/>folderId": folderId,
+		            "<portlet:namespace/>performedToUserId": performedToUserId,
+		            "<portlet:namespace/>statusAfterAction": statusAfterAction,
+		            "<portlet:namespace/>reason": reason,
+		            "<portlet:namespace/>fileName": fileName
+		        },
+		        success: function(result) { 
+		        	debugger;
+		        },
+		        error: function() {
+		            Liferay.Util.openToast({message: "Error while submitting comment.", type: 'danger'});
+		        }
+		    });
+		}
+
+	function getFileHistory(folderId) {
+		debugger;
+		$.ajax({
+			type: "POST",
+			url: "${getFileHistoryUrl}",
+			data: {
+				"<portlet:namespace/>folderId": folderId
+			},
+			success: function (result) {
+				debugger;
+
+				// Clear previous data
+				$("#folderInfoBody").empty();
+				$("#folderLogsTable tbody").empty();
+
+				if (result && result.history && result.history.length > 0) {
+					var historyArray = result.history;
+					var firstEntry = historyArray[0]; // First entry = created info
+					var lastEntry = historyArray[historyArray.length - 1]; 
+
+					// Folder Info Table
+					var createdBy = firstEntry.createdByName ? firstEntry.createdByName : "N/A";
+					var createdOn = formatDateTime(firstEntry.dateCreate);
+					var status = lastEntry.statusAfterAction ? lastEntry.statusAfterAction : "N/A";
+					var approvedBy = lastEntry.approvedBy ? lastEntry.approvedBy : "N/A";
+					var approvedOn = formatDateTime(lastEntry.approvedOn);
+
+					var folderInfoRow =
+						"<tr>" +
+						"<td>" + folderId + "</td>" +
+						"<td>" + status + "</td>" +
+						"<td>" + createdBy + "</td>" +
+						"<td>" + createdOn + "</td>" +
+						"<td>" + approvedOn + "</td>" +
+						"<td>" + approvedBy + "</td>" +
+						"</tr>";
+
+					$("#folderInfoBody").append(folderInfoRow);
+
+					// Folder Logs Table
+					for (var i = 0; i < historyArray.length; i++) {
+						var item = historyArray[i];
+						var dateTime = formatDateTime(item.dateCreate);
+						var action = item.actionType ? item.actionType : "-";
+						var performedBy = item.performedByUserName ? item.performedByUserName : "-";
+						var performedTo = item.performedToUserName ? item.performedToUserName : "-";
+						var comment = item.comments ? item.comments : "-";
+						var statusAfterAction = item.statusAfterAction ? item.statusAfterAction : "-";
+
+						var logRow =
+							"<tr>" +
+							"<td>" + dateTime + "</td>" +
+							"<td>" + action + "</td>" +
+							"<td>" + performedBy + "</td>" +
+							"<td>" + performedTo + "</td>" +
+							"<td>" + comment + "</td>" +
+							"<td>" + statusAfterAction + "</td>" +
+							"</tr>";
+
+						$("#folderLogsTable tbody").append(logRow);
+					}
+				} else {
+					$("#folderInfoBody").append(
+						"<tr><td colspan='4' class='text-center'>No File info available</td></tr>"
+					);
+					$("#folderLogsTable tbody").append(
+						"<tr><td colspan='6' class='text-center'>No history found for this File</td></tr>"
+					);
+				}
+
+				// Show modal
+				$("#folderHistoryModal").modal("show");
+			},
+			error: function () {
+				Liferay.Util.openToast({
+					message: "Error fetching File history.",
+					type: "danger"
+				});
+			}
+		});
+	}
+
+	// Format DateTime
+	function formatDateTime(dateStr) {
+		if (!dateStr) return "-";
+		var date = new Date(dateStr);
+		return date.toLocaleString("en-IN", {
+			day: "2-digit",
+			month: "short",
+			year: "numeric",
+			hour: "2-digit",
+			minute: "2-digit"
+		});
+	}
+
+	function getDocumentInsideFolder(folderId){
+		debugger;
+		$.ajax({
+			type: "POST",
+			url: "${getDocumentInsideFolderUrl}",
+			data: {
+				"<portlet:namespace/>folderId": folderId
+			},
+			success: function (result) {
+				debugger;
+		    var dropdown = $("#documentDropdown");
+            dropdown.empty(); 
+            dropdown.append('<option value="">-- Select Document --</option>');
+
+            if(result.documents && result.documents.length > 0){
+                $.each(result.documents, function(index, doc){
+                    dropdown.append('<option value="' + doc.fileEntryId + '">' + doc.title + '</option>');
+                });
+            } else {
+                dropdown.append('<option value="">No documents found</option>');
+            }
+
+	    },
+			error: function () {
+			}
+		});
 	}
 
 </script>

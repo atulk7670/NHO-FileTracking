@@ -1255,7 +1255,14 @@ body.modal-open {
       <div class="modal-body">
         <h3 class="modal-title">Confirm Rejection</h3>
         <p class="modal-description">Are you sure you want to reject this document?</p>
-
+        
+        <div class="form-group mb-3">
+		  <label for="documentDropdown" class="form-label">Select Document</label>
+		  <select id="documentDropdown" class="form-control">
+		  </select>
+		  <span id="document-validation" class="hide error-text">Please select a document</span>
+		</div>
+		
         <!-- Comment Textarea -->
         <div class="form-group">
           <label for="rejectionComment" class="form-label">Reason for Rejection</label>
@@ -1406,7 +1413,7 @@ body.modal-open {
 
         <!-- Logs Table -->
         <br>
-        <h6>History</h6>
+        <h6>Document History</h6>
         <table class="table table-striped" id="logsTable">
           <thead>
             <tr>
@@ -1421,6 +1428,62 @@ body.modal-open {
         </table>
 
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Folder History Modal -->
+<div class="modal fade" id="folderHistoryModal" tabindex="-1" aria-labelledby="folderHistoryModalLabel" aria-hidden="true" style="display:none;">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="folderHistoryModalLabel">File History</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span><i class="fas fa-xmark"></i></span>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+
+        <!-- Folder Info Table -->
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>File ID</th>
+              <th>Current Status</th>
+              <th>Created By</th>
+              <th>Created On</th>
+              <th>Approved On</th>
+              <th>Approved By</th>
+            </tr>
+          </thead>
+          <tbody id="folderInfoBody">
+            <!-- Filled dynamically via JS -->
+          </tbody>
+        </table>
+
+        <!-- Folder History Logs Table -->
+        <br>
+        <h6>File History</h6>
+        <table class="table table-striped" id="folderLogsTable">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Action</th>
+              <th>Performed By</th>
+              <th>Performed To</th>
+              <th>Comment</th>
+              <th>Status After Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Filled dynamically via JS -->
+          </tbody>
+        </table>
+
+      </div>
+
     </div>
   </div>
 </div>
@@ -1498,7 +1561,7 @@ body.modal-open {
 
 <!-- File(Folder) Commenting -->
 
-<div class="modal fade" id="folderCommentModal" tabindex="-1" aria-labelledby="folderCommentModalLabel" aria-hidden="true">
+<div class="modal fade" id="folderCommentModal" tabindex="-1" aria-labelledby="folderCommentModalLabel" aria-hidden="true" style="display:none;">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
 
