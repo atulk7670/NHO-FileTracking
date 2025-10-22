@@ -29,6 +29,7 @@ import org.osgi.service.component.annotations.Component;
 
 public class CommonUtilImpl implements ComNhoFileTrackingCommonsUtil {
 	public static final String Comments="http://localhost:8080/o/c/filecomments/";
+	public static final String History="http://localhost:8080/o/c/filehistories/";
 	
 	private static Log _log = LogFactoryUtil.getLog(CommonUtilImpl.class.getName());
 	public static String tokenValue = "";
@@ -178,6 +179,8 @@ public class CommonUtilImpl implements ComNhoFileTrackingCommonsUtil {
 	public String constantsUtil(String Type) {
 	    if (Type != null && Type.contains("comment")) {
             return Comments;
+        }else  if (Type != null && Type.contains("history")) {
+            return History;
         }else {
 			return "Invalid URL type";
 		}

@@ -9,6 +9,8 @@ import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
 import com.liferay.expando.kernel.model.ExpandoBridge;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Organization;
@@ -27,6 +29,7 @@ import com.liferay.portal.kernel.workflow.WorkflowTask;
 import com.liferay.portal.kernel.workflow.WorkflowTaskManagerUtil;
 import com.nho.fileTracking.document.workflow.web.constants.ComNhoFileTrackingDocumentWorkflowWebPortletKeys;
 
+import java.io.PrintWriter;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
@@ -174,8 +177,6 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
 
             _log.info("Department Head found: " + departmentHead.getFullName());
 
-
-            if(!extraInfo.equals("MidWorkflow")) {
             DLFileEntry fileEntry=null;
 			try {
 				fileEntry = DLFileEntryLocalServiceUtil.getDLFileEntry(fileEntryId);
@@ -184,6 +185,8 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
 				e.printStackTrace();
 			}
             long folderId = fileEntry.getFolderId();
+
+            if(!extraInfo.equals("MidWorkflow")) {
             DLFolder folder=null;
             try {
 				 folder = DLFolderLocalServiceUtil.getDLFolder(folderId);
@@ -345,6 +348,20 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
 
 
         _log.info("Workflow task assignment process completed for fileEntryId: " + fileEntryId);
+        
+        try {
+            JSONObject responseJSON = JSONFactoryUtil.createJSONObject();
+            responseJSON.put("success", true);
+            responseJSON.put("folderId", folderId);
+            responseJSON.put("assignedUserId",   departmentHead.getUserId());
+
+            resourceResponse.setContentType("application/json");
+            PrintWriter writer = resourceResponse.getWriter();
+            writer.write(responseJSON.toString());
+            writer.close();
+        } catch (Exception e) {
+            _log.error("Error writing JSON response", e);
+        }
 
         return true;
     }

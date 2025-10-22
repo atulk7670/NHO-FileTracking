@@ -22,6 +22,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.kernel.workflow.WorkflowTask;
@@ -139,15 +140,16 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
                 	approveFolderTasks(themeDisplay, folderId,"");
                 } else if ("reject".equalsIgnoreCase(action)) {
                     //  Reject: task assigned back to uploader (creator)
-                    WorkflowTaskManagerUtil.assignWorkflowTaskToUser(
-                            themeDisplay.getCompanyId(),
-                            themeDisplay.getUserId(),   
-                            taskId,
-                            uploaderUserId,   
-                            "Assigned after reject"+" "+comment,
-                            null,
-                            new HashMap<>()
-                    );
+//                    WorkflowTaskManagerUtil.assignWorkflowTaskToUser(
+//                            themeDisplay.getCompanyId(),
+//                            themeDisplay.getUserId(),   
+//                            taskId,
+//                            uploaderUserId,   
+//                            "Assigned after reject"+" "+comment,
+//                            null,
+//                            new HashMap<>()
+//                    );
+                	rejectFolderTasks(themeDisplay,fileEntryId,folderId,comment);
                 }else if ("assign".equalsIgnoreCase(action)) {
                     //  Assign task to user sent from frontend
                     if (assignUserId > 0) {
@@ -163,9 +165,17 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
                     	reassignFolderTasks(themeDisplay, folderId, assignUserId, comment);
                     }
             }
-           
+            DLFileEntry fileEntry=null;
+           try {
+            fileEntry = DLFileEntryLocalServiceUtil.getDLFileEntry(fileEntryId);
+           }catch(Exception e) {}
 
             responseJSON.put("status", "success");
+            if(Validator.isNotNull(fileEntry)) {
+            responseJSON.put("creatorId", fileEntry.getUserId());
+            }else {
+            responseJSON.put("creatorId", "");
+            }
             responseJSON.put("message", "Document " + action + "d successfully!");
 
 
@@ -389,6 +399,100 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
         }
     }
 
+    public void rejectFolderTasks(ThemeDisplay themeDisplay,long fileEntryId, long folderId, String comment) {
+    	
+    	  DLFolder folder=null;
+          try {
+				 folder = DLFolderLocalServiceUtil.getDLFolder(folderId);
+			} catch (PortalException e) {
+				e.printStackTrace();
+			}
+          try {
+              ExpandoBridge expandoBridge = folder.getExpandoBridge();
+              expandoBridge.setAttribute("assignedUserId", String.valueOf(folder.getUserId()));
+              expandoBridge.setAttribute("assignedUserName", folder.getUserName());
+              expandoBridge.setAttribute("status", "Rejected");
+
+              DLFolderLocalServiceUtil.updateDLFolder(folder);
+              }catch(Exception e) {
+              	e.printStackTrace();
+              }
+    	
+    	  try {
+			List<WorkflowTask> allPendingWorkflowTasks = WorkflowTaskManagerUtil.getWorkflowTasks(
+			          themeDisplay.getCompanyId(),
+			          false, // not completed
+			          QueryUtil.ALL_POS,
+			          QueryUtil.ALL_POS,
+			          null
+			  );
+			
+			   DLFileEntry fileEntry = DLFileEntryLocalServiceUtil.getDLFileEntry(fileEntryId);
+			   DLFileVersion latestFileVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(
+                       fileEntry.getUserId(), fileEntryId);
+			   
+		        long classPK = latestFileVersion.getFileVersionId();
+
+                // Filter pending tasks for this file
+                List<WorkflowTask> fileTasks = allPendingWorkflowTasks.stream()
+                    .filter(task -> {
+                        Map<String, Serializable> ctx = task.getOptionalAttributes();
+                        Object pkObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
+                        long pk = 0;
+                        if (pkObj instanceof Long) pk = (Long) pkObj;
+                        else if (pkObj instanceof String) pk = Long.parseLong(pkObj.toString());
+                        return pk == classPK;
+                    })
+                    .collect(Collectors.toList());
+
+                // Assign each task to the new user
+                for (WorkflowTask task : fileTasks) {
+                    try {
+                        WorkflowTaskManagerUtil.assignWorkflowTaskToUser(
+                                themeDisplay.getCompanyId(),
+                                themeDisplay.getUserId(),
+                                task.getWorkflowTaskId(),
+                                fileEntry.getUserId(),
+                                "Assigned after reject"+" "+comment,
+                                null,
+                                new HashMap<>()
+                        );
+
+                        _log.info("Assigned taskId " + task.getWorkflowTaskId() + " of fileId " 
+                                  + fileEntry.getFileEntryId() + " to userId " +  fileEntry.getUserId());
+                    } catch (Exception e) {
+                        _log.error("Failed to assign taskId " + task.getWorkflowTaskId() + " for fileId " + fileEntry.getFileEntryId(), e);
+                    }
+                }
+			
+                // Update DLFileEntry status to Approved
+                int status = WorkflowConstants.STATUS_DENIED;
+
+                ServiceContext serviceContext = new ServiceContext();
+                serviceContext.setCompanyId(themeDisplay.getCompanyId());
+                serviceContext.setScopeGroupId(themeDisplay.getScopeGroupId());
+                serviceContext.setUserId(themeDisplay.getUserId());
+
+                Map<String, Serializable> workflowContext = new HashMap<>();
+                workflowContext.put(WorkflowConstants.CONTEXT_ENTRY_CLASS_NAME, DLFileEntry.class.getName());
+                workflowContext.put(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK, String.valueOf(classPK));
+                workflowContext.put(WorkflowConstants.CONTEXT_USER_ID, fileEntry.getUserId());
+
+                DLFileEntryLocalServiceUtil.updateStatus(
+                        themeDisplay.getUserId(),
+                        classPK,
+                        status,
+                        serviceContext,
+                        workflowContext
+                );
+
+                _log.info("Rejected document: " + fileEntry.getTitle());
+
+		} catch (Exception e) {
+			_log.error("Error rejecting folder task for fileEntryId: " + fileEntryId, e);
+		}
+
+    }
 
     
     @Reference

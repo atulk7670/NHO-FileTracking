@@ -506,11 +506,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
             // Fetch all DLFileEntries uploaded by this user (creator)
             List<DLFileEntry> myFiles = DLFileEntryLocalServiceUtil.getFileEntries(
                     themeDisplay.getScopeGroupId(),
-                    folderId,
-                    1,
-                    QueryUtil.ALL_POS,
-                    QueryUtil.ALL_POS,
-                    null
+                    folderId
             );
             
             // Fetch all workflow tasks that are still active (pending)
@@ -523,7 +519,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
             );
 
             for (DLFileEntry fileEntry : myFiles) {
-            	  if (fileEntry.getStatus() == 1) {
+            	if (fileEntry.getStatus() == 1 || fileEntry.getStatus() == 4) {
                     
                     DLFileVersion latestFileVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(userId,fileEntry.getFileEntryId());
                     long latestFileVersionId = latestFileVersion.getFileVersionId();
