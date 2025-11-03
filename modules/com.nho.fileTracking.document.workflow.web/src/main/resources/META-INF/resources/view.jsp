@@ -551,7 +551,12 @@
 }
 
 .modal-body {
-    padding: 24px;
+     padding: 24px;
+}
+
+#commentBody{
+     overflow: visible !important;
+     position: relative;
 }
 
 .modal-description {
@@ -1572,7 +1577,7 @@ body.modal-open {
       </div>
 
       <!-- Modal Body -->
-      <div class="modal-body">
+      <div class="modal-body" id="commentBody">
         <!-- Existing Comments -->
         <div id="existingComments" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 15px;">
           <!-- Comments will be dynamically loaded here -->
@@ -1588,6 +1593,7 @@ body.modal-open {
         <!-- Add New Comment -->
         <div>
           <textarea id="newFolderComment" class="form-control" rows="3" placeholder="Write your comment..."></textarea>
+         <ul id="userSuggestions" style="display:none;"></ul>
           <button type="button" class="btn btn-primary mt-2" id="confirmAddCommentButton">Add Comment</button>
         </div>
       </div>
@@ -1595,6 +1601,61 @@ body.modal-open {
       <!-- Modal Footer -->
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Check-In Document Modal -->
+<div class="modal fade" id="checkInDocumentModal" tabindex="-1" aria-labelledby="checkInDocumentModalLabel" aria-hidden="true" style="display: none;">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="checkInDocumentModalLabel">Describe Your Changes</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <form id="checkInDocumentForm">
+          <!-- Version Type -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Select whether this is a major or minor version:</label>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="versionType" id="majorVersion" value="major" checked>
+              <label class="form-check-label" for="majorVersion">
+                Major Version
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="versionType" id="minorVersion" value="minor">
+              <label class="form-check-label" for="minorVersion">
+                Minor Version
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="versionType" id="keepCurrentVersion" value="keepCurrent">
+              <label class="form-check-label" for="keepCurrentVersion">
+                Keep Current Version Number
+              </label>
+            </div>
+          </div>
+
+          <!-- Version Notes -->
+          <div class="mb-3">
+            <label for="versionNotes" class="form-label fw-bold">Version Notes</label>
+            <textarea id="versionNotes" name="versionNotes" class="form-control" rows="3" placeholder="Enter version notes..."></textarea>
+          </div>
+        </form>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveCheckInBtn">Save</button>
       </div>
 
     </div>

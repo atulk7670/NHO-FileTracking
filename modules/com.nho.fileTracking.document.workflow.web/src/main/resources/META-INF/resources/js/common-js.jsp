@@ -9,6 +9,9 @@
 <portlet:resourceURL var="addFileHistoryUrl" id="add/file/history/url"></portlet:resourceURL>
 <portlet:resourceURL var="getFileHistoryUrl" id="get/file/history/url"></portlet:resourceURL>
 <portlet:resourceURL var="getDocumentInsideFolderUrl" id="get/document/inside/folder"></portlet:resourceURL>
+<portlet:resourceURL var="getOnlyOfficeEditURL" id="get/only/office/edit/url"></portlet:resourceURL>
+<portlet:resourceURL var="checkInDocumentURL" id="check/in/doc/url"></portlet:resourceURL>
+<portlet:resourceURL var="getUsersUrl" id="get/user/"></portlet:resourceURL>
 <!-- Font Awesome for icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
@@ -346,6 +349,7 @@ function updateReviewSection() {
 <%}else if(friendlyURL=="document-admin"){%>
 
 <script>
+let nhoUsers = [];
 
 var deleteRowReference = null;
 var deleteId = null;
@@ -355,6 +359,10 @@ var rejectFolderId=null;
 var deleteDocRowReference = null;
 var deleteDocFileEntryId = null;
 var deleteDocfilefolderId = null;
+
+var checkInDocumentFileEntryId = null;
+var checkInDocumentfilefolderId = null;
+var checkInDocumentUploaderUserId = null;
 
 var approveRowReference = null;
 var approveId = null;
@@ -423,6 +431,7 @@ var documentsTable;
 
 $(document).ready(function () {
 	debugger;
+	getUsers();
     // Initialize DataTable once
     table = $('#assignedFoldersTable').DataTable({
         columnDefs: [
@@ -625,6 +634,15 @@ function fetchAssignedFiles(folderId) {
 					actions += '<i class="fas fa-history"></i> History</button></li>';
 					actions += '<li><button class="dropdown-item" type="button" onclick="window.open(\'' + task.previewUrl + '\', \'_blank\')">';
 					actions += '<i class="fas fa-eye"></i> Preview</button></li>';
+					if(task.uploaderUserId == currentUserId ){
+					actions += '<li><button class="dropdown-item" type="button" onclick="editInOnlyOffice(' + task.fileEntryId + ')">';
+					actions += '<i class="fas fa-edit"></i> Edit in OnlyOffice</button></li>';
+					if(status === "Draft"){
+					actions += '<li><button class="dropdown-item" type="button" onclick="checkInDocument(' + task.fileEntryId + ',' + task.filefolderId + ',' + task.uploaderUserId +')">';
+					actions += '<i class="fas fa-check"></i> Check In</button></li>';
+					}
+					}
+
 					
 					// Add status-based options
 					if (status === "Pending") {
@@ -694,6 +712,13 @@ function deleteDoc(button,fileEntryId,filefolderId) {
     deleteDocfilefolderId = filefolderId;
     deleteDocRowReference = $(button).closest("tr");
     $('#deleteDocModal').modal('show');
+}
+function checkInDocument(fileEntryId,filefolderId,uploaderUserId) {
+	debugger;
+	checkInDocumentFileEntryId = fileEntryId;
+	checkInDocumentfilefolderId = filefolderId;
+	checkInDocumentUploaderUserId = uploaderUserId;
+    $('#checkInDocumentModal').modal('show');
 }
 /* function approveRow(button, id,fileEntryId) {
 	approveId = id;
@@ -783,6 +808,15 @@ $(document).on("click", "#confirmDeleteDocButton", function () {
     	return;
     }
     deleteDocument(deleteDocFileEntryId,"","MidWorkFlow",deleteDocfilefolderId);
+});
+$(document).on("click", "#saveCheckInBtn", function () {
+	debugger;
+	var versionType = $("input[name='versionType']:checked").val();
+	var versionNotes = $("#versionNotes").val();
+    if (checkInDocumentFileEntryId === null || checkInDocumentfilefolderId === null || checkInDocumentUploaderUserId==null) {
+    	return;
+    }
+    saveCheckInBtn(checkInDocumentFileEntryId,checkInDocumentfilefolderId,versionType,versionNotes,checkInDocumentUploaderUserId);
 });
 $(document).on("click", "#confirmApproveButton", function () {
 	debugger;
@@ -1014,6 +1048,7 @@ $(document).on("click", "#confirmReuploadButton", async function () {
 //for assigning a task
 
 function assigneTaskForWorkflow(fileEntryId, userId,comment,extraInfo){
+	debugger;
 	    $.ajax({
 	        type: "POST",
 	        url: "${assigneTaskForWorkflowURL}",
@@ -1503,6 +1538,238 @@ function submitFileComment(folderId){
 			}
 		});
 	}
+	
+	function getUsers(){
+		debugger;
+		$.ajax({
+			type: "POST",
+			url: "${getUsersUrl}",
+			data: {
+			},
+			success: function (result) {
+				debugger;
+				 nhoUsers = result.users || [];
+	       },
+			error: function () {
+			}
+		});
+	}
+
+ let selectedIndex = -1; 
+
+ $(document).on('keyup', '#newFolderComment', function (e) {
+   const val = $(this).val();
+   const cursorPos = this.selectionStart;
+
+   // Handle arrow key navigation only when list visible
+   const $suggestions = $("#userSuggestions");
+   const items = $(".suggestion-item");
+
+   if ($suggestions.is(":visible") && items.length > 0) {
+     if (e.key === "ArrowDown") {
+       e.preventDefault();
+       selectedIndex = (selectedIndex + 1) % items.length;
+       highlightItem(items);
+       ensureVisible(items.eq(selectedIndex), $suggestions);
+       return;
+     } else if (e.key === "ArrowUp") {
+       e.preventDefault();
+       selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+       highlightItem(items);
+       ensureVisible(items.eq(selectedIndex), $suggestions);
+       return;
+     } else if (e.key === "Enter" && selectedIndex >= 0) {
+    	 debugger;
+       e.preventDefault();
+       e.stopPropagation();
+       const name = items.eq(selectedIndex).text().trim();
+       insertMention(name);
+       return;
+     }
+   }
+
+   // Detect @ mention
+   const beforeCursor = val.substring(0, cursorPos);
+   const match = beforeCursor.match(/@(\w*)$/);
+
+   if (match) {
+     const searchText = match[1].toLowerCase();
+     showSuggestions(this, searchText);
+   } else {
+     $("#userSuggestions").hide();
+     selectedIndex = -1;
+   }
+ });
+
+ function showSuggestions(textarea, filterText) {
+   const $textarea = $(textarea);
+   const offset = $textarea.position();
+   const height = $textarea.outerHeight();
+   const $list = $("#userSuggestions");
+   $list.empty();
+   selectedIndex = -1;
+
+   // Filter users dynamically
+   const filtered = nhoUsers.filter(function (u) {
+     return u.fullName.toLowerCase().startsWith(filterText);
+   });
+
+   if (filtered.length === 0) {
+     $list.hide();
+     return;
+   }
+
+   // Build suggestion list
+   let listItems = "";
+   filtered.forEach(function (u) {
+     listItems +=
+       "<li class='suggestion-item' style='padding:8px 12px; cursor:pointer; background:#fff; color:#000; transition:background-color 0.2s ease;'>" +
+       "<i class='bi bi-person-circle me-2'></i>" + u.fullName +
+       "</li>";
+   });
+
+   $list.append(listItems);
+
+   // Position above textarea (like hover effect)
+   $list.css({
+     position: "absolute",
+     background: "#fff",
+     border: "1px solid #dee2e6",
+     borderRadius: "0.375rem",
+     padding: "0",
+     listStyle: "none",
+     zIndex: 99999,
+     top: offset.top - 160, // position above textarea
+     left: offset.left,
+     width: $textarea.outerWidth(),
+     boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+     color: "#212529",
+     fontSize: "14px",
+     maxHeight: "150px",
+     overflowY: "auto",
+     display: "block"
+   });
+
+   // Hover effect
+   $(".suggestion-item").hover(
+     function () {
+       $(".suggestion-item").removeClass("active-item").css("background-color", "#fff");
+       $(this).addClass("active-item").css("background-color", "#e9ecef");
+       selectedIndex = $(this).index();
+     },
+     function () {
+       if (!$(this).hasClass("active-item")) $(this).css("background-color", "#fff");
+     }
+   );
+ }
+
+ function highlightItem(items) {
+   items.removeClass("active-item").css("background-color", "#fff");
+   const selected = items.eq(selectedIndex);
+   selected.addClass("active-item").css("background-color", "#e9ecef");
+ }
+
+ // Scroll auto adjust when highlighted item goes out of view
+ function ensureVisible($item, $container) {
+   const itemTop = $item.position().top;
+   const itemBottom = itemTop + $item.outerHeight();
+   const containerScrollTop = $container.scrollTop();
+   const containerHeight = $container.height();
+
+   if (itemBottom > containerHeight) {
+     $container.scrollTop(containerScrollTop + (itemBottom - containerHeight));
+   } else if (itemTop < 0) {
+     $container.scrollTop(containerScrollTop + itemTop);
+   }
+ }
+ function insertMention(name) {
+	  const textarea = $('#newFolderComment')[0];
+	  const text = textarea.value;
+	  let cursorPos = textarea.selectionStart;
+
+	  if (text.charAt(cursorPos - 1) === "\n") {
+	    textarea.value = text.slice(0, cursorPos - 1) + text.slice(cursorPos);
+	    cursorPos = cursorPos - 1;
+	  }
+
+	  const before = textarea.value.substring(0, cursorPos);
+	  const after = textarea.value.substring(cursorPos);
+	  const newBefore = before.replace(/@(\w*)$/, name + " "); 
+	  textarea.value = newBefore + after;
+
+	  // Step 3 Hide suggestion list
+	  $("#userSuggestions").hide();
+	  selectedIndex = -1;
+	  
+	  textarea.focus();
+	}
+
+
+ // Click select
+ $(document).on('click', '.suggestion-item', function () {
+   const name = $(this).text().trim();
+   insertMention(name);
+ });
+
+ // Hide list on outside click
+ $(document).on('click', function (e) {
+   if (!$(e.target).closest('#userSuggestions, #newFolderComment').length) {
+     $('#userSuggestions').hide();
+     selectedIndex = -1;
+   }
+ });
+ 
+ function editInOnlyOffice(fileEntryId) {
+	 debugger;
+	    $.ajax({
+	        url: '${getOnlyOfficeEditURL}', 
+	        type: 'GET',
+	        data: {
+	            "<portlet:namespace/>fileEntryId": fileEntryId
+	        },
+	        success: function (response) {
+	        	debugger;
+	            if (response && response.editURL) {
+	                // Open OnlyOffice in a new tab or modal
+	                window.open(response.editURL, '_blank');
+	            } else {
+	                alert("Failed to generate OnlyOffice URL.");
+	            }
+	        },
+	        error: function (xhr, status, error) {
+	            console.error("Error fetching OnlyOffice edit URL:", error);
+	        }
+	    });
+	}
+ 
+ function saveCheckInBtn(fileEntryId,currentFolderId,versionType,versionNotes,uploaderUserId) {
+	 debugger;
+	    $.ajax({
+	        url: "${checkInDocumentURL}",
+	        type: "GET",
+	        data: {
+	            "<portlet:namespace/>fileEntryId": fileEntryId,
+	            "<portlet:namespace/>versionType": versionType,
+	            "<portlet:namespace/>versionNotes": versionNotes
+	        },
+	        success: function(response) {
+	        	debugger;
+	            if (response.includes("success")) {
+	            	 $('#checkInDocumentModal').modal('hide');
+	            	 Liferay.Util.openToast({message: "Document check in successfully.", type: 'success'});
+	            	 assigneTaskForWorkflow(fileEntryId, uploaderUserId, "Edit");
+	                fetchAssignedFiles(currentFolderId); // refresh table
+	            } else {
+	                alert("Failed to check in document: " + response);
+	            }
+	        },
+	        error: function(xhr, status, error) {
+	            alert("Error while checking in document: " + error);
+	        }
+	    });
+	}
+
+
 
 </script>
 

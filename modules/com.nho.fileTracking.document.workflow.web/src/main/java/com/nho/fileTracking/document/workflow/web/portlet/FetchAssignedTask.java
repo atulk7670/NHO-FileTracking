@@ -3,10 +3,13 @@ package com.nho.fileTracking.document.workflow.web.portlet;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
+import com.liferay.document.library.util.DLURLHelperUtil;
 import com.liferay.expando.kernel.model.ExpandoBridge;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.orm.RestrictionsFactoryUtil;
@@ -18,6 +21,8 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
+import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.service.RoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -92,6 +97,9 @@ public class FetchAssignedTask implements MVCResourceCommand {
 
         	List<WorkflowTask> approvedTasksForCreator = getApprovedTasksForCreator(companyId, userId,themeDisplay,folderIdd);
             List<WorkflowTask> pendingTasksForCreator = getPendingTasksForCreator(companyId, userId, themeDisplay,folderIdd);
+            List<DLFileEntry> draftFilesForCreator = getDraftFilesForCreator(companyId, userId, themeDisplay, folderIdd);
+
+          
 
         	// Combine all lists
             List<WorkflowTask> allTasks = new ArrayList<>();
@@ -202,6 +210,20 @@ public class FetchAssignedTask implements MVCResourceCommand {
                             jsonTask.put("documentName", fileEntry.getTitle());
                             jsonTask.put("documentDescription", fileEntry.getDescription());
                             jsonTask.put("previewUrl", "/documents/" + fileEntry.getGroupId() + "/" + fileEntry.getFolderId() + "/" + fileEntry.getTitle());
+                            try {
+                                FileEntry fileEntry1 = DLAppLocalServiceUtil.getFileEntry(fileEntry.getFileEntryId());
+                                FileVersion latestFileVersion = fileEntry1.getLatestFileVersion();
+                                String previewUrl = DLURLHelperUtil.getPreviewURL(
+                                    fileEntry1,
+                                    latestFileVersion,
+                                    themeDisplay,
+                                    StringPool.BLANK
+                                );
+                                jsonTask.put("previewUrl", previewUrl);
+                            } catch (Exception e) {
+                                _log.error("Error getting preview URL for draft file: " + fileEntry.getTitle(), e);
+                                jsonTask.put("previewUrl", "/documents/" + fileEntry.getGroupId() + "/" + fileEntry.getFolderId() + "/" + fileEntry.getTitle());
+                            }
 
                         } catch (Exception e) {
                             _log.error("Failed to fetch file version or entry for classPK: " + entryClassPK, e);
@@ -277,6 +299,58 @@ public class FetchAssignedTask implements MVCResourceCommand {
                     jsonTasks.put(jsonTask);
                 }
             }
+            if (draftFilesForCreator != null && !draftFilesForCreator.isEmpty()) {
+                for (DLFileEntry draftFile : draftFilesForCreator) {
+                    JSONObject jsonDraft = JSONFactoryUtil.createJSONObject();
+
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                    jsonDraft.put("taskId", "N/A"); // no workflow task
+                    jsonDraft.put("taskName", "Draft Document");
+                    jsonDraft.put("createdDate", sdf.format(draftFile.getCreateDate()));
+                    jsonDraft.put("assigneeUserId", userId);
+                    jsonDraft.put("fileEntryId", draftFile.getFileEntryId());
+                    jsonDraft.put("filefolderId", draftFile.getFolderId());
+                    jsonDraft.put("documentName", draftFile.getTitle());
+                    jsonDraft.put("documentDescription", draftFile.getDescription());
+                    try {
+                        FileEntry fileEntry = DLAppLocalServiceUtil.getFileEntry(draftFile.getFileEntryId());
+                        FileVersion latestFileVersion = fileEntry.getLatestFileVersion();
+                        String previewUrl = DLURLHelperUtil.getPreviewURL(
+                            fileEntry,
+                            latestFileVersion,
+                            themeDisplay,
+                            StringPool.BLANK
+                        );
+                        jsonDraft.put("previewUrl", previewUrl);
+                    } catch (Exception e) {
+                        _log.error("Error getting preview URL for draft file: " + draftFile.getTitle(), e);
+                        jsonDraft.put(
+                            "previewUrl",
+                            "/documents/" + draftFile.getGroupId() + "/" + draftFile.getFolderId() + "/" + draftFile.getTitle()
+                        );
+                    }
+
+                    jsonDraft.put("status", "Draft");
+                    
+                    try {
+                        User uploader = UserLocalServiceUtil.getUser(draftFile.getUserId());
+                        jsonDraft.put("uploadedBy", uploader.getFullName());
+                        jsonDraft.put("uploaderUserId", uploader.getUserId());
+                        jsonDraft.put("assignedBy", uploader.getFullName());
+                        jsonDraft.put("department", (String) uploader.getExpandoBridge().getAttribute("department"));
+                    } catch (Exception e) {
+                        jsonDraft.put("uploadedBy", "Unknown");
+                        jsonDraft.put("department", "Unknown");
+                    }
+
+                    jsonDraft.put("roles", "None");
+                    jsonDraft.put("comments", "");
+                    jsonDraft.put("history", JSONFactoryUtil.createJSONArray()); // no workflow history for draft
+
+                    jsonTasks.put(jsonDraft);
+                }
+            }
+
             
             // Send JSON to frontend
             resourceResponse.setContentType("application/json");
@@ -549,6 +623,45 @@ public class FetchAssignedTask implements MVCResourceCommand {
         return allPendingTasks;
     }
 
+    public List<DLFileEntry> getDraftFilesForCreator(long companyId, long userId, ThemeDisplay themeDisplay, long folderId) {
+        List<DLFileEntry> draftFiles = new ArrayList<>();
+
+        try {
+            // Fetch all DLFileEntries uploaded by this user (creator)
+            List<DLFileEntry> myFiles = DLFileEntryLocalServiceUtil.getFileEntries(
+                    themeDisplay.getScopeGroupId(),
+                    folderId
+            );
+
+            _log.info("Total files found in folder: " + myFiles.size());
+
+            for (DLFileEntry fileEntry : myFiles) {
+                try {
+                    // Fetch latest file version
+                    DLFileVersion latestFileVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(
+                            fileEntry.getFileEntryId(),
+                            false // ignore trash
+                    );
+
+                    // Check if latest version is DRAFT
+                    if (latestFileVersion.getStatus() == WorkflowConstants.STATUS_DRAFT) {
+                        _log.info("Draft version found for file: " + fileEntry.getTitle() + " | Version: " + latestFileVersion.getVersion());
+                        draftFiles.add(fileEntry);
+                    }
+
+                } catch (Exception e) {
+                    _log.warn("Could not fetch latest version for fileEntryId=" + fileEntry.getFileEntryId(), e);
+                }
+            }
+
+            _log.info("Total Draft Files Found: " + draftFiles.size());
+
+        } catch (Exception e) {
+            _log.error("Error fetching draft files for creator", e);
+        }
+
+        return draftFiles;
+    }
 
 
 }

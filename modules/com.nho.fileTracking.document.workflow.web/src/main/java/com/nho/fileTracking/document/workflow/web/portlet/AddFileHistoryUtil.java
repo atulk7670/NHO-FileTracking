@@ -50,7 +50,6 @@ public class AddFileHistoryUtil implements MVCResourceCommand {
 	        User user = UserLocalServiceUtil.getUser(assigneeUserId);
 	        assigneeUserName = user.getFullName(); 
 	    } catch (Exception e) {
-	        e.printStackTrace();
 	    }
 	    String comments = "";
 	    String reason = ParamUtil.getString(resourceRequest, "reason");
