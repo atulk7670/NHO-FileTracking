@@ -80,6 +80,8 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
             commentStatus = "Assigned after upload";
         } else if ("ReUpload".equals(comment)) {
             commentStatus = "Assigned after re-upload following rejection";
+        } else if ("Edit".equals(comment)) {
+        	 commentStatus = "Assigned after Edit";
         }
 
         _log.info("Starting workflow task assignment for fileEntryId: " + fileEntryId + ", uploaderUserId: " + uploaderUserId);
@@ -302,10 +304,23 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
                         try {
                             DLFileVersion fileVersion = DLFileVersionLocalServiceUtil.getFileVersion(entryClassPK);
                             // Check latest fileVersionId + fileEntryId match
+                            if(comment.equals("Edit")) {
+                            	 DLFileVersion latestVersion=null;
+                     			try {
+                     				latestVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(fileEntryId, true);
+                     			} catch (PortalException e) {
+                     				e.printStackTrace();
+                     			}
+                        	 if (fileVersion.getFileVersionId() == entryClassPK && latestVersion.getFileVersionId() == entryClassPK) {
+                                 latestTask = task;
+                                 break; // Latest task found
+                             }
+                            }else {
                             if (fileVersion.getFileVersionId() == entryClassPK && fileVersion.getFileEntryId() == fileEntryId) {
                                 latestTask = task;
                                 break; // Latest task found
                             }
+                          }
                         } catch (PortalException e) {
                             _log.error("Failed to fetch DLFileVersion for classPK: " + entryClassPK, e);
                         }
