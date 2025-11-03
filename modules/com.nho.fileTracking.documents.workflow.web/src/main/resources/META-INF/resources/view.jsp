@@ -1,5 +1,2238 @@
 <%@ include file="/init.jsp" %>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 
-<p>
-	<b><liferay-ui:message key="comnhofiletrackingdocumentsworkflowweb.caption"/></b>
-</p>
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+    .files-section {
+        padding: 20px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(29, 0, 147, 0.08);
+        margin-bottom: 25px;
+        border: 1px solid #f0ebff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .files-section .files-heading {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1d0093;
+        margin: 0;
+        padding: 8px 0;
+        position: relative;
+        display: inline-block;
+    }
+
+    .files-section .files-heading::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 3px;
+        background: #ffba00;
+        border-radius: 2px;
+    }
+
+    .files-section .status-dropdown-container {
+        position: relative;
+        max-width: 200px;
+    }
+
+    .files-section .status-dropdown {
+        border: 2px solid #e3ddff;
+        color: #1d0093;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 10px 40px 10px 16px;
+        background: linear-gradient(135deg, #ffffff 0%, #faf9ff 100%);
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(29, 0, 147, 0.08);
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        width: 100%;
+        cursor: pointer;
+        font-size: 14px;
+        height: 44px;
+    }
+
+    .files-section .status-dropdown:focus {
+        border-color: #1d0093;
+        box-shadow: 0 0 0 3px rgba(29, 0, 147, 0.1);
+        background: #ffffff;
+        outline: none;
+    }
+
+    .files-section .status-dropdown option {
+        font-weight: 500;
+        padding: 8px;
+        background: white;
+        color: #1d0093;
+    }
+
+    .files-section .dropdown-arrow {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #1d0093;
+        pointer-events: none;
+        font-size: 12px;
+        transition: transform 0.3s ease;
+    }
+
+    .files-section .status-dropdown:focus + .dropdown-arrow {
+        transform: translateY(-50%) rotate(180deg);
+    }
+
+    .files-section .btn-download {
+        background: linear-gradient(135deg, #ffba00 0%, #ffcc00 100%);
+        color: #000;
+        font-weight: 700;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(255, 186, 0, 0.3);
+        position: relative;
+        overflow: hidden;
+        font-size: 14px;
+        height: 44px;
+        max-width: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .files-section .btn-download::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: left 0.5s;
+    }
+
+    .files-section .btn-download:hover {
+        background: linear-gradient(135deg, #e6a800 0%, #ffc400 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(255, 186, 0, 0.4);
+    }
+
+    .files-section .btn-download:hover::before {
+        left: 100%;
+    }
+
+    .files-section .btn-download i {
+        font-size: 14px;
+    }
+
+    /* Status badge styles */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-in-progress {
+        background: #e3ddff;
+        color: #1d0093;
+    }
+
+    .status-completed {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .status-archived {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+
+    /* Action buttons container */
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        justify-content: flex-end;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .files-section {
+            padding: 15px;
+        }
+        
+        .files-section .files-heading {
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .files-section .files-heading::after {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .action-buttons {
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .files-section .status-dropdown-container {
+            max-width: 180px;
+        }
+        
+        .files-section .btn-download {
+            max-width: 140px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .files-section .files-heading {
+            font-size: 18px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+            width: 100%;
+            gap: 8px;
+        }
+        
+        .files-section .status-dropdown-container,
+        .files-section .btn-download {
+            max-width: 100%;
+            width: 100%;
+        }
+        
+        .files-section .status-dropdown,
+        .files-section .btn-download {
+            padding: 12px 16px;
+            height: 48px;
+            font-size: 14px;
+        }
+    }
+
+        .files-section-accordion .accordion-button {
+            background: #f5f2ff;
+            color: #1d0093;
+            font-weight: 600;
+            padding: 20px 16px;
+            border-radius: 8px;
+        }
+
+        .files-section-accordion .accordion-button:not(.collapsed) {
+            background: #1d0093;
+            color: #fff;
+        }
+
+        .accordion-button:not(.collapsed)::after {
+            filter: invert();
+        }
+
+        .files-section-accordion .accordion-item {
+            border: none;
+        }
+
+        .files-section-accordion .accordion-body {
+            padding: 10px 0px;
+            border-left: 3px solid #1d0093;
+            background: #faf9ff;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .files-section-accordion .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-bottom: 1px solid #e3ddff;
+        }
+
+        .files-section-accordion .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .files-section-accordion .info-label {
+            color: #1d0093;
+            font-weight: 600;
+            width: 45%;
+        }
+
+        .files-section-accordion .info-value {
+            text-align: right;
+            font-weight: 500;
+            width: 55%;
+        }
+
+        .files-section-accordion p,
+        .files-section-accordion span {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Tabs Styling */
+        .file-tabs-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            height: 100%;
+        }
+
+        .file-tabs-container .nav-tabs {
+            border-bottom: 2px solid #e3ddff;
+            justify-content: space-between;
+        }
+        .nav-tabs+.tab-content .tab-pane{
+         padding:0px;
+        }
+
+        .file-tabs-container .nav-link {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 24px;
+            padding: 10px 20px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1d0093;
+            border: 1px solid transparent;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+        }
+
+        .file-tabs-container .nav-link:hover {
+            background-color: #f5f2ff;
+            border-color: #e3ddff;
+        }
+
+        .file-tabs-container .nav-link.active {
+            color: #1d0093;
+            background-color: #e3ddff;
+            border: 1px solid #e3ddff;
+            border-bottom: 1px solid #fff;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .file-tabs-container .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #1d0093;
+        }
+
+        .file-tabs-container .tab-content {
+            padding: 25px 0;
+        }
+
+        /* Activity Tab */
+        .activity-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .activity-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            height: 100%;
+        }
+
+        .activity-card h4 {
+            color: #1d0093;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f5f2ff;
+        }
+
+        .activity-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .activity-timeline::before {
+            content: '';
+            position: absolute;
+            left: 1px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e3ddff;
+        }
+
+        .activity-item {
+            position: relative;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f5f2ff;
+            border-radius: 8px;
+        }
+
+        .activity-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1d0093;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px #1d0093;
+        }
+
+        .activity-date {
+            font-weight: 600;
+            color: #1d0093;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .activity-desc {
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .activity-user {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .activity-status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-in-progress {
+            background: #d1e7ff;
+            color: #0556a3;
+        }
+
+        /* Comments Tab */
+        .comment-form {
+            margin-bottom: 20px;
+            background: #f5f2ff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .comment-form .ql-toolbar.ql-snow {
+            border: 1px solid #e3ddff;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .comment-form .ql-container.ql-snow {
+            border: 1px solid #e3ddff;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            min-height: 120px;
+        }
+
+        .comment-form .btn-comment {
+            background: #1d0093;
+            color: #fff;
+            font-weight: 600;
+            padding: 8px 20px;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .comment-form .btn-comment:hover {
+            background: #160075;
+        }
+
+        .comment-item {
+            border-bottom: 1px solid #e3ddff;
+            padding: 15px 0;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .comment-user {
+            font-weight: 600;
+            color: #1d0093;
+        }
+
+        .comment-time {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .comment-text {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .comment-action {
+            background: none;
+            border: none;
+            color: #1d0093;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .comment-action:hover {
+            text-decoration: underline;
+        }
+
+        .reply-form {
+            margin-top: 15px;
+            padding-left: 20px;
+            border-left: 3px solid #e3ddff;
+        }
+
+        .reply-item {
+            margin-top: 15px;
+            padding-left: 20px;
+            border-left: 3px solid #e3ddff;
+        }
+
+        /* To-Dos Tab */
+        .todo-form-container {
+            background: #f5f2ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .todo-form .ql-toolbar.ql-snow {
+            border: 1px solid #e3ddff;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .todo-form .ql-container.ql-snow {
+            border: 1px solid #e3ddff;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            min-height: 120px;
+        }
+
+        .todo-form .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .todo-form .form-group {
+            margin-bottom: 15px;
+        }
+
+        .todo-form label {
+            font-weight: 600;
+            color: #1d0093;
+            margin-bottom: 5px;
+        }
+
+        .todo-form .form-control,
+        .todo-form .form-select {
+            border: 1px solid #e3ddff;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .todo-form .form-control:focus,
+        .todo-form .form-select:focus {
+            border-color: #1d0093;
+            box-shadow: none;
+        }
+
+        .todo-form .btn-todo {
+            background: #1d0093;
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 25px;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .todo-form .btn-todo:hover {
+            background: #160075;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            border-bottom: 1px solid #e3ddff;
+            background: #fff;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .todo-item:hover {
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+
+        .todo-checkbox {
+            margin-right: 12px;
+            margin-top: 5px;
+        }
+
+        .todo-content {
+            flex-grow: 1;
+        }
+
+        .todo-text {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .todo-text.completed {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .todo-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: #6c757d;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+
+        .todo-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .todo-priority {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .priority-medium {
+            background: #fff8e1;
+            color: #ff8f00;
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .todo-actions .btn {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+
+        /* Related Documents Tab */
+        .related-document-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e3ddff;
+            background: #fff;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .related-document-item:hover {
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .related-document-item:last-child {
+            border-bottom: none;
+        }
+
+        .document-icon {
+            width: 50px;
+            height: 50px;
+            background: #f5f2ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: #1d0093;
+            font-size: 20px;
+        }
+
+        .document-info {
+            flex-grow: 1;
+        }
+
+        .document-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .document-meta {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .document-history {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #e3ddff;
+        }
+
+        .history-item {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .document-actions .btn {
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        /* Documents Tab */
+        .document-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .document-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .document-card-header {
+            background: #f5f2ff;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e3ddff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .document-card-title {
+            font-weight: 600;
+            color: #1d0093;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .document-card-body {
+            padding: 20px;
+        }
+
+        .document-properties {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .document-property {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .property-label {
+            font-weight: 600;
+            color: #1d0093;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .property-value {
+            color: #333;
+        }
+
+        .document-actions-full {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .document-actions-full .btn:hover,
+        .document-actions-full .btn:focus,
+        .document-actions-full .btn:active {
+            background-color: inherit !important;
+            color: inherit !important;
+            border-color: inherit !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+
+        .document-actions-full .btn {
+            padding: 8px 16px;
+        }
+
+        .btn-preview {
+            background: #1d0093;
+            color: white;
+        }
+
+        .btn-history {
+            background: #ffba00;
+            color: #000;
+        }
+
+        .btn-return {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #6c757d;
+            color: white;
+        }
+
+        /* Add Document Tab */
+        .add-document-form {
+            background: #f5f2ff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .add-document-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .add-document-form label {
+            font-weight: 600;
+            color: #1d0093;
+            margin-bottom: 8px;
+        }
+
+        .add-document-form .form-control,
+        .add-document-form .form-select {
+            border: 1px solid #e3ddff;
+            border-radius: 8px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .add-document-form .form-control:focus,
+        .add-document-form .form-select:focus {
+            border-color: #1d0093;
+            box-shadow: 0 0 0 0.2rem rgba(29, 0, 147, 0.25);
+        }
+
+
+        .upload-area {
+            border: 2px dashed #1d0093;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            background: #f8f9ff;
+            border-color: #160075;
+        }
+
+        .upload-area.dragover {
+            background: #e3ddff;
+            border-color: #1d0093;
+        }
+
+        .upload-area i {
+            font-size: 48px;
+            color: #1d0093;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #1d0093;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .upload-hint {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .file-list {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: #fff;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid #e3ddff;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .file-size {
+            color: #6c757d;
+            font-size: 12px;
+        }
+
+        .btn-submit {
+            background: #1d0093;
+            color: #fff;
+            font-weight: 600;
+            padding: 12px 30px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #160075;
+        }
+
+        /* Modal Styling */
+        .modal-header {
+            background: #f5f2ff;
+            border-bottom: 1px solid #e3ddff;
+        }
+
+        .modal-title {
+            color: #1d0093;
+            font-weight: 600;
+        }
+
+        .btn-confirm {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .todo-form .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .activity-section {
+                grid-template-columns: 1fr;
+            }
+
+            .todo-form .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .document-properties {
+                grid-template-columns: 1fr;
+            }
+
+            .document-actions-full {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .todo-meta {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .document-actions-full {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <!-- Return for Correction Modal -->
+    <div class="modal fade" id="returnCorrectionModal" tabindex="-1" aria-labelledby="returnCorrectionModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="returnCorrectionModalLabel">Return Document for Correction</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to return this document for correction?</p>
+                    <p class="text-muted">This action will send the document back to the submitter with a request for
+                        corrections.</p>
+                    <div class="form-group">
+                        <label for="correctionReason" class="form-label">Reason for Return (Optional)</label>
+                        <textarea class="form-control" id="correctionReason" rows="3"
+                            placeholder="Provide specific reasons for returning this document..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-confirm" id="confirmReturn">Yes, Return for Correction</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="files-section">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h2 class="files-heading">Document Workflow: Negative Liability Refund</h2>
+        </div>
+
+        <div class="col-md-6">
+            <div class="action-buttons">
+                <div class="status-dropdown-container">
+                    <select class="form-select status-dropdown">
+                        <option hidden selected>In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                    <i class="fas fa-chevron-down dropdown-arrow"></i>
+                </div>
+                
+                <button class="btn btn-download">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+    <section class="file-details-view">
+        <div class="container-fluid">
+            <div class="row pb-4">
+                <div class="col-lg-3">
+                    <div class="files-section-accordion">
+
+                        <div class="accordion" id="filesAccordion">
+
+                            <div class="accordion-item mb-3">
+                                <h2 class="accordion-header" id="documentInfoHead">
+                                    <button class="accordion-button collapsed" data-bs-toggle="collapse"
+                                        data-bs-target="#documentInfo">
+                                        Document Information
+                                    </button>
+                                </h2>
+                                <div id="documentInfo" class="accordion-collapse collapse"
+                                    data-bs-parent="#filesAccordion">
+                                    <div class="accordion-body">
+
+                                        <div class="info-row">
+                                            <span class="info-label">Document Type:</span>
+                                            <span class="info-value">Refund Application</span>
+                                        </div>
+
+                                        <div class="info-row">
+                                            <span class="info-label">Department:</span>
+                                            <span class="info-value">GST Department</span>
+                                        </div>
+
+                                        <div class="info-row">
+                                            <span class="info-label">Reviewing Authority:</span>
+                                            <span class="info-value">GST Officer</span>
+                                        </div>
+
+                                        <div class="info-row">
+                                            <span class="info-label">Document Status:</span>
+                                            <span class="info-value">Under Review</span>
+                                        </div>
+
+                                        <div class="info-row">
+                                            <span class="info-label">Submission Date:</span>
+                                            <span class="info-value">October 30, 2025</span>
+                                        </div>
+
+                                        <div class="info-row">
+                                            <span class="info-label">Document Year:</span>
+                                            <span class="info-value">2025</span>
+                                        </div>
+
+                                        <div class="info-row">
+                                            <span class="info-label">Financial Year:</span>
+                                            <span class="info-value">2023-24</span>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="accordion-item mb-3">
+                                <h2 class="accordion-header" id="priorityHead">
+                                    <button class="accordion-button collapsed" data-bs-toggle="collapse"
+                                        data-bs-target="#priority">
+                                        Document Priority
+                                    </button>
+                                </h2>
+                                <div id="priority" class="accordion-collapse collapse" data-bs-parent="#filesAccordion">
+                                    <div class="accordion-body">
+
+                                        <div class="info-row">
+                                            <span class="info-label">Priority Level:</span>
+                                            <span class="info-value">High</span>
+                                        </div>
+
+                                        <div class="info-row">
+                                            <span class="info-label">Review Model:</span>
+                                            <span class="info-value">Department - Applicant</span>
+                                        </div>
+
+                                        <div class="info-row">
+                                            <span class="info-label">Reviewing as:</span>
+                                            <span class="info-value">Applicant</span>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="accordion-item mb-3">
+                                <h2 class="accordion-header" id="statusHead">
+                                    <button class="accordion-button collapsed" data-bs-toggle="collapse"
+                                        data-bs-target="#currentStatus">
+                                        Current Status
+                                    </button>
+                                </h2>
+                                <div id="currentStatus" class="accordion-collapse collapse"
+                                    data-bs-parent="#filesAccordion">
+                                    <div class="accordion-body">
+
+                                        <div class="info-row"><span class="info-label">Stage:</span><span
+                                                class="info-value">Document Verification</span></div>
+                                        <div class="info-row"><span class="info-label">Next Action:</span><span
+                                                class="info-value">Review Supporting Documents</span></div>
+                                        <div class="info-row"><span class="info-label">Last Action Taken:</span><span
+                                                class="info-value">Initial Screening</span></div>
+                                        <div class="info-row"><span class="info-label">Next Review Date:</span><span
+                                                class="info-value">December 10, 2025</span></div>
+                                        <div class="info-row"><span class="info-label">Review Session:</span><span
+                                                class="info-value">Morning</span></div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="accordion-item mb-3">
+                                <h2 class="accordion-header" id="clientHead">
+                                    <button class="accordion-button collapsed" data-bs-toggle="collapse"
+                                        data-bs-target="#client">
+                                        Document Owner
+                                    </button>
+                                </h2>
+                                <div id="client" class="accordion-collapse collapse" data-bs-parent="#filesAccordion">
+                                    <div class="accordion-body">
+                                        <div class="info-row">
+                                            <span class="info-label">Organization:</span>
+                                            <span class="info-value">Patanjali Wellness Limited</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="accordion-item mb-3">
+                                <h2 class="accordion-header" id="historyHead">
+                                    <button class="accordion-button collapsed" data-bs-toggle="collapse"
+                                        data-bs-target="#history">
+                                        Review History
+                                    </button>
+                                </h2>
+                                <div id="history" class="accordion-collapse collapse" data-bs-parent="#filesAccordion">
+                                    <div class="accordion-body">
+                                        <div class="info-row">
+                                            <span class="info-label">November 5, 2025:</span>
+                                            <span class="info-value">Initial Review Completed</span>
+                                        </div>
+                                        <div class="info-row">
+                                            <span class="info-label">November 12, 2025:</span>
+                                            <span class="info-value">Additional Info Requested</span>
+                                        </div>
+                                        <div class="info-row">
+                                            <span class="info-label">November 20, 2025:</span>
+                                            <span class="info-value">Supporting Docs Submitted</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="col-lg-9">
+                    <div class="file-tabs-container">
+                        <ul class="nav nav-tabs" id="fileTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="activity-tab" data-bs-toggle="tab"
+                                    data-bs-target="#activity" type="button" role="tab" aria-controls="activity"
+                                    aria-selected="true">
+                                    <i class="fas fa-history"></i> Activity / History
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="comments-tab" data-bs-toggle="tab"
+                                    data-bs-target="#comments" type="button" role="tab" aria-controls="comments"
+                                    aria-selected="false">
+                                    <i class="fas fa-comments"></i> Note Sheet
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="todos-tab" data-bs-toggle="tab" data-bs-target="#todos"
+                                    type="button" role="tab" aria-controls="todos" aria-selected="false">
+                                    <i class="fas fa-tasks"></i> To-Dos
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="related-documents-tab" data-bs-toggle="tab"
+                                    data-bs-target="#related-documents" type="button" role="tab"
+                                    aria-controls="related-documents" aria-selected="false">
+                                    <i class="fas fa-file-alt"></i> Related Files
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="documents-tab" data-bs-toggle="tab"
+                                    data-bs-target="#documents" type="button" role="tab" aria-controls="documents"
+                                    aria-selected="false">
+                                    <i class="fas fa-folder"></i> Documents
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="add-document-tab" data-bs-toggle="tab"
+                                    data-bs-target="#add-document" type="button" role="tab" aria-controls="add-document"
+                                    aria-selected="false">
+                                    <i class="fas fa-plus-circle"></i> Add Document
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="fileTabsContent">
+                            <!-- Activity Tab -->
+                            <div class="tab-pane fade show active" id="activity" role="tabpanel"
+                                aria-labelledby="activity-tab">
+                                <div class="activity-section">
+                                    <div class="activity-card">
+                                        <h4>Recent Activity</h4>
+                                        <div class="activity-timeline">
+
+                                            <div class="activity-item">
+                                                <div class="activity-date">October 30, 2025 - 10:30 AM</div>
+                                                <div class="activity-desc">Document created for Negative Liability
+                                                    Refund</div>
+                                                <div class="activity-user">Performed by: John Doe</div>
+                                                <span class="activity-status status-completed">Completed</span>
+                                            </div>
+
+                                            <div class="activity-item">
+                                                <div class="activity-date">November 5, 2025 - 2:15 PM</div>
+                                                <div class="activity-desc">Document forwarded for initial review</div>
+                                                <div class="activity-user">Performed by: Jane Smith</div>
+                                                <span class="activity-status status-completed">Completed</span>
+                                            </div>
+
+                                            <div class="activity-item">
+                                                <div class="activity-date">November 20, 2025 - 11:00 AM</div>
+                                                <div class="activity-desc">Supporting documents uploaded</div>
+                                                <div class="activity-user">Performed by: GST Officer</div>
+                                                <span class="activity-status status-in-progress">In Progress</span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="activity-card">
+                                        <h4>Document History</h4>
+                                        <div class="activity-timeline">
+
+                                            <div class="activity-item">
+                                                <div class="activity-date">December 10, 2025 - 9:45 AM</div>
+                                                <div class="activity-desc">Next review scheduled</div>
+                                                <div class="activity-user">Performed by: Admin Officer</div>
+                                                <span class="activity-status status-pending">Pending</span>
+                                            </div>
+
+                                            <div class="activity-item">
+                                                <div class="activity-date">January 15, 2026 - 10:00 AM</div>
+                                                <div class="activity-desc">Final verification expected</div>
+                                                <div class="activity-user">Performed by: Reviewing Authority</div>
+                                                <span class="activity-status status-pending">Pending</span>
+                                            </div>
+
+                                            <div class="activity-item">
+                                                <div class="activity-date">February 1, 2026 - 3:30 PM</div>
+                                                <div class="activity-desc">Document closure and archiving</div>
+                                                <div class="activity-user">Performed by: Admin Department</div>
+                                                <span class="activity-status status-pending">Pending</span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Comments Tab -->
+                            <div class="tab-pane fade" id="comments" role="tabpanel" aria-labelledby="comments-tab">
+                                <div class="comment-form">
+                                    <div id="commentEditor"></div>
+                                    <button class="btn btn-comment" id="addCommentBtn">Add Note</button>
+                                </div>
+                                <div class="comments-list" id="commentsList">
+                                    <div class="comment-item">
+                                        <div class="comment-header">
+                                            <span class="comment-user">John Doe</span>
+                                            <span class="comment-time">October 30, 2025 - 10:45 AM</span>
+                                        </div>
+                                        <div class="comment-text">
+                                            Please ensure all supporting documents are submitted by next week.
+                                        </div>
+                                        <div class="comment-actions">
+                                            <button class="comment-action reply-btn">
+                                                <i class="fas fa-reply"></i> Reply
+                                            </button>
+                                            <button class="comment-action">
+                                                <i class="fas fa-thumbs-up"></i> Like (2)
+                                            </button>
+                                        </div>
+                                        <div class="reply-form" style="display: none;">
+                                            <div id="replyEditor"></div>
+                                            <button class="btn btn-comment mt-2 add-reply-btn">Add Reply</button>
+                                        </div>
+                                        <div class="reply-item">
+                                            <div class="comment-header">
+                                                <span class="comment-user">Jane Smith</span>
+                                                <span class="comment-time">October 30, 2025 - 11:20 AM</span>
+                                            </div>
+                                            <div class="comment-text">
+                                                I'll make sure to submit them by Friday.
+                                            </div>
+                                            <div class="comment-actions">
+                                                <button class="comment-action">
+                                                    <i class="fas fa-thumbs-up"></i> Like (1)
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="comment-item">
+                                        <div class="comment-header">
+                                            <span class="comment-user">Robert Johnson</span>
+                                            <span class="comment-time">November 1, 2025 - 3:20 PM</span>
+                                        </div>
+                                        <div class="comment-text">
+                                            I've reviewed the initial filing. Everything looks in order.
+                                        </div>
+                                        <div class="comment-actions">
+                                            <button class="comment-action reply-btn">
+                                                <i class="fas fa-reply"></i> Reply
+                                            </button>
+                                            <button class="comment-action">
+                                                <i class="fas fa-thumbs-up"></i> Like (3)
+                                            </button>
+                                        </div>
+                                        <div class="reply-form" style="display: none;">
+                                            <div id="replyEditor2"></div>
+                                            <button class="btn btn-comment mt-2 add-reply-btn">Add Reply</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- To-Dos Tab -->
+                            <div class="tab-pane fade" id="todos" role="tabpanel" aria-labelledby="todos-tab">
+                                <div class="todo-form-container">
+                                    <form class="todo-form">
+                                        <div id="todoEditor"></div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="dueDate">Due Date</label>
+                                                <input type="date" class="form-control" id="dueDate">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="todoPriority">Priority</label>
+                                                <select class="form-select" id="todoPriority">
+                                                    <option value="">Select Priority</option>
+                                                    <option value="high">High</option>
+                                                    <option value="medium">Medium</option>
+                                                    <option value="low">Low</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="reminder">Auto Reminder</label>
+                                                <select class="form-select" id="reminder">
+                                                    <option value="">Select Reminder</option>
+                                                    <option value="1day">1 Day Before</option>
+                                                    <option value="2days">2 Days Before</option>
+                                                    <option value="1week">1 Week Before</option>
+                                                    <option value="2weeks">2 Weeks Before</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="assignTo">Assign To</label>
+                                                <select class="form-select" id="assignTo">
+                                                    <option value="">Select Team Member</option>
+                                                    <option value="john">John Doe</option>
+                                                    <option value="jane">Jane Smith</option>
+                                                    <option value="robert">Robert Johnson</option>
+                                                    <option value="sarah">Sarah Williams</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="category">Category</label>
+                                                <select class="form-select" id="category">
+                                                    <option value="">Select Category</option>
+                                                    <option value="review">Document Review</option>
+                                                    <option value="followup">Follow-up</option>
+                                                    <option value="research">Research</option>
+                                                    <option value="meeting">Meeting Preparation</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="estimatedTime">Estimated Time (Hours)</label>
+                                                <input type="number" class="form-control" id="estimatedTime" min="0.5"
+                                                    step="0.5" placeholder="e.g., 2.5">
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-todo" id="addTodoBtn">Add To-Do</button>
+                                    </form>
+                                </div>
+                                <div class="todos-list" id="todosList">
+                                    <div class="todo-item">
+                                        <input type="checkbox" class="todo-checkbox" checked>
+                                        <div class="todo-content">
+                                            <div class="todo-text completed">Submit initial documents to the department
+                                            </div>
+                                            <div class="todo-meta">
+                                                <span class="todo-meta-item"><i class="far fa-calendar"></i> Due: Nov
+                                                    10, 2025</span>
+                                                <span class="todo-meta-item"><i class="far fa-bell"></i> Reminder: 2
+                                                    Days Before</span>
+                                                <span class="todo-meta-item"><i class="far fa-user"></i> Assigned to:
+                                                    John Doe</span>
+                                                <span class="todo-priority priority-high">High Priority</span>
+                                                <span class="todo-meta-item"><i class="far fa-clock"></i> Est: 3
+                                                    hours</span>
+                                            </div>
+                                        </div>
+                                        <div class="todo-actions">
+                                            <button class="btn btn-sm btn-outline-primary"><i
+                                                    class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i
+                                                    class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="todo-item">
+                                        <input type="checkbox" class="todo-checkbox">
+                                        <div class="todo-content">
+                                            <div class="todo-text">Prepare for next review with all evidence</div>
+                                            <div class="todo-meta">
+                                                <span class="todo-meta-item"><i class="far fa-calendar"></i> Due: Nov
+                                                    25, 2025</span>
+                                                <span class="todo-meta-item"><i class="far fa-bell"></i> Reminder: 1
+                                                    Week Before</span>
+                                                <span class="todo-meta-item"><i class="far fa-user"></i> Assigned to:
+                                                    Jane Smith</span>
+                                                <span class="todo-priority priority-medium">Medium Priority</span>
+                                                <span class="todo-meta-item"><i class="far fa-clock"></i> Est: 5
+                                                    hours</span>
+                                            </div>
+                                        </div>
+                                        <div class="todo-actions">
+                                            <button class="btn btn-sm btn-outline-primary"><i
+                                                    class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i
+                                                    class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Related Documents Tab -->
+                            <div class="tab-pane fade" id="related-documents" role="tabpanel"
+                                aria-labelledby="related-documents-tab">
+                                <div class="related-document-item">
+                                    <div class="document-icon">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </div>
+                                    <div class="document-info">
+                                        <div class="document-name">Initial Refund Application.pdf</div>
+                                        <div class="document-meta">Uploaded: October 30, 2025 - Size: 2.4 MB - Version:
+                                            1.2</div>
+                                        <div class="document-history">
+                                            <div class="history-item"><strong>Version History:</strong></div>
+                                            <div class="history-item">v1.2 (Nov 15, 2025) - Updated financial figures
+                                            </div>
+                                            <div class="history-item">v1.1 (Nov 5, 2025) - Added supporting documents
+                                            </div>
+                                            <div class="history-item">v1.0 (Oct 30, 2025) - Initial submission</div>
+                                        </div>
+                                    </div>
+                                    <div class="document-actions">
+                                        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i>
+                                            View</button>
+                                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-download"></i>
+                                            Download</button>
+                                    </div>
+                                </div>
+                                <div class="related-document-item">
+                                    <div class="document-icon">
+                                        <i class="fas fa-file-word"></i>
+                                    </div>
+                                    <div class="document-info">
+                                        <div class="document-name">Supporting Evidence.docx</div>
+                                        <div class="document-meta">Uploaded: November 2, 2025 - Size: 1.8 MB - Version:
+                                            1.0</div>
+                                        <div class="document-history">
+                                            <div class="history-item"><strong>Version History:</strong></div>
+                                            <div class="history-item">v1.0 (Nov 2, 2025) - Initial submission</div>
+                                        </div>
+                                    </div>
+                                    <div class="document-actions">
+                                        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i>
+                                            View</button>
+                                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-download"></i>
+                                            Download</button>
+                                    </div>
+                                </div>
+                                <div class="related-document-item">
+                                    <div class="document-icon">
+                                        <i class="fas fa-file-excel"></i>
+                                    </div>
+                                    <div class="document-info">
+                                        <div class="document-name">Financial Calculations.xlsx</div>
+                                        <div class="document-meta">Uploaded: November 5, 2025 - Size: 3.1 MB - Version:
+                                            2.1</div>
+                                        <div class="document-history">
+                                            <div class="history-item"><strong>Version History:</strong></div>
+                                            <div class="history-item">v2.1 (Nov 20, 2025) - Corrected formula errors
+                                            </div>
+                                            <div class="history-item">v2.0 (Nov 12, 2025) - Added quarterly breakdown
+                                            </div>
+                                            <div class="history-item">v1.0 (Nov 5, 2025) - Initial calculations</div>
+                                        </div>
+                                    </div>
+                                    <div class="document-actions">
+                                        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i>
+                                            View</button>
+                                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-download"></i>
+                                            Download</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Documents Tab -->
+                            <div class="tab-pane fade" id="documents" role="tabpanel" aria-labelledby="documents-tab">
+                                <div class="document-card">
+                                    <div class="document-card-header">
+                                        <h5 class="document-card-title">Refund Application Main Document</h5>
+                                        <span class="badge bg-success">Active</span>
+                                    </div>
+                                    <div class="document-card-body">
+                                        <div class="document-properties">
+                                            <div class="document-property">
+                                                <span class="property-label">File Name</span>
+                                                <span class="property-value">refund_application_main_v2.pdf</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">File Size</span>
+                                                <span class="property-value">2.4 MB</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Upload Date</span>
+                                                <span class="property-value">November 15, 2025</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Last Modified</span>
+                                                <span class="property-value">November 20, 2025</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Version</span>
+                                                <span class="property-value">2.0</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Status</span>
+                                                <span class="property-value">Under Review</span>
+                                            </div>
+                                        </div>
+                                        <div class="document-actions-full">
+                                            <button class="btn btn-preview">
+                                                <i class="fas fa-eye"></i> Preview Document
+                                            </button>
+                                            <button class="btn btn-history">
+                                                <i class="fas fa-history"></i> View History
+                                            </button>
+                                            <button class="btn btn-return" data-bs-toggle="modal"
+                                                data-bs-target="#returnCorrectionModal">
+                                                <i class="fas fa-undo"></i> Return for Correction
+                                            </button>
+                                            <button class="btn btn-outline-primary">
+                                                <i class="fas fa-edit"></i> Edit Properties
+                                            </button>
+                                            <button class="btn btn-outline-success">
+                                                <i class="fas fa-download"></i> Download
+                                            </button>
+                                            <button class="btn btn-delete">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="document-card">
+                                    <div class="document-card-header">
+                                        <h5 class="document-card-title">Financial Evidence Package</h5>
+                                        <span class="badge bg-warning">Pending Review</span>
+                                    </div>
+                                    <div class="document-card-body">
+                                        <div class="document-properties">
+                                            <div class="document-property">
+                                                <span class="property-label">File Name</span>
+                                                <span class="property-value">financial_evidence_package.zip</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">File Size</span>
+                                                <span class="property-value">5.7 MB</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Upload Date</span>
+                                                <span class="property-value">November 18, 2025</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Last Modified</span>
+                                                <span class="property-value">November 18, 2025</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Version</span>
+                                                <span class="property-value">1.0</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Status</span>
+                                                <span class="property-value">Awaiting Verification</span>
+                                            </div>
+                                        </div>
+                                        <div class="document-actions-full">
+                                            <button class="btn btn-preview">
+                                                <i class="fas fa-eye"></i> Preview Document
+                                            </button>
+                                            <button class="btn btn-history">
+                                                <i class="fas fa-history"></i> View History
+                                            </button>
+                                            <button class="btn btn-return" data-bs-toggle="modal"
+                                                data-bs-target="#returnCorrectionModal">
+                                                <i class="fas fa-undo"></i> Return for Correction
+                                            </button>
+                                            <button class="btn btn-outline-primary">
+                                                <i class="fas fa-edit"></i> Edit Properties
+                                            </button>
+                                            <button class="btn btn-outline-success">
+                                                <i class="fas fa-download"></i> Download
+                                            </button>
+                                            <button class="btn btn-delete">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="document-card">
+                                    <div class="document-card-header">
+                                        <h5 class="document-card-title">Legal Compliance Certificate</h5>
+                                        <span class="badge bg-success">Approved</span>
+                                    </div>
+                                    <div class="document-card-body">
+                                        <div class="document-properties">
+                                            <div class="document-property">
+                                                <span class="property-label">File Name</span>
+                                                <span class="property-value">compliance_certificate_v3.pdf</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">File Size</span>
+                                                <span class="property-value">1.2 MB</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Upload Date</span>
+                                                <span class="property-value">November 10, 2025</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Last Modified</span>
+                                                <span class="property-value">November 25, 2025</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Version</span>
+                                                <span class="property-value">3.0</span>
+                                            </div>
+                                            <div class="document-property">
+                                                <span class="property-label">Status</span>
+                                                <span class="property-value">Certified</span>
+                                            </div>
+                                        </div>
+                                        <div class="document-actions-full">
+                                            <button class="btn btn-preview">
+                                                <i class="fas fa-eye"></i> Preview Document
+                                            </button>
+                                            <button class="btn btn-history">
+                                                <i class="fas fa-history"></i> View History
+                                            </button>
+                                            <button class="btn btn-return" data-bs-toggle="modal"
+                                                data-bs-target="#returnCorrectionModal">
+                                                <i class="fas fa-undo"></i> Return for Correction
+                                            </button>
+                                            <button class="btn btn-outline-primary">
+                                                <i class="fas fa-edit"></i> Edit Properties
+                                            </button>
+                                            <button class="btn btn-outline-success">
+                                                <i class="fas fa-download"></i> Download
+                                            </button>
+                                            <button class="btn btn-delete">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Add Document Tab -->
+                            <div class="tab-pane fade" id="add-document" role="tabpanel"
+                                aria-labelledby="add-document-tab">
+                                <div class="add-document-form">
+                                    <div class="form-group">
+                                        <label for="documentName">Document Name *</label>
+                                        <input type="text" class="form-control" id="documentName"
+                                            placeholder="Enter document name" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="documentDescription">Document Description</label>
+                                        <textarea class="form-control" id="documentDescription" rows="4"
+                                            placeholder="Enter document description..."></textarea>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Upload Document *</label>
+                                        <div class="upload-area" id="uploadArea">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <div class="upload-text">Drag & Drop files here or click to upload</div>
+                                            <div class="upload-hint">Supports PDF, DOC, DOCX, XLS, XLSX (Max 10MB)</div>
+                                        </div>
+                                        <div class="file-list" id="fileList"></div>
+                                    </div>
+
+                                    <button type="button" class="btn btn-submit" id="submitDocument">
+                                        <i class="fas fa-plus-circle"></i> Add Document
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+
+    <script>
+        // Initialize Quill editors
+        const commentEditor = new Quill('#commentEditor', {
+            theme: 'snow',
+            placeholder: 'Add a comment...',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                    ['link']
+                ]
+            }
+        });
+
+        const replyEditor = new Quill('#replyEditor', {
+            theme: 'snow',
+            placeholder: 'Add a reply...',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                    ['link']
+                ]
+            }
+        });
+
+        const replyEditor2 = new Quill('#replyEditor2', {
+            theme: 'snow',
+            placeholder: 'Add a reply...',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                    ['link']
+                ]
+            }
+        });
+
+        const todoEditor = new Quill('#todoEditor', {
+            theme: 'snow',
+            placeholder: 'Add a to-do item...',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                    ['link']
+                ]
+            }
+        });
+
+        // Comments functionality
+        document.getElementById('addCommentBtn').addEventListener('click', function () {
+            const commentText = commentEditor.root.innerHTML;
+            if (commentText && commentText !== '<p><br></p>') {
+                const commentsList = document.getElementById('commentsList');
+                const now = new Date();
+                const dateString = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + ' - ' +
+                    now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+                const commentItem = document.createElement('div');
+                commentItem.className = 'comment-item';
+                commentItem.innerHTML = `
+                    <div class="comment-header">
+                        <span class="comment-user">You</span>
+                        <span class="comment-time">${dateString}</span>
+                    </div>
+                    <div class="comment-text">${commentText}</div>
+                    <div class="comment-actions">
+                        <button class="comment-action reply-btn">
+                            <i class="fas fa-reply"></i> Reply
+                        </button>
+                        <button class="comment-action">
+                            <i class="fas fa-thumbs-up"></i> Like (0)
+                        </button>
+                    </div>
+                    <div class="reply-form" style="display: none;">
+                        <div class="reply-editor"></div>
+                        <button class="btn btn-comment mt-2 add-reply-btn">Add Reply</button>
+                    </div>
+                `;
+
+                commentsList.prepend(commentItem);
+                commentEditor.root.innerHTML = '';
+
+                // Initialize reply editor for new comment
+                const newReplyEditor = new Quill(commentItem.querySelector('.reply-editor'), {
+                    theme: 'snow',
+                    placeholder: 'Add a reply...',
+                    modules: {
+                        toolbar: [
+                            ['bold', 'italic', 'underline'],
+                            [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                            ['link']
+                        ]
+                    }
+                });
+
+                // Add event listeners for reply buttons
+                const replyBtn = commentItem.querySelector('.reply-btn');
+                const replyForm = commentItem.querySelector('.reply-form');
+                const addReplyBtn = commentItem.querySelector('.add-reply-btn');
+
+                replyBtn.addEventListener('click', function () {
+                    replyForm.style.display = replyForm.style.display === 'none' ? 'block' : 'none';
+                });
+
+                addReplyBtn.addEventListener('click', function () {
+                    const replyText = newReplyEditor.root.innerHTML;
+                    if (replyText && replyText !== '<p><br></p>') {
+                        const replyItem = document.createElement('div');
+                        replyItem.className = 'reply-item';
+                        replyItem.innerHTML = `
+                            <div class="comment-header">
+                                <span class="comment-user">You</span>
+                                <span class="comment-time">${dateString}</span>
+                            </div>
+                            <div class="comment-text">${replyText}</div>
+                            <div class="comment-actions">
+                                <button class="comment-action">
+                                    <i class="fas fa-thumbs-up"></i> Like (0)
+                                </button>
+                            </div>
+                        `;
+
+                        commentItem.insertBefore(replyItem, replyForm);
+                        newReplyEditor.root.innerHTML = '';
+                        replyForm.style.display = 'none';
+                    }
+                });
+            }
+        });
+
+        // Initialize existing reply buttons
+        document.querySelectorAll('.reply-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                const replyForm = this.closest('.comment-item').querySelector('.reply-form');
+                replyForm.style.display = replyForm.style.display === 'none' ? 'block' : 'none';
+            });
+        });
+
+        // Initialize existing add reply buttons
+        document.querySelectorAll('.add-reply-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                const replyForm = this.closest('.reply-form');
+                const replyEditor = this.previousElementSibling.querySelector('.ql-editor');
+                const replyText = replyEditor.innerHTML;
+
+                if (replyText && replyText !== '<p><br></p>') {
+                    const commentItem = this.closest('.comment-item');
+                    const now = new Date();
+                    const dateString = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + ' - ' +
+                        now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+                    const replyItem = document.createElement('div');
+                    replyItem.className = 'reply-item';
+                    replyItem.innerHTML = `
+                        <div class="comment-header">
+                            <span class="comment-user">You</span>
+                            <span class="comment-time">${dateString}</span>
+                        </div>
+                        <div class="comment-text">${replyText}</div>
+                        <div class="comment-actions">
+                            <button class="comment-action">
+                                <i class="fas fa-thumbs-up"></i> Like (0)
+                            </button>
+                        </div>
+                    `;
+
+                    commentItem.insertBefore(replyItem, replyForm);
+                    replyEditor.innerHTML = '';
+                    replyForm.style.display = 'none';
+                }
+            });
+        });
+
+        // To-Dos functionality
+        document.getElementById('addTodoBtn').addEventListener('click', function () {
+            const todoText = todoEditor.root.innerHTML;
+            const dueDate = document.getElementById('dueDate').value;
+            const priority = document.getElementById('todoPriority').value;
+            const reminder = document.getElementById('reminder').value;
+            const assignTo = document.getElementById('assignTo').value;
+            const category = document.getElementById('category').value;
+            const estimatedTime = document.getElementById('estimatedTime').value;
+
+            if (todoText && todoText !== '<p><br></p>' && dueDate && priority && reminder && assignTo && category && estimatedTime) {
+                const todosList = document.getElementById('todosList');
+
+                // Format date for display
+                const dueDateObj = new Date(dueDate);
+                const formattedDate = dueDateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+                // Get assignee name
+                const assigneeName = document.getElementById('assignTo').options[document.getElementById('assignTo').selectedIndex].text;
+
+                // Get priority text and class
+                let priorityText = '';
+                let priorityClass = '';
+                switch (priority) {
+                    case 'high':
+                        priorityText = 'High Priority';
+                        priorityClass = 'priority-high';
+                        break;
+                    case 'medium':
+                        priorityText = 'Medium Priority';
+                        priorityClass = 'priority-medium';
+                        break;
+                    case 'low':
+                        priorityText = 'Low Priority';
+                        priorityClass = 'priority-low';
+                        break;
+                }
+
+                const todoItem = document.createElement('div');
+                todoItem.className = 'todo-item';
+                todoItem.innerHTML = `
+                    <input type="checkbox" class="todo-checkbox">
+                    <div class="todo-content">
+                        <div class="todo-text">${todoText}</div>
+                        <div class="todo-meta">
+                            <span class="todo-meta-item"><i class="far fa-calendar"></i> Due: ${formattedDate}</span>
+                            <span class="todo-meta-item"><i class="far fa-bell"></i> Reminder: ${document.getElementById('reminder').options[document.getElementById('reminder').selectedIndex].text}</span>
+                            <span class="todo-meta-item"><i class="far fa-user"></i> Assigned to: ${assigneeName}</span>
+                            <span class="todo-priority ${priorityClass}">${priorityText}</span>
+                            <span class="todo-meta-item"><i class="far fa-clock"></i> Est: ${estimatedTime} hours</span>
+                        </div>
+                    </div>
+                    <div class="todo-actions">
+                        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+
+                todosList.appendChild(todoItem);
+
+                // Reset form
+                todoEditor.root.innerHTML = '';
+                document.getElementById('dueDate').value = '';
+                document.getElementById('todoPriority').value = '';
+                document.getElementById('reminder').value = '';
+                document.getElementById('assignTo').value = '';
+                document.getElementById('category').value = '';
+                document.getElementById('estimatedTime').value = '';
+
+                // Add event listeners to new elements
+                const newCheckbox = todoItem.querySelector('.todo-checkbox');
+                const newDeleteBtn = todoItem.querySelector('.btn-outline-danger');
+
+                newCheckbox.addEventListener('change', function () {
+                    const todoTextElement = todoItem.querySelector('.todo-text');
+                    if (this.checked) {
+                        todoTextElement.classList.add('completed');
+                    } else {
+                        todoTextElement.classList.remove('completed');
+                    }
+                });
+
+                newDeleteBtn.addEventListener('click', function () {
+                    todoItem.remove();
+                });
+            } else {
+                alert('Please fill all fields for the to-do item.');
+            }
+        });
+
+        // Initialize existing to-do functionality
+        document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function () {
+                const todoText = this.closest('.todo-item').querySelector('.todo-text');
+                if (this.checked) {
+                    todoText.classList.add('completed');
+                } else {
+                    todoText.classList.remove('completed');
+                }
+            });
+        });
+
+        document.querySelectorAll('.todo-actions .btn-outline-danger').forEach(button => {
+            button.addEventListener('click', function () {
+                this.closest('.todo-item').remove();
+            });
+        });
+
+        // Document management functionality
+        document.querySelectorAll('.btn-delete').forEach(button => {
+            button.addEventListener('click', function () {
+                const documentCard = this.closest('.document-card');
+                const documentName = documentCard.querySelector('.document-card-title').textContent;
+
+                if (confirm(`Are you sure you want to delete "${documentName}"? This action cannot be undone.`)) {
+                    documentCard.remove();
+                }
+            });
+        });
+
+        // Return for Correction Modal functionality
+        document.getElementById('confirmReturn').addEventListener('click', function () {
+            const reason = document.getElementById('correctionReason').value;
+            const modal = bootstrap.Modal.getInstance(document.getElementById('returnCorrectionModal'));
+
+            alert('Document has been returned for correction.' + (reason ? `\nReason: ${reason}` : ''));
+            modal.hide();
+
+            // Reset the form
+            document.getElementById('correctionReason').value = '';
+        });
+
+        // Add Document functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileList = document.getElementById('fileList');
+        let uploadedFile = null;
+
+        uploadArea.addEventListener('click', function () {
+            // Create a file input element
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx';
+            fileInput.style.display = 'none';
+
+            fileInput.addEventListener('change', function (e) {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    handleFileUpload(file);
+                }
+            });
+
+            document.body.appendChild(fileInput);
+            fileInput.click();
+            document.body.removeChild(fileInput);
+        });
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', function () {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', function (e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+
+            if (e.dataTransfer.files.length > 0) {
+                const file = e.dataTransfer.files[0];
+                handleFileUpload(file);
+            }
+        });
+
+        function handleFileUpload(file) {
+            // Check file size (10MB limit)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size exceeds 10MB limit. Please choose a smaller file.');
+                return;
+            }
+
+            // Check file type
+            const allowedTypes = ['application/pdf', 'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/vnd.ms-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert('Please select a valid file type (PDF, DOC, DOCX, XLS, XLSX).');
+                return;
+            }
+
+            uploadedFile = file;
+
+            // Display file info
+            fileList.innerHTML = `
+                <div class="file-item">
+                    <div class="file-info">
+                        <i class="fas fa-file"></i>
+                        <div>
+                            <div class="file-name"></div>
+                            <div class="file-size"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger remove-file">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            // Add event listener for remove button
+            document.querySelector('.remove-file').addEventListener('click', function () {
+                uploadedFile = null;
+                fileList.innerHTML = '';
+            });
+        }
+
+      function getFileIcon(fileType) {
+            if (fileType === 'application/pdf') return 'fa-file-pdf text-danger';
+            if (fileType.includes('word')) return 'fa-file-word text-primary';
+            if (fileType.includes('excel') || fileType.includes('sheet')) return 'fa-file-excel text-success';
+            return 'fa-file';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        };
+    </script>
