@@ -521,6 +521,13 @@ function fetchAssignedFolders() {
 					
 					actions += '<ul class="dropdown-menu">';
 					
+					actions += '<li><button class="dropdown-item" type="button" onclick="viewFolder(' 
+					    + folder.folderId + ', \'' 
+					    + folder.folderName.replace(/'/g, "\\'") + '\', ' 
+					    + folder.creatorId + ')">' +
+					    '<i class="fas fa-eye"></i> View</button></li>';
+
+
 					if (status === "Pending") {
 					// Option 1: Upload New Document
 					actions += '<li><button class="dropdown-item" type="button" onclick="openUploadDialog(this,' + folder.folderId + ',' + folder.creatorId + ')">';
@@ -1769,7 +1776,15 @@ function submitFileComment(folderId){
 	    });
 	}
 
-
+ function viewFolder(folderId, folderName,folderCreatorId) {
+	    debugger;
+	        // Store values secretly in sessionStorage
+	        sessionStorage.setItem("folderId", folderId);
+	        sessionStorage.setItem("folderName", folderName);
+	        sessionStorage.setItem("folderCreatorId", folderCreatorId);
+	        // Navigate without showing in URL
+	        window.location.href = "/file-detail";
+	}
 
 </script>
 
