@@ -1,7 +1,14 @@
 <%@ include file="/init.jsp" %>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<%@ include file="/js/common-js.jsp"%>
+<%@ include file="/allFile.jsp"%>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+    
+<% if(friendlyURL=="file-detail") { %>
 
     <style>
         body {
@@ -1037,39 +1044,207 @@
                 flex-direction: column;
             }
         }
+        
+	  .mention-tag {
+	  background-color: #eef4ff;
+	  border-radius: 4px;
+	  padding: 1px 4px;
+	}
+        
     </style>
 
-    <!-- Return for Correction Modal -->
-    <div class="modal fade" id="returnCorrectionModal" tabindex="-1" aria-labelledby="returnCorrectionModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="returnCorrectionModalLabel">Return Document for Correction</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Are you sure you want to return this document for correction?</p>
-                    <p class="text-muted">This action will send the document back to the submitter with a request for
-                        corrections.</p>
-                    <div class="form-group">
-                        <label for="correctionReason" class="form-label">Reason for Return (Optional)</label>
-                        <textarea class="form-control" id="correctionReason" rows="3"
-                            placeholder="Provide specific reasons for returning this document..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-confirm" id="confirmReturn">Yes, Return for Correction</button>
-                </div>
-            </div>
+   <!-- Return for Correction -->
+<div class="modal fade" id="returnCorrectionModal" tabindex="-1" aria-labelledby="returnCorrectionModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="returnCorrectionModalLabel">Return Document for Correction</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <p>Are you sure you want to return this document for correction?</p>
+        <p class="text-muted">
+          This action will send the document back to the submitter with a request for corrections.
+        </p>
+
+        <div class="form-group">
+          <label for="correctionReason" class="form-label">Reason for Return</label>
+          <textarea
+            class="form-control"
+            id="correctionReason"
+            rows="3"
+            placeholder="Provide specific reasons for returning this document..."
+          ></textarea>
+          <span id="rejection-validation" class="hide error-text">
+            Return for Correction Comment is required
+          </span>
         </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-confirm" id="confirmReturn">
+          Yes, Return for Correction
+        </button>
+      </div>
+
     </div>
+  </div>
+</div>
+    
+  <!-- Check-In Document Modal -->
+ <div class="modal fade" id="checkInDocumentModal" tabindex="-1" aria-labelledby="checkInDocumentModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="checkInDocumentModalLabel">Confirm Document Edit</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <p>Are you sure you want to check in this document after editing?</p>
+        <p class="text-muted">Please describe your changes and select the version type for this update.</p>
+
+        <div class="form-group mb-3">
+          <label class="form-label fw-bold">Version Type</label>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="versionType" id="majorVersion" value="major" checked>
+            <label class="form-check-label" for="majorVersion">Major Version</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="versionType" id="minorVersion" value="minor">
+            <label class="form-check-label" for="minorVersion">Minor Version</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="versionType" id="keepCurrentVersion" value="keepCurrent">
+            <label class="form-check-label" for="keepCurrentVersion">Keep Current Version</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="versionNotes" class="form-label fw-bold">Version Notes</label>
+          <textarea class="form-control" id="versionNotes" rows="3" placeholder="Describe the changes made in this version..."></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-confirm" id="saveCheckInBtn">Yes, Confirm Edit</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+    
+  <!-- Delete Document Modal -->
+  <div class="modal fade" id="deleteDocModal" tabindex="-1" aria-labelledby="deleteDocModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteDocModalLabel">Delete Document</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <p class="text-danger fw-bold">Are you sure you want to delete this document?</p>
+        <p class="text-muted mb-0">
+          Once deleted, this document cannot be recovered.
+        </p>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-confirm btn-danger" id="confirmDeleteDocButton">
+          Yes, Delete Document
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+  
+<!-- Workflow Document History Modal -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-labelledby="historyModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="historyModalLabel">Workflow History</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <!-- Description -->
+        <p class="text-muted mb-3">
+          Below is the complete history of this document, including workflow actions, assignees, and comments.
+        </p>
+
+        <!-- Task Info Section -->
+        <div class="card mb-4 shadow-sm border-0">
+          <div class="card-body p-3">
+            <h6 class="fw-bold mb-3">Task Information</h6>
+            <table class="table table-sm table-bordered align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Task ID</th>
+                  <th>Uploaded By</th>
+                  <th>Completed On</th>
+                </tr>
+              </thead>
+              <tbody id="taskInfoBody">
+                <!-- Filled dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Document History Section -->
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-3">
+            <h6 class="fw-bold mb-3">Document History</h6>
+            <table class="table table-striped table-hover align-middle" id="logsTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Action</th>
+                  <th>Previous Assignee</th>
+                  <th>New Assignee</th>
+                  <th>Comment</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Filled dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
 
     <section class="files-section">
     <div class="row align-items-center">
         <div class="col-md-6">
-            <h2 class="files-heading">Document Workflow: Negative Liability Refund</h2>
+            <h2 class="files-heading" id="fileHeading"></h2>
         </div>
 
         <div class="col-md-6">
@@ -1083,7 +1258,7 @@
                     <i class="fas fa-chevron-down dropdown-arrow"></i>
                 </div>
                 
-                <button class="btn btn-download">
+                <button class="btn btn-download" id="exportFile">
                     <i class="fas fa-download"></i>
                     Export
                 </button>
@@ -1103,50 +1278,46 @@
                                 <h2 class="accordion-header" id="documentInfoHead">
                                     <button class="accordion-button collapsed" data-bs-toggle="collapse"
                                         data-bs-target="#documentInfo">
-                                        Document Information
+                                        File Information
                                     </button>
                                 </h2>
-                                <div id="documentInfo" class="accordion-collapse collapse"
-                                    data-bs-parent="#filesAccordion">
-                                    <div class="accordion-body">
-
-                                        <div class="info-row">
-                                            <span class="info-label">Document Type:</span>
-                                            <span class="info-value">Refund Application</span>
-                                        </div>
-
-                                        <div class="info-row">
-                                            <span class="info-label">Department:</span>
-                                            <span class="info-value">GST Department</span>
-                                        </div>
-
-                                        <div class="info-row">
-                                            <span class="info-label">Reviewing Authority:</span>
-                                            <span class="info-value">GST Officer</span>
-                                        </div>
-
-                                        <div class="info-row">
-                                            <span class="info-label">Document Status:</span>
-                                            <span class="info-value">Under Review</span>
-                                        </div>
-
-                                        <div class="info-row">
-                                            <span class="info-label">Submission Date:</span>
-                                            <span class="info-value">October 30, 2025</span>
-                                        </div>
-
-                                        <div class="info-row">
-                                            <span class="info-label">Document Year:</span>
-                                            <span class="info-value">2025</span>
-                                        </div>
-
-                                        <div class="info-row">
-                                            <span class="info-label">Financial Year:</span>
-                                            <span class="info-value">2023-24</span>
-                                        </div>
-
-                                    </div>
-                                </div>
+								  <div id="documentInfo" class="accordion-collapse collapse" data-bs-parent="#filesAccordion">
+								    <div class="accordion-body">
+								        <div class="info-row">
+								            <span class="info-label">File Type:</span>
+								            <span class="info-value" id="fileType"></span>
+								        </div>
+								        <div class="info-row">
+								            <span class="info-label">Created By:</span>
+								            <span class="info-value" id="createdBy"></span>
+								        </div>
+								        <div class="info-row">
+								            <span class="info-label">Approving Authority</span>
+								            <span class="info-value" id="reviewingAuthority"></span>
+								        </div>
+								        <div class="info-row">
+								            <span class="info-label">Department:</span>
+								            <span class="info-value" id="department"></span>
+								        </div>
+								        <div class="info-row">
+								            <span class="info-label">Document Status:</span>
+								            <span class="info-value" id="documentStatus"></span>
+								        </div>
+								        <div class="info-row">
+								            <span class="info-label">Submission Date:</span>
+								            <span class="info-value" id="submissionDate"></span>
+								        </div>
+								        <div class="info-row">
+								            <span class="info-label">Document Year:</span>
+								            <span class="info-value" id="documentYear">2025</span>
+								        </div>
+								        <div class="info-row">
+								            <span class="info-label">Financial Year:</span>
+								            <span class="info-value" id="financialYear">2025-26</span>
+								        </div>
+								
+								    </div>
+								</div>
                             </div>
 
 
@@ -1211,15 +1382,19 @@
                                 <h2 class="accordion-header" id="clientHead">
                                     <button class="accordion-button collapsed" data-bs-toggle="collapse"
                                         data-bs-target="#client">
-                                        Document Owner
+                                        File Owner
                                     </button>
                                 </h2>
                                 <div id="client" class="accordion-collapse collapse" data-bs-parent="#filesAccordion">
                                     <div class="accordion-body">
                                         <div class="info-row">
-                                            <span class="info-label">Organization:</span>
-                                            <span class="info-value">Patanjali Wellness Limited</span>
+                                            <span class="info-label">Created By:</span>
+                                            <span class="info-value"  id="ownerBy"></span>
                                         </div>
+                                         <div class="info-row">
+								            <span class="info-label">Department:</span>
+								            <span class="info-value" id="creatorDepartment"></span>
+								        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1304,7 +1479,7 @@
                             <!-- Activity Tab -->
                             <div class="tab-pane fade show active" id="activity" role="tabpanel"
                                 aria-labelledby="activity-tab">
-                                <div class="activity-section">
+                                <!-- <div class="activity-section">
                                     <div class="activity-card">
                                         <h4>Recent Activity</h4>
                                         <div class="activity-timeline">
@@ -1361,18 +1536,20 @@
 
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
 
                             </div>
 
                             <!-- Comments Tab -->
                             <div class="tab-pane fade" id="comments" role="tabpanel" aria-labelledby="comments-tab">
                                 <div class="comment-form">
-                                    <div id="commentEditor"></div>
+                                 <!--    <div id="commentEditor"></div> -->
+                                 <textarea id="newFolderComment" class="form-control" rows="3" placeholder="Write your comment..."></textarea>
+                                       <ul id="userSuggestions" style="display:none;"></ul>
                                     <button class="btn btn-comment" id="addCommentBtn">Add Note</button>
                                 </div>
                                 <div class="comments-list" id="commentsList">
-                                    <div class="comment-item">
+                           <!--          <div class="comment-item">
                                         <div class="comment-header">
                                             <span class="comment-user">John Doe</span>
                                             <span class="comment-time">October 30, 2025 - 10:45 AM</span>
@@ -1427,7 +1604,7 @@
                                             <div id="replyEditor2"></div>
                                             <button class="btn btn-comment mt-2 add-reply-btn">Add Reply</button>
                                         </div>
-                                    </div>
+                                    </div> -->
                                 </div>
                             </div>
 
@@ -1545,7 +1722,9 @@
                             <!-- Related Documents Tab -->
                             <div class="tab-pane fade" id="related-documents" role="tabpanel"
                                 aria-labelledby="related-documents-tab">
-                                <div class="related-document-item">
+                                <div id="relatedDocumentsContainer"></div>
+                                
+                               <!--  <div class="related-document-item">
                                     <div class="document-icon">
                                         <i class="fas fa-file-pdf"></i>
                                     </div>
@@ -1612,12 +1791,12 @@
                                         <button class="btn btn-sm btn-outline-success"><i class="fas fa-download"></i>
                                             Download</button>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
 
                             <!-- Documents Tab -->
                             <div class="tab-pane fade" id="documents" role="tabpanel" aria-labelledby="documents-tab">
-                                <div class="document-card">
+                               <!--  <div class="document-card">
                                     <div class="document-card-header">
                                         <h5 class="document-card-title">Refund Application Main Document</h5>
                                         <span class="badge bg-success">Active</span>
@@ -1783,7 +1962,7 @@
                                             </button>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
 
                             <!-- Add Document Tab -->
@@ -1791,15 +1970,17 @@
                                 aria-labelledby="add-document-tab">
                                 <div class="add-document-form">
                                     <div class="form-group">
-                                        <label for="documentName">Document Name *</label>
-                                        <input type="text" class="form-control" id="documentName"
+                                        <label for="uploadDocumentName">Document Name *</label>
+                                        <input type="text" class="form-control" id="uploadDocumentName"
                                             placeholder="Enter document name" required>
+                                      <span id="uploadDocumentNameValidation" class="hide error-text">Document Name cannot be empty</span>
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="documentDescription">Document Description</label>
-                                        <textarea class="form-control" id="documentDescription" rows="4"
+                                        <label for="uplaodDocumentDescription">Document Description</label>
+                                        <textarea class="form-control" id="uplaodDocumentDescription" rows="4"
                                             placeholder="Enter document description..."></textarea>
+                                      <span id="uplaodDocumentDescriptionValidation" class="hide error-text">Document Description cannot be empty</span>
                                     </div>
 
                                     <div class="form-group">
@@ -1809,10 +1990,12 @@
                                             <div class="upload-text">Drag & Drop files here or click to upload</div>
                                             <div class="upload-hint">Supports PDF, DOC, DOCX, XLS, XLSX (Max 10MB)</div>
                                         </div>
+                                        <input type="file" id="newUploadFile" style="display:none;" accept=".pdf,.doc,.docx,.xls,.xlsx" />
+                                         <span id="newUploadFileValidation" class="hide error-text">Please select a file</span>
                                         <div class="file-list" id="fileList"></div>
                                     </div>
 
-                                    <button type="button" class="btn btn-submit" id="submitDocument">
+                                    <button type="button" class="btn btn-submit" id="confirmUploadButton">
                                         <i class="fas fa-plus-circle"></i> Add Document
                                     </button>
                                 </div>
@@ -1878,7 +2061,7 @@
         });
 
         // Comments functionality
-        document.getElementById('addCommentBtn').addEventListener('click', function () {
+/*         document.getElementById('addCommentBtn').addEventListener('click', function () {
             const commentText = commentEditor.root.innerHTML;
             if (commentText && commentText !== '<p><br></p>') {
                 const commentsList = document.getElementById('commentsList');
@@ -1911,7 +2094,7 @@
                 commentsList.prepend(commentItem);
                 commentEditor.root.innerHTML = '';
 
-                // Initialize reply editor for new comment
+                 Initialize reply editor for new comment
                 const newReplyEditor = new Quill(commentItem.querySelector('.reply-editor'), {
                     theme: 'snow',
                     placeholder: 'Add a reply...',
@@ -1957,7 +2140,7 @@
                     }
                 });
             }
-        });
+        }); */
 
         // Initialize existing reply buttons
         document.querySelectorAll('.reply-btn').forEach(button => {
@@ -2138,7 +2321,7 @@
         const uploadArea = document.getElementById('uploadArea');
         const fileList = document.getElementById('fileList');
         let uploadedFile = null;
-
+/* 
         uploadArea.addEventListener('click', function () {
             // Create a file input element
             const fileInput = document.createElement('input');
@@ -2156,7 +2339,19 @@
             document.body.appendChild(fileInput);
             fileInput.click();
             document.body.removeChild(fileInput);
-        });
+        }); */
+        
+        uploadArea.addEventListener('click', function () {
+        	  document.getElementById('newUploadFile').click();
+        	});
+
+        	// Handle file selection
+        	document.getElementById('newUploadFile').addEventListener('change', function (e) {
+        	  if (e.target.files.length > 0) {
+        	    const file = e.target.files[0];
+        	    handleFileUpload(file);
+        	  }
+        	});
 
         // Drag and drop functionality
         uploadArea.addEventListener('dragover', function (e) {
@@ -2186,33 +2381,39 @@
             }
 
             // Check file type
-            const allowedTypes = ['application/pdf', 'application/msword',
+            var allowedTypes = [
+                'application/pdf',
+                'application/msword',
                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                 'application/vnd.ms-excel',
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            ];
 
-            if (!allowedTypes.includes(file.type)) {
+            if (allowedTypes.indexOf(file.type) === -1) {
                 alert('Please select a valid file type (PDF, DOC, DOCX, XLS, XLSX).');
                 return;
             }
 
+            // Store uploaded file globally
             uploadedFile = file;
 
-            // Display file info
-            fileList.innerHTML = `
-                <div class="file-item">
-                    <div class="file-info">
-                        <i class="fas fa-file"></i>
-                        <div>
-                            <div class="file-name"></div>
-                            <div class="file-size"></div>
-                        </div>
-                    </div>
-                    <button class="btn btn-sm btn-outline-danger remove-file">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-            `;
+            // Convert size to KB
+            var fileSizeKB = (file.size / 1024).toFixed(2);
+
+            // Display file info using concatenation
+            fileList.innerHTML =
+                '<div class="file-item">' +
+                    '<div class="file-info">' +
+                        '<i class="fas fa-file"></i>' +
+                        '<div>' +
+                            '<div class="file-name">' + file.name + '</div>' +
+                            '<div class="file-size">' + fileSizeKB + ' KB</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button class="btn btn-sm btn-outline-danger remove-file">' +
+                        '<i class="fas fa-times"></i>' +
+                    '</button>' +
+                '</div>';
 
             // Add event listener for remove button
             document.querySelector('.remove-file').addEventListener('click', function () {
@@ -2220,6 +2421,7 @@
                 fileList.innerHTML = '';
             });
         }
+
 
       function getFileIcon(fileType) {
             if (fileType === 'application/pdf') return 'fa-file-pdf text-danger';
@@ -2235,4 +2437,61 @@
             const i = Math.floor(Math.log(bytes) / Math.log(k));
             return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
         };
+        
+        document.addEventListener("DOMContentLoaded", function() {
+        	debugger;
+        	getUsers();
+        	const folderName = sessionStorage.getItem("folderName");
+        	const folderId = sessionStorage.getItem("folderId");
+
+        	console.log("Hidden Folder Details:",  folderName);
+
+            if (folderName) {
+            	 document.getElementById('fileHeading').textContent = 'File Workflow: ' + folderName;
+            	 getFileHistory(folderId);
+            	 getFolderDetails(folderId); 
+            }
+        });
+        
+        document.getElementById("documents-tab").addEventListener("click", function() {
+        	const folderId = sessionStorage.getItem("folderId");
+            if (folderId) {
+                fetchAssignedFiles(folderId);
+            }
+        });
+        
+        document.getElementById("related-documents-tab").addEventListener("click", function() {
+    		debugger;
+           getRelatedFiles();
+         });
+        
+        document.getElementById("activity-tab").addEventListener("click", function() {
+    		debugger;
+    		const folderId = sessionStorage.getItem("folderId");
+    		getFileHistory(folderId);
+         });
+        
+        document.getElementById("comments-tab").addEventListener("click", function() {
+    		debugger;
+    		const folderId = sessionStorage.getItem("folderId");
+    		getFileComments(folderId);
+         });
+        
+        document.getElementById("addCommentBtn").addEventListener("click", function() {
+    		debugger;
+    		const folderId = sessionStorage.getItem("folderId");
+    		var newFolderComment = $("#newFolderComment").val();
+    		submitFileComment(folderId,newFolderComment);
+         });
+    	
+        document.getElementById("exportFile").addEventListener("click", function() {
+    		debugger;
+    		const folderId = sessionStorage.getItem("folderId");
+    		exportFile(folderId);
+         });
+    	
+
+        
     </script>
+    
+    <%}%>
