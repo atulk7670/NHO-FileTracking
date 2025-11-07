@@ -1,0 +1,7 @@
+Bundle-Name: com.nho.fileTracking.dashboard.web
+Bundle-SymbolicName: com.nho.fileTracking.dashboard.web
+Bundle-Version: 1.0.0
+Export-Package: com.nho.fileTracking.dashboard.web.constants
+Provide-Capability:\
+	liferay.language.resources;\
+		resource.bundle.base.name="content.Language"
