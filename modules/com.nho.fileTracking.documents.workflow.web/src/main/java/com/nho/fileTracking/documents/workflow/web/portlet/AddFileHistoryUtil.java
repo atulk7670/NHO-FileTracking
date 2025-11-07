@@ -72,6 +72,10 @@ public class AddFileHistoryUtil implements MVCResourceCommand {
 	        comments = "Document '" + fileName + "' reUplaoded to File by " + fullName + ".";
         } else if(actionType.equals("Edit")) {
         	 comments = "File Edited By " + fullName +". Status: " + statusAfterAction + ".";
+        }else if(actionType.equals("Return for correction")) {
+        	 comments = "File return for correction by " + fullName + ". Status: " + statusAfterAction + ". Reason: " + reason + ".";
+	    }else if(actionType.equals("Document Deleted")) {
+	        comments = "Document '" + fileName + "' deleted by " + fullName + ".";
         } 
 	    
 		 JSONObject apiRequestJSON = JSONFactoryUtil.createJSONObject();

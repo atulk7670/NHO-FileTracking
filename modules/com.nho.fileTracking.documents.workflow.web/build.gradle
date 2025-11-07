@@ -1,6 +1,12 @@
 dependencies {
 	compileOnly group: "com.liferay.portal", name: "release.portal.api"
 	implementation project(":modules:com.nho.fileTracking.commons.util")
+	compileInclude group: "com.itextpdf", name: "itextpdf", version: "5.5.13.3"
+
+    implementation group: "org.apache.poi", name: "poi", version: "5.2.5"
+    implementation group: "org.apache.poi", name: "poi-ooxml", version: "5.2.5"
+
+    implementation group: "commons-io", name: "commons-io", version: "2.11.0"
 
 	cssBuilder group: "com.liferay", name: "com.liferay.css.builder", version: "3.1.4"
 }

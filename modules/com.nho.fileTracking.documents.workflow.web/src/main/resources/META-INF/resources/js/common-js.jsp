@@ -11,6 +11,7 @@
 <portlet:resourceURL var="getUsersUrl" id="get/user/"></portlet:resourceURL>
 <portlet:resourceURL var="getFolderDetailsURL" id="get/folder/details"></portlet:resourceURL>
 <portlet:resourceURL var="exportFileUrl" id="export/file"></portlet:resourceURL>
+<portlet:resourceURL var="populateUsersUrl" id="populate/user/url"></portlet:resourceURL>
 <script>
 
 var checkInDocumentFileEntryId = null;
@@ -20,6 +21,7 @@ var checkInDocumentUploaderUserId = null;
 var deleteDocRowReference = null;
 var deleteDocFileEntryId = null;
 var deleteDocfilefolderId = null;
+var deleteDocumentName = null;
 
 var returnForCorrectionId = null;
 var returnForCorrectionFileEntryId=null;
@@ -70,6 +72,8 @@ function fetchAssignedFiles(folderId) {
                     if (status === "Approved") badgeClass = "bg-success";
                     else if (status === "Pending") badgeClass = "bg-warning";
                     else if (status === "Rejected") badgeClass = "bg-danger";
+                    
+                    var showReturnButton = (task.uploaderUserId != currentUserId && status !== "Rejected");
 
                     // Start card string
                     var card = '' +
@@ -80,8 +84,8 @@ function fetchAssignedFiles(folderId) {
                             '</div>' +
                             '<div class="document-card-body">' +
                                 '<div class="document-properties">' +
-                                    '<div class="document-property"><span class="property-label">File Name</span><span class="property-value">' + fileName + '</span></div>' +
-                                    '<div class="document-property"><span class="property-label">File Size</span><span class="property-value">' + fileSize + '</span></div>' +
+                                    '<div class="document-property"><span class="property-label">Document Name</span><span class="property-value">' + fileName + '</span></div>' +
+                                    '<div class="document-property"><span class="property-label">Document Size</span><span class="property-value">' + fileSize + '</span></div>' +
                                     '<div class="document-property"><span class="property-label">Upload Date</span><span class="property-value">' + uploadDate + '</span></div>' +
                                     '<div class="document-property"><span class="property-label">Uploaded By</span><span class="property-value">' + uploadedBy + '</span></div>' +
                                     '<div class="document-property"><span class="property-label">Department</span><span class="property-value">' + department + '</span></div>' +
@@ -95,26 +99,35 @@ function fetchAssignedFiles(folderId) {
                                     '</button>' +
                                     '<button class="btn btn-history" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'> ' +
                                         '<i class="fas fa-history"></i> View History' +
-                                    '</button>' +
-                                    '<button class="btn btn-return" onclick="returnForCorrection(' + task.fileEntryId + ', ' + task.taskId + ')">' +
-                                    '<i class="fas fa-undo"></i> Return for Correction' +
-                                    '</button>';
+                                    '</button>' ;
 
                     // Add conditional buttons dynamically
-                    if (task.uploaderUserId == currentUserId) {
-                        card +=
-                            '<button class="btn btn-outline-primary" onclick="editInOnlyOffice(' + task.fileEntryId + ')">' +
-                                '<i class="fas fa-edit"></i> Edit with OnlyOffice' +
-                            '</button>';
-                    }
+                if (task.uploaderUserId == currentUserId) {
+				    card +=
+				        '<button class="btn btn-outline-primary" onclick="editInOnlyOffice(' + task.fileEntryId + ')">' +
+				            '<i class="fas fa-edit"></i> Edit with OnlyOffice' +
+				        '</button>' +
+				        '<button class="btn btn-delete" onclick="deleteDoc(this, ' + 
+				        task.fileEntryId + ', ' + 
+				        task.filefolderId + ', \'' + 
+				        task.documentName.replace(/'/g, "\\'") + '\')">' +
+				            '<i class="fas fa-trash"></i> Delete' +
+				        '</button>';
 
+				}
+                    
+                if (showReturnButton) {
                     card +=
-                        '<button class="btn btn-outline-success" onclick="window.open(\'' + task.downloadUrl + '\', \'_blank\')">' +
-                            '<i class="fas fa-download"></i> Download' +
-                        '</button>' +
-                        '<button class="btn btn-delete" onclick="deleteDoc(this, ' + task.fileEntryId + ', ' + task.filefolderId + ')">' +
-                            '<i class="fas fa-trash"></i> Delete' +
+                        '<button class="btn btn-return" onclick="returnForCorrection(' + task.fileEntryId + ', ' + task.taskId + ')">' +
+                        '<i class="fas fa-undo"></i> Return for Correction' +
                         '</button>';
+                }
+
+				
+				card +=
+				    '<button class="btn btn-outline-success" onclick="window.open(\'' + task.downloadUrl + '\', \'_blank\')">' +
+				        '<i class="fas fa-download"></i> Download' +
+				    '</button>';
 
                     if (status === "Draft") {
                         card +=
@@ -122,6 +135,16 @@ function fetchAssignedFiles(folderId) {
                                 '<i class="fas fa-check-circle"></i> Confirm Edit' +
                             '</button>';
                     }
+                    if (status === "Rejected") {
+                        card +=
+                            '<button class="btn btn-outline-success" onclick="openReuploadDialog(this,' +
+                                task.taskId + ',' + task.fileEntryId + ',\'' +
+                                task.documentName.replace(/'/g, "\\'") + '\',\'' +
+                                task.documentDescription.replace(/'/g, "\\'") + '\')">' +
+                                '<i class="fas fa-check-circle"></i> ReUpload Document' +
+                            '</button>';
+                    }
+
 
                     card +=
                                 '</div>' +
@@ -215,9 +238,10 @@ function saveCheckInBtn(fileEntryId,currentFolderId,versionType,versionNotes,upl
 	}
 	
 //Delete Document
-function deleteDoc(button,fileEntryId,filefolderId) {
+function deleteDoc(button,fileEntryId,filefolderId,documentName) {
     deleteDocFileEntryId = fileEntryId;
     deleteDocfilefolderId = filefolderId;
+    deleteDocumentName=documentName;
     deleteDocRowReference = $(button).closest("tr");
     $('#deleteDocModal').modal('show');
 }
@@ -227,10 +251,10 @@ $(document).on("click", "#confirmDeleteDocButton", function () {
     if (deleteDocRowReference === null || deleteDocFileEntryId === null || deleteDocfilefolderId === null) {
     	return;
     }
-    deleteDocument(deleteDocFileEntryId,"","MidWorkFlow",deleteDocfilefolderId);
+    deleteDocument(deleteDocFileEntryId,"","MidWorkFlow",deleteDocfilefolderId,deleteDocumentName);
 });
 
-function deleteDocument(fileId,fileElement,comment,filefolderId) {
+function deleteDocument(fileId,fileElement,comment,filefolderId,deleteDocumentName) {
 	debugger;
     fetch("/o/headless-delivery/v1.0/documents/" + fileId, {
         method: "DELETE",
@@ -255,6 +279,7 @@ function deleteDocument(fileId,fileElement,comment,filefolderId) {
            } if(comment=="MidWorkFlow"){
         	   debugger;
         	   $('#deleteDocModal').modal('hide');
+        	   addFileHistory(filefolderId,"Document Deleted","","Delete","",deleteDocumentName);
         	   fetchAssignedFiles(filefolderId);
            }
             Liferay.Util.openToast({message: "Document deleted successfully.", type: 'success'});
@@ -1027,12 +1052,13 @@ $(document).on("click", ".add-reply-btn", function () {
  $(document).on("click", "#confirmReturn", function () {
 		debugger;
 	let comment=$("#correctionReason").val();
+	const folderId = sessionStorage.getItem("folderId");
     if (returnForCorrectionId === null || returnForCorrectionFileEntryId === null || comment.trim() === '') {
     	$("#rejection-validation").removeClass("hide");
     	return;
     }
     $("#rejection-validation").addClass("hide");
-    updateDocumentStatus(returnForCorrectionFileEntryId,returnForCorrectionId,"return","",comment);
+    updateDocumentStatus(returnForCorrectionFileEntryId,returnForCorrectionId,"return","",comment,folderId);
 }); 
 
  
@@ -1064,6 +1090,8 @@ $(document).on("click", ".add-reply-btn", function () {
 	                  addFileHistory(folderId,"Approved","","Approved"); 
 	             	 }else if(action=="reject"){
 	             	 addFileHistory(folderId,"Rejected",response.creatorId,"Rejected",comment); 
+	             	 }else if(action=="return"){
+	             	 addFileHistory(folderId,"Return for correction",response.creatorId,"Return for correction",comment); 
 	             	 }
 	             	 Liferay.Util.openToast({message: response.message, type: 'success'});
 	             	 location.reload(); // Refresh table
@@ -1314,5 +1342,134 @@ function downloadRelatedFile(folderId) {
     window.location.href = url;  
 }
 
+//populate users 
+ $(document).on("change", "#departmentDropdown", function() {
+        var orgId = $(this).val();
+        populateUsers(orgId); 
+    });
 
+ function populateUsers(orgId) {
+	    var $userDropdown = $("#assignUserDropdown");
+	    var $finalDropdown = $("#final-approved-name"); // second dropdown
+
+	    $userDropdown.empty().append('<option value="">Select User</option>');
+	    $finalDropdown.empty().append('<option value="">Select User</option>');
+
+	    $.ajax({
+	        type: "POST",
+	        url: "${populateUsersUrl}",
+	        data: {
+	            "<portlet:namespace/>orgId": orgId,
+	        },
+	        success: function(users) {
+	            if (typeof users === "string") {
+	                users = JSON.parse(users);
+	            }
+
+	            $.each(users, function(i, user) {
+	                var option = $('<option>', { value: user.userId, text: user.fullName });
+
+	                // Append to both dropdowns
+	                $userDropdown.append(option.clone()); 
+	                $finalDropdown.append(option);
+	            });
+	        },
+	        error: function() {
+	            console.error("Failed to fetch users");
+	        }
+	    });
+	}
+
+//reupload Document Code
+
+	var reuploadRowReference = null;
+	var reuploadId = null;
+	var reuploadFileEntryId=null;
+	var reuploadDocumentName=null;
+	var reuploadDocumentDescription=null;
+
+function openReuploadDialog(button, id,fileEntryId,documentName, documentDescription) {
+	debugger;
+	reuploadId = id;
+	reuploadFileEntryId = fileEntryId;
+	reuploadRowReference = $(button).closest("tr");
+	reuploadDocumentName = documentName;
+	reuploadDocumentDescription = documentDescription;
+    $('#reuploadModal').modal('show');
+}
+
+$(document).on("click", "#confirmReupload", async function () {
+	 var inputId="reuploadFile";
+	 const input = document.getElementById(inputId);
+	 const file = input.files[0];
+   if (reuploadId === null || reuploadRowReference === null || reuploadDocumentName === null || reuploadFileEntryId === null || reuploadDocumentDescription === null || file === null)return;
+   await reuploadDocumentFile(file, reuploadId, reuploadFileEntryId,reuploadDocumentName,reuploadDocumentDescription);
+});
+
+async function reuploadDocumentFile(file, taskId, fileEntryId,documentName,description) {
+    if (!file) {
+        alert("Please choose a file to re-upload.");
+        return;
+    }
+    console.log("Selected file for re-upload:", file);
+    // Generate safe file names
+    const { finalName, baseName } = generateSafeFileName(file);
+    const renamedFile = new File([file], finalName, { type: file.type });
+
+    console.log("Renamed file:", renamedFile.name);
+
+    // Optional metadata
+    const metadata = {
+        title: documentName,  // use safe file name as title
+        fileName: finalName, 
+        description: description,
+    };
+
+    // Prepare FormData
+    const formData = new FormData();
+    formData.append("file", renamedFile);
+    formData.append("document", JSON.stringify(metadata));
+
+    console.log("FormData ready for re-upload");
+
+    // PUT API endpoint with concatenation
+    const url = "/o/headless-delivery/v1.0/documents/" + fileEntryId;
+
+    try {
+        const response = await fetch(url, {
+            method: "PUT",
+            body: formData,
+            headers: {
+                "x-csrf-token": Liferay.authToken,
+                "Accept": "application/json"
+            },
+            credentials: "include"
+        });
+
+        console.log("Response status:", response.status);
+
+        if (response.ok) {
+            const result = await response.json();
+            $("#reuploadFile").val("");
+            $('#reuploadModal').modal('hide');
+            console.log("Document re-uploaded successfully:", result);
+            Liferay.Util.openToast({ message: "Document has been re-uploaded successfully.", type: "success" });
+            assigneTaskForWorkflow(result.id,result.creator.id,"ReUpload");
+            addFileHistory(result.documentFolderId,"ReUpload Document","","Pending","",result.title);
+        } else {
+            const errorText = await response.text();
+            try {
+                const errorObj = JSON.parse(errorText);
+                console.error("Re-upload failed:", errorObj);
+                Liferay.Util.openToast({ message: "Re-upload failed! " + errorObj.title, type: "danger" });
+            } catch (e) {
+                console.error("Re-upload failed:", errorText);
+                Liferay.Util.openToast({ message: "Re-upload failed. Please try again.", type: "danger" });
+            }
+        }
+    } catch (error) {
+        console.error("Error during re-upload:", error);
+        Liferay.Util.openToast({ message: "Unexpected error occurred during file re-upload.", type: "danger" });
+    }
+}
 </script>

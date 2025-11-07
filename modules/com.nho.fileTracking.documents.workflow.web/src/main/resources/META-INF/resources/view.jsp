@@ -1050,11 +1050,16 @@
 	  border-radius: 4px;
 	  padding: 1px 4px;
 	}
+	
+	.reply-btn {
+    display: none !important;
+  }
+	
         
     </style>
 
    <!-- Return for Correction -->
-<div class="modal fade" id="returnCorrectionModal" tabindex="-1" aria-labelledby="returnCorrectionModalLabel" aria-hidden="true">
+<div class="modal fade" id="returnCorrectionModal" tabindex="-1" aria-labelledby="returnCorrectionModalLabel" aria-hidden="true" style="display: none">
   <div class="modal-dialog">
     <div class="modal-content">
 
@@ -1095,7 +1100,7 @@
 </div>
     
   <!-- Check-In Document Modal -->
- <div class="modal fade" id="checkInDocumentModal" tabindex="-1" aria-labelledby="checkInDocumentModalLabel" aria-hidden="true">
+ <div class="modal fade" id="checkInDocumentModal" tabindex="-1" aria-labelledby="checkInDocumentModalLabel" aria-hidden="true" style="display: none">
   <div class="modal-dialog">
     <div class="modal-content">
 
@@ -1143,7 +1148,7 @@
 </div>
     
   <!-- Delete Document Modal -->
-  <div class="modal fade" id="deleteDocModal" tabindex="-1" aria-labelledby="deleteDocModalLabel" aria-hidden="true">
+  <div class="modal fade" id="deleteDocModal" tabindex="-1" aria-labelledby="deleteDocModalLabel" aria-hidden="true" style="display: none">
   <div class="modal-dialog">
     <div class="modal-content">
       
@@ -1172,9 +1177,41 @@
     </div>
   </div>
 </div>
+
+<!-- reupload modal -->
+
+<div class="modal fade documents-modal-confirm documents-modal-reupload" id="reuploadModal" tabindex="-1" style="display: none">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-upload me-2"></i>Reupload Document</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="documents-modal-icon">
+                    <i class="fas fa-upload"></i>
+                </div>
+                <h4 class="mb-3 text-dark">Confirm Reupload</h4>
+                <p class="text-muted mb-4">You are about to reupload this document. The previous version will be replaced, and all related stakeholders will be notified.</p>
+                
+                <div class="mt-4">
+                    <label class="form-label text-start w-100">Upload New File</label>
+                    <input type="file" id="reuploadFile" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png" />
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn documents-btn-modal documents-btn-modal-cancel me-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn documents-btn-modal documents-btn-modal-approve" id="confirmReupload">
+                    <i class="fas fa-upload me-2"></i>Reupload Document
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
   
 <!-- Workflow Document History Modal -->
-<div class="modal fade" id="historyModal" tabindex="-1" aria-labelledby="historyModalLabel" aria-hidden="true">
+<div class="modal fade" id="historyModal" tabindex="-1" aria-labelledby="historyModalLabel" aria-hidden="true" style="display: none">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
 
@@ -1447,12 +1484,12 @@
                                     <i class="fas fa-comments"></i> Note Sheet
                                 </button>
                             </li>
-                            <li class="nav-item" role="presentation">
+                           <!--  <li class="nav-item" role="presentation">
                                 <button class="nav-link" id="todos-tab" data-bs-toggle="tab" data-bs-target="#todos"
                                     type="button" role="tab" aria-controls="todos" aria-selected="false">
                                     <i class="fas fa-tasks"></i> To-Dos
                                 </button>
-                            </li>
+                            </li> -->
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link" id="related-documents-tab" data-bs-toggle="tab"
                                     data-bs-target="#related-documents" type="button" role="tab"
@@ -2306,7 +2343,7 @@
         });
 
         // Return for Correction Modal functionality
-        document.getElementById('confirmReturn').addEventListener('click', function () {
+ /*        document.getElementById('confirmReturn').addEventListener('click', function () {
             const reason = document.getElementById('correctionReason').value;
             const modal = bootstrap.Modal.getInstance(document.getElementById('returnCorrectionModal'));
 
@@ -2316,7 +2353,7 @@
             // Reset the form
             document.getElementById('correctionReason').value = '';
         });
-
+ */
         // Add Document functionality
         const uploadArea = document.getElementById('uploadArea');
         const fileList = document.getElementById('fileList');

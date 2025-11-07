@@ -36,7 +36,7 @@
  });
  
  $(document).on("click", "#viewFilesBtn", function() {
-	 window.location.href = '/admin';
+	 window.location.href = '/files';
  });
  
  $(document).on("click", "#refreshBtn", function() {
