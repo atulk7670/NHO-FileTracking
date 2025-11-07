@@ -1057,6 +1057,30 @@
 	
         
     </style>
+    
+    <!-- Comments Modal for particular document -->
+<div class="modal fade" id="commentModal" tabindex="-1" aria-hidden="true"  style="display: none">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content p-3">
+      <div class="modal-header">
+        <h5 class="modal-title">Comments</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Comments List -->
+        <div id="commentsContainer" style="max-height:400px; overflow-y:auto;"></div>
+
+        <!-- Add new comment -->
+        <div class="mt-3">
+          <textarea id="newComment" class="form-control mention-textarea" placeholder="Write a comment..."></textarea>
+           <ul id="newUserSuggestions" style="display:none;"></ul>
+          <button class="btn btn-primary mt-2" id="postCommentBtn">Post Comment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
    <!-- Return for Correction -->
 <div class="modal fade" id="returnCorrectionModal" tabindex="-1" aria-labelledby="returnCorrectionModalLabel" aria-hidden="true" style="display: none">
@@ -1098,6 +1122,35 @@
     </div>
   </div>
 </div>
+
+<!-- Discard Changes Modal -->
+<div class="modal fade" id="discardChangesModal" tabindex="-1" aria-labelledby="discardChangesModalLabel" aria-hidden="true" style="display: none">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="discardChangesModalLabel">Discard Changes</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <p>Are you sure you want to discard all changes made to this document?</p>
+        <p class="text-muted">
+          This action cannot be undone.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDiscard">
+          Yes, Discard Changes
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
     
   <!-- Check-In Document Modal -->
  <div class="modal fade" id="checkInDocumentModal" tabindex="-1" aria-labelledby="checkInDocumentModalLabel" aria-hidden="true" style="display: none">
@@ -1581,7 +1634,7 @@
                             <div class="tab-pane fade" id="comments" role="tabpanel" aria-labelledby="comments-tab">
                                 <div class="comment-form">
                                  <!--    <div id="commentEditor"></div> -->
-                                 <textarea id="newFolderComment" class="form-control" rows="3" placeholder="Write your comment..."></textarea>
+                                 <textarea id="newFolderComment" class="form-control mention-textarea" rows="3" placeholder="Write your comment..."></textarea>
                                        <ul id="userSuggestions" style="display:none;"></ul>
                                     <button class="btn btn-comment" id="addCommentBtn">Add Note</button>
                                 </div>

@@ -1,6 +1,7 @@
 <portlet:resourceURL var="fetchAssignedFilesURL" id="fetch/assigned/files"></portlet:resourceURL>
 <portlet:resourceURL var="getOnlyOfficeEditURL" id="get/only/office/edit/url"></portlet:resourceURL>
 <portlet:resourceURL var="checkInDocumentURL" id="check/in/doc/url"></portlet:resourceURL>
+<portlet:resourceURL var="discardChangesURL" id="discard/changes/url"></portlet:resourceURL>
 <portlet:resourceURL var="assigneTaskForWorkflowURL" id="/assign/Task/URL"></portlet:resourceURL>
 <portlet:resourceURL var="addFileHistoryUrl" id="add/file/history/url"></portlet:resourceURL>
 <portlet:resourceURL var="getFileHistoryUrl" id="get/file/history/url"></portlet:resourceURL>
@@ -17,6 +18,9 @@
 var checkInDocumentFileEntryId = null;
 var checkInDocumentfilefolderId = null;
 var checkInDocumentUploaderUserId = null;
+
+var checkOutDocumentFileEntryId = null;
+var checkOutDocumentfilefolderId = null;
 
 var deleteDocRowReference = null;
 var deleteDocFileEntryId = null;
@@ -99,7 +103,10 @@ function fetchAssignedFiles(folderId) {
                                     '</button>' +
                                     '<button class="btn btn-history" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'> ' +
                                         '<i class="fas fa-history"></i> View History' +
-                                    '</button>' ;
+                                    '</button>' +
+                                    '<button class="btn btn-comment" onclick="aboutComments(' + task.fileEntryId + ')">' +
+                                    '<i class="fas fa-comment"></i> View Comments' +
+                                    '</button>';
 
                     // Add conditional buttons dynamically
                 if (task.uploaderUserId == currentUserId) {
@@ -133,7 +140,10 @@ function fetchAssignedFiles(folderId) {
                         card +=
                             '<button class="btn btn-outline-success" onclick="checkInDocument(' + task.fileEntryId + ', ' + task.filefolderId + ', ' + task.uploaderUserId + ')">' +
                                 '<i class="fas fa-check-circle"></i> Confirm Edit' +
-                            '</button>';
+                            '</button>' + 
+                            '<button class="btn btn-outline-danger" onclick="checkOutDocument(' + task.fileEntryId + ', ' + task.filefolderId + ')">' +
+                            '<i class="fas fa-times-circle"></i> Discard Changes' +
+                        '</button>';
                     }
                     if (status === "Rejected") {
                         card +=
@@ -236,6 +246,53 @@ function saveCheckInBtn(fileEntryId,currentFolderId,versionType,versionNotes,upl
 	        }
 	    });
 	}
+	
+	
+	//cancel edit changes
+	
+	function checkOutDocument(fileEntryId,filefolderId) {
+	debugger;
+	checkOutDocumentFileEntryId = fileEntryId;
+	checkOutDocumentfilefolderId = filefolderId;
+    $('#discardChangesModal').modal('show');
+  }
+	
+	$(document).on("click", "#confirmDiscard", function () {
+		debugger;
+	    if (checkOutDocumentFileEntryId === null || checkOutDocumentfilefolderId === null) {
+	    	return;
+	    }
+	    discardChanges(checkOutDocumentFileEntryId,checkOutDocumentfilefolderId);
+	});
+
+	function discardChanges(fileEntryId,currentFolderId) {
+		 debugger;
+		    $.ajax({
+		        url: "${discardChangesURL}",
+		        type: "GET",
+		        data: {
+		            "<portlet:namespace/>fileEntryId": fileEntryId,
+		        },
+		        success: function(response) {
+		        	debugger;
+		        	 var res = (typeof response === 'string') ? JSON.parse(response) : response;
+		             if (res.status === "success") {
+		            	 $('#discardChangesModal').modal('hide');
+		            	 Liferay.Util.openToast({message: "Document discarded successfully.", type: 'success'});
+		            	/*  const folderId = sessionStorage.getItem("folderId");
+		            	 addFileHistory(folderId, "Edit", "", "Pending", "");
+		            	 assigneTaskForWorkflow(fileEntryId, uploaderUserId, "Edit"); */
+		                fetchAssignedFiles(currentFolderId); // refresh table
+		            } else {
+		                alert("Failed to check out document: " + response);
+		            }
+		        },
+		        error: function(xhr, status, error) {
+		            alert("Error while checking out document: " + error);
+		        }
+		    });
+		}
+
 	
 //Delete Document
 function deleteDoc(button,fileEntryId,filefolderId,documentName) {
@@ -386,10 +443,11 @@ async function uploadDocuments(inputId,docName,docDesc,folderId,comment,folderCr
 	      console.log("Upload Success:", result);
 	      addFileHistory(folderId,"Document Added","","Pending","",result.title);
 	  	  Liferay.Util.openToast({message: "Document has been uploaded successfully.", type: 'success'});
-	  	  const currentUserId = <%=themeDisplay.getUserId()%>;
+	  	var currentUserId = String(<%= themeDisplay.getUserId() %>);
 	  	    if (folderCreatorId) {
 	  	    	debugger;
 	  	        if (folderCreatorId === currentUserId) {
+	  	        	debugger;
 	  	            assigneTaskForWorkflow(result.id, result.creator.id, "Upload", comment);
 	  	        }
 	  	    } else {
@@ -1125,172 +1183,163 @@ $(document).on("click", ".add-reply-btn", function () {
 	}
 
 // @ suggestion for users code
+let selectedIndex = -1;
 
-  let selectedIndex = -1; 
+$(document).on('keyup', '.mention-textarea', function (e) {
+    const $textarea = $(this);
+    const val = $textarea.val();
+    const cursorPos = this.selectionStart;
 
- $(document).on('keyup', '#newFolderComment', function (e) {
-   const val = $(this).val();
-   const cursorPos = this.selectionStart;
+    // Determine corresponding suggestion list
+    let $list;
+    if ($textarea.attr('id') === 'newFolderComment') $list = $("#userSuggestions");
+    else if ($textarea.attr('id') === 'newComment') $list = $("#newUserSuggestions");
+    else $list = $textarea.siblings('ul.mention-suggestions'); // replies
 
-   // Handle arrow key navigation only when list visible
-   const $suggestions = $("#userSuggestions");
-   const items = $(".suggestion-item");
+    const items = $list.find(".suggestion-item");
 
-   if ($suggestions.is(":visible") && items.length > 0) {
-     if (e.key === "ArrowDown") {
-       e.preventDefault();
-       selectedIndex = (selectedIndex + 1) % items.length;
-       highlightItem(items);
-       ensureVisible(items.eq(selectedIndex), $suggestions);
-       return;
-     } else if (e.key === "ArrowUp") {
-       e.preventDefault();
-       selectedIndex = (selectedIndex - 1 + items.length) % items.length;
-       highlightItem(items);
-       ensureVisible(items.eq(selectedIndex), $suggestions);
-       return;
-     } else if (e.key === "Enter" && selectedIndex >= 0) {
-    	 debugger;
-       e.preventDefault();
-       e.stopPropagation();
-       const name = items.eq(selectedIndex).text().trim();
-       insertMention(name);
-       return;
-     }
-   }
+    // Arrow key navigation
+    if ($list.is(":visible") && items.length > 0) {
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            selectedIndex = (selectedIndex + 1) % items.length;
+            highlightItem(items);
+            ensureVisible(items.eq(selectedIndex), $list);
+            return;
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+            highlightItem(items);
+            ensureVisible(items.eq(selectedIndex), $list);
+            return;
+        } else if (e.key === "Enter" && selectedIndex >= 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            const name = items.eq(selectedIndex).text().trim();
+            insertMention($textarea[0], name, $list);
+            return;
+        }
+    }
 
-   // Detect @ mention
-   const beforeCursor = val.substring(0, cursorPos);
-   const match = beforeCursor.match(/@(\w*)$/);
+    // Detect @mention
+    const beforeCursor = val.substring(0, cursorPos);
+    const match = beforeCursor.match(/@(\w*)$/);
 
-   if (match) {
-     const searchText = match[1].toLowerCase();
-     showSuggestions(this, searchText);
-   } else {
-     $("#userSuggestions").hide();
-     selectedIndex = -1;
-   }
- });
+    if (match) {
+        const searchText = match[1].toLowerCase();
+        showSuggestions($textarea, searchText, $list);
+    } else {
+        $list.hide();
+        selectedIndex = -1;
+    }
+});
 
- function showSuggestions(textarea, filterText) {
-   const $textarea = $(textarea);
-   const offset = $textarea.position();
-   const height = $textarea.outerHeight();
-   const $list = $("#userSuggestions");
-   $list.empty();
-   selectedIndex = -1;
+function showSuggestions($textarea, filterText, $list) {
+    $list.empty();
+    selectedIndex = -1;
 
-   // Filter users dynamically
-   const filtered = nhoUsers.filter(function (u) {
-     return u.fullName.toLowerCase().startsWith(filterText);
-   });
+    const filtered = nhoUsers.filter(u => u.fullName.toLowerCase().startsWith(filterText));
+    if (filtered.length === 0) {
+        $list.hide();
+        return;
+    }
 
-   if (filtered.length === 0) {
-     $list.hide();
-     return;
-   }
+    filtered.forEach(u => {
+        $list.append(
+            "<li class='suggestion-item' style='padding:8px 12px; cursor:pointer; background:#fff; color:#000;'>" +
+            "<i class='bi bi-person-circle me-2'></i>" + u.fullName +
+            "</li>"
+        );
+    });
 
-   // Build suggestion list
-   let listItems = "";
-   filtered.forEach(function (u) {
-     listItems +=
-       "<li class='suggestion-item' style='padding:8px 12px; cursor:pointer; background:#fff; color:#000; transition:background-color 0.2s ease;'>" +
-       "<i class='bi bi-person-circle me-2'></i>" + u.fullName +
-       "</li>";
-   });
+    const offset = $textarea.position();
+    $list.css({
+        position: "absolute",
+        background: "#fff",
+        border: "1px solid #dee2e6",
+        borderRadius: "0.375rem",
+        padding: "0",
+        listStyle: "none",
+        zIndex: 99999,
+        top: offset.top - 160,
+        left: offset.left,
+        width: $textarea.outerWidth(),
+        maxHeight: "150px",
+        overflowY: "auto",
+        display: "block",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.15)"
+    });
 
-   $list.append(listItems);
+    // Hover effect
+    $list.find(".suggestion-item").hover(
+        function () {
+            $list.find(".suggestion-item").removeClass("active-item").css("background-color", "#fff");
+            $(this).addClass("active-item").css("background-color", "#e9ecef");
+            selectedIndex = $(this).index();
+        },
+        function () {
+            if (!$(this).hasClass("active-item")) $(this).css("background-color", "#fff");
+        }
+    );
+}
 
-   // Position above textarea (like hover effect)
-   $list.css({
-     position: "absolute",
-     background: "#fff",
-     border: "1px solid #dee2e6",
-     borderRadius: "0.375rem",
-     padding: "0",
-     listStyle: "none",
-     zIndex: 99999,
-     top: offset.top - 160, // position above textarea
-     left: offset.left,
-     width: $textarea.outerWidth(),
-     boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-     color: "#212529",
-     fontSize: "14px",
-     maxHeight: "150px",
-     overflowY: "auto",
-     display: "block"
-   });
+function highlightItem(items) {
+    items.removeClass("active-item").css("background-color", "#fff");
+    items.eq(selectedIndex).addClass("active-item").css("background-color", "#e9ecef");
+}
 
-   // Hover effect
-   $(".suggestion-item").hover(
-     function () {
-       $(".suggestion-item").removeClass("active-item").css("background-color", "#fff");
-       $(this).addClass("active-item").css("background-color", "#e9ecef");
-       selectedIndex = $(this).index();
-     },
-     function () {
-       if (!$(this).hasClass("active-item")) $(this).css("background-color", "#fff");
-     }
-   );
- }
+function ensureVisible($item, $container) {
+    const itemTop = $item.position().top;
+    const itemBottom = itemTop + $item.outerHeight();
+    const containerScrollTop = $container.scrollTop();
+    const containerHeight = $container.height();
 
- function highlightItem(items) {
-   items.removeClass("active-item").css("background-color", "#fff");
-   const selected = items.eq(selectedIndex);
-   selected.addClass("active-item").css("background-color", "#e9ecef");
- }
+    if (itemBottom > containerHeight) $container.scrollTop(containerScrollTop + (itemBottom - containerHeight));
+    else if (itemTop < 0) $container.scrollTop(containerScrollTop + itemTop);
+}
 
- // Scroll auto adjust when highlighted item goes out of view
- function ensureVisible($item, $container) {
-   const itemTop = $item.position().top;
-   const itemBottom = itemTop + $item.outerHeight();
-   const containerScrollTop = $container.scrollTop();
-   const containerHeight = $container.height();
+function insertMention(textarea, name, $list) {
+    const text = textarea.value;
+    let cursorPos = textarea.selectionStart;
+    
+    if (text.charAt(cursorPos - 1) === "\n") {
+        textarea.value = text.slice(0, cursorPos - 1) + text.slice(cursorPos);
+        cursorPos = cursorPos - 1;
+    }
+    const before = textarea.value.substring(0, cursorPos);
+    const after = textarea.value.substring(cursorPos);
 
-   if (itemBottom > containerHeight) {
-     $container.scrollTop(containerScrollTop + (itemBottom - containerHeight));
-   } else if (itemTop < 0) {
-     $container.scrollTop(containerScrollTop + itemTop);
-   }
- }
- function insertMention(name) {
-	  const textarea = $('#newFolderComment')[0];
-	  const text = textarea.value;
-	  let cursorPos = textarea.selectionStart;
+    // Replace the @mention with selected name
+    const newBefore = before.replace(/@(\w*)$/, "@" + name + " "); 
 
-	  if (text.charAt(cursorPos - 1) === "\n") {
-	    textarea.value = text.slice(0, cursorPos - 1) + text.slice(cursorPos);
-	    cursorPos = cursorPos - 1;
-	  }
+    textarea.value = newBefore + after;
 
-	  const before = textarea.value.substring(0, cursorPos);
-	  const after = textarea.value.substring(cursorPos);
-	 /*  const newBefore = before.replace(/@(\w*)$/, name + " "); */ 
-	  const newBefore = before.replace(/@(\w*)$/, "@" + name + " ");
-	  textarea.value = newBefore + after;
+    // Move cursor to end of inserted mention
+    const newCursorPos = newBefore.length;
+    textarea.setSelectionRange(newCursorPos, newCursorPos);
 
-	  // Step 3 Hide suggestion list
-	  $("#userSuggestions").hide();
-	  selectedIndex = -1;
-	  
-	  textarea.focus();
-	}
+    // Hide suggestion list
+    $list.hide();
 
+    selectedIndex = -1;
 
- // Click select
- $(document).on('click', '.suggestion-item', function () {
-   const name = $(this).text().trim();
-   insertMention(name);
- });
+    textarea.focus();
+}
 
- // Hide list on outside click
- $(document).on('click', function (e) {
-   if (!$(e.target).closest('#userSuggestions, #newFolderComment').length) {
-     $('#userSuggestions').hide();
-     selectedIndex = -1;
-   }
- });
- 
+$(document).on('click', '.suggestion-item', function () {
+    const name = $(this).text().trim();
+    const $list = $(this).closest('ul');
+    const $textarea = $list.siblings('.mention-textarea');
+    insertMention($textarea[0], name, $list);
+});
+
+// Hide suggestion list on outside click
+$(document).on('click', function (e) {
+    if (!$(e.target).closest('.mention-suggestions, .mention-textarea').length) {
+    	$('.suggestion-item').hide();
+        selectedIndex = -1;
+    }
+});
  
 //Get File Details code
 
@@ -1472,4 +1521,146 @@ async function reuploadDocumentFile(file, taskId, fileEntryId,documentName,descr
         Liferay.Util.openToast({ message: "Unexpected error occurred during file re-upload.", type: "danger" });
     }
 }
+
+//Comment code
+
+let headers = {
+    "Content-Type": "application/json",
+    "x-csrf-token": Liferay.authToken
+};
+let currentDocumentId = null;
+
+// Open comment modal
+function aboutComments(fileEntryId) {
+    debugger;
+    console.log("Opening comments for fileEntryId:", fileEntryId);
+    currentDocumentId = fileEntryId;
+    $("#commentModal").modal("show");
+    $("#commentsContainer").html("<p>Loading comments...</p>");
+    fetchComments(fileEntryId);
+}
+
+// Fetch comments and nested replies
+function fetchComments(documentId) {
+    debugger;
+    console.log("Fetching comments for documentId:", documentId);
+
+    fetch('/o/headless-delivery/v1.0/documents/' + documentId + '/comments', { headers })
+        .then(res => {
+            console.log("Fetch comments response status:", res.status);
+            return res.json();
+        })
+        .then(data => {
+            console.log("Comments data received:", data);
+            let comments = data.items || [];
+            Promise.all(comments.map(fetchReplies))
+                .then(commentsWithReplies => {
+                    console.log("Comments with nested replies:", commentsWithReplies);
+                    renderComments(commentsWithReplies);
+                });
+        })
+        .catch(err => {
+            console.error("Error fetching comments:", err);
+            $("#commentsContainer").html('<p class="text-danger">'+err.message+'</p>');
+        });
+}
+
+// Fetch replies of a comment recursively
+function fetchReplies(comment) {
+    debugger;
+    console.log("Fetching replies for commentId:", comment.id);
+
+    return fetch('/o/headless-delivery/v1.0/comments/' + comment.id + '/comments', { headers })
+        .then(res => {
+            console.log("Fetch replies response for commentId", comment.id, "status:", res.status);
+            return res.json();
+        })
+        .then(replyData => {
+            console.log("Replies received for commentId", comment.id, ":", replyData.items);
+            let replies = replyData.items || [];
+            return Promise.all(replies.map(fetchReplies)).then(nestedReplies => {
+                comment.replies = nestedReplies;
+                return comment;
+            });
+        });
+}
+
+// Render comments & nested replies
+function renderComments(comments) {
+    debugger;
+    console.log("Rendering comments:", comments);
+
+    function render(comment, level) {
+        console.log("Rendering comment id:", comment.id, "level:", level);
+        let margin = level * 20;
+
+        // Format date
+        let dateStr = comment.dateCreated ? new Date(comment.dateCreated).toLocaleString() : "";
+
+        let html = '<div style="margin-left:' + margin + 'px; border-left:2px solid #ccc; padding-left:10px; margin-top:10px;">' +
+                      '<p><strong>' + (comment.creator?.name || 'User') + '</strong> <small class="text-muted" style="font-size:0.8em;">' + dateStr + '</small></p>' +
+                      '<p>' + comment.text + '</p>' +
+                      '<button class="btn btn-sm btn-link" onclick="toggleReplyBox(' + comment.id + ')">Reply</button>' +
+                      '<div id="replyBox-' + comment.id + '" style="display:none; margin-top:5px;">' +
+                        '<textarea id="replyText-' + comment.id + '" class="form-control mention-textarea" placeholder="Write a reply..."></textarea>' +
+                        '<ul id="replyUserSuggestions-' + comment.id + '" class="mention-suggestions" style="display:none; list-style:none; padding-left:5px; margin-top:2px;"></ul>' + // <-- added ul here
+                        '<button class="btn btn-success btn-sm mt-1" onclick="postReply(' + comment.id + ')">Post Reply</button>' +
+                      '</div>';
+        if(comment.replies && comment.replies.length) {
+            comment.replies.forEach(r => { html += render(r, level+1); });
+        }
+        html += '</div>';
+        return html;
+    }
+
+    $("#commentsContainer").html(comments.map(c => render(c, 0)).join(''));
+    console.log("Comments rendered in UI");
+}
+
+
+
+// Toggle reply box
+function toggleReplyBox(commentId) {
+    debugger;
+    console.log("Toggling reply box for commentId:", commentId);
+    $('#replyBox-' + commentId).toggle();
+}
+
+// Post new comment
+ $(document).on("click", "#postCommentBtn", function () {
+    debugger;
+    let text = $('#newComment').val().trim();
+    console.log("Posting new comment:", text);
+    if(!text) return alert('Please write a comment');
+    fetch('/o/headless-delivery/v1.0/documents/' + currentDocumentId + '/comments', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({text: text})
+    }).then(res => { 
+        console.log("Post comment response status:", res.status);
+        if(res.ok) { 
+            $('#newComment').val('');
+            fetchComments(currentDocumentId);
+        }
+    }).catch(err => console.error("Error posting comment:", err));
+});
+
+// Post reply to a comment
+function postReply(commentId) {
+    debugger;
+    let text = $('#replyText-' + commentId).val().trim();
+    console.log("Posting reply for commentId:", commentId, "text:", text);
+    if(!text) return alert('Please write something');
+    fetch('/o/headless-delivery/v1.0/comments/' + commentId + '/comments', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({text: text})
+    }).then(res => { 
+        console.log("Post reply response status:", res.status);
+        if(res.ok) fetchComments(currentDocumentId); 
+    }).catch(err => console.error("Error posting reply:", err));
+}
+
+
+
 </script>

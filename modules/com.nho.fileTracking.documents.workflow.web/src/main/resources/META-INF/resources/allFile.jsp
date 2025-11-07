@@ -565,9 +565,9 @@
                 <div class="documents-modal-icon">
                     <i class="fas fa-user-plus"></i>
                 </div>
-                <h4 class="mb-3 text-dark">Assign Document</h4>
+                <h4 class="mb-3 text-dark">Assign File</h4>
                 <p class="text-muted mb-4">
-                    Select a department and user to assign this document. Once assigned, the selected user will be notified.
+                    Select a department and user to assign this File. Once assigned, the selected user will be notified.
                 </p>
 
                 <div class="documents-modal-document-info mb-4">
@@ -853,7 +853,7 @@
 	        sessionStorage.setItem("folderName", folderName);
 	        sessionStorage.setItem("folderCreatorId", folderCreatorId);
 	        // Navigate without showing in URL
-	        window.location.href = "/file-detail";
+	        window.open("/file-detail", "_blank"); 
 	   }
         
        //approve file code
