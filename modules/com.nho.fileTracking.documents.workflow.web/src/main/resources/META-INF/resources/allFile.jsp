@@ -1,3 +1,6 @@
+<%@page import="com.liferay.portal.kernel.dao.orm.QueryUtil"%>
+<%@page import="com.liferay.portal.kernel.service.OrganizationLocalServiceUtil"%>
+<%@page import="com.liferay.portal.kernel.model.Organization"%>
 <% if(friendlyURL=="files") { %>
 <portlet:resourceURL var="fetchAssignedFoldersURL" id="fetch/assigned/folders"></portlet:resourceURL>
 <style>
@@ -463,7 +466,7 @@
     </div>
 
     <!-- Approval Modal -->
-    <div class="modal fade documents-modal-confirm documents-modal-approve" id="approveModal" tabindex="-1">
+    <div class="modal fade documents-modal-confirm documents-modal-approve" id="approveModal" tabindex="-1" style="display: none">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -490,10 +493,10 @@
                         </div>
                     </div>
                     
-                    <div class="mt-4">
+                   <!--  <div class="mt-4">
                         <label class="form-label text-start w-100">Additional Comments (Optional)</label>
                         <textarea class="form-control" rows="3" placeholder="Add any additional comments or notes..."></textarea>
-                    </div>
+                    </div> -->
                 </div>
                 <div class="modal-footer justify-content-center">
                     <button type="button" class="btn documents-btn-modal documents-btn-modal-cancel me-3" data-bs-dismiss="modal">Cancel</button>
@@ -506,7 +509,7 @@
     </div>
 
     <!-- Rejection Modal -->
-    <div class="modal fade documents-modal-confirm documents-modal-reject" id="rejectModal" tabindex="-1">
+    <div class="modal fade documents-modal-confirm documents-modal-reject" id="rejectModal" tabindex="-1" style="display: none">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -535,7 +538,7 @@
                     
                     <div class="mt-4">
                         <label class="form-label text-start w-100">Reason for Rejection <span class="text-danger">*</span></label>
-                        <textarea class="form-control" rows="3" placeholder="Please provide detailed reason for rejection..." required></textarea>
+                        <textarea class="form-control" rows="3" id="rejectionComment" placeholder="Please provide detailed reason for rejection..." required></textarea>
                         <div class="form-text text-danger">This field is required for rejection.</div>
                     </div>
                 </div>
@@ -548,6 +551,82 @@
             </div>
         </div>
     </div>
+    
+    <!-- Assign Modal -->
+<div class="modal fade documents-modal-confirm documents-modal-assign" id="assignModal" tabindex="-1" style="display: none;">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Assign Task</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="documents-modal-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h4 class="mb-3 text-dark">Assign Document</h4>
+                <p class="text-muted mb-4">
+                    Select a department and user to assign this document. Once assigned, the selected user will be notified.
+                </p>
+
+                <div class="documents-modal-document-info mb-4">
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>Document ID:</strong><br>
+                            <span id="assignDocId">-</span>
+                        </div>
+                        <div class="col-6">
+                            <strong>File Name:</strong><br>
+                            <span id="assignFileName">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Dropdown -->
+                <div class="form-group mb-3">
+                    <label for="departmentDropdown" class="form-label fw-semibold">Department:</label>
+                    <select id="departmentDropdown" class="form-control">
+                        <option value="">-- Select Department --</option>
+                        <%
+                            java.util.List<Organization> allOrgs =
+                                OrganizationLocalServiceUtil.getOrganizations(QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+                            for (Organization org : allOrgs) {
+                        %>
+                            <option value="<%= org.getOrganizationId() %>"><%= org.getName() %></option>
+                        <%
+                            }
+                        %>
+                    </select>
+                </div>
+
+                <!-- User Dropdown -->
+                <div class="form-group mb-3">
+                    <label for="assignUserDropdown" class="form-label fw-semibold">User:</label>
+                    <select id="assignUserDropdown" class="form-control"></select>
+                    <span id="user-validation" class="hide error-text text-danger small">User cannot be empty.</span>
+                </div>
+
+                <!-- Comment Textarea -->
+                <div class="form-group mb-2">
+                    <label for="assignComment" class="form-label fw-semibold">Comment:</label>
+                    <textarea id="assignComment" class="form-control" rows="3" placeholder="Enter your comment..."></textarea>
+                    <span id="assignComment-validation" class="hide error-text text-danger small">Assign Comment cannot be empty.</span>
+                </div>
+            </div>
+
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn documents-btn-modal documents-btn-modal-cancel me-3" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="btn documents-btn-modal documents-btn-modal-approve" id="confirmAssignButton">
+                    <i class="fas fa-user-check me-2"></i>Assign Task
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 
     <!-- JavaScript Libraries -->
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
@@ -654,30 +733,35 @@
                                        'onclick="viewFolder(' + row.folderId + ', \'' + row.folderName.replace(/'/g, "\\'") + '\', ' + row.creatorId + ')">' +
                                        '<i class="fas fa-eye"></i></button>';
                             if (row.isNhoAdmin) {
-                            	debugger;
-                                actions += '<button class="documents-btn-action documents-btn-approve" title="Approve" ' +
-                                           'onclick="approveRow(this, ' + row.folderId + ')">' +
-                                           '<i class="fas fa-check"></i></button>';
+                            	
+                           	   actions += '<button class="documents-btn-action documents-btn-approve" title="Approve" ' +
+                              'data-sno="' + row.sNo + '" data-filename="' + row.folderName + '" ' +
+                              'onclick="approveRow(this, ' + row.folderId + ')">' +
+                               '<i class="fas fa-check"></i></button>';
 
                                 actions += '<button class="documents-btn-action documents-btn-reject" title="Reject" ' +
+                                'data-sno="' + row.sNo + '" data-filename="' + row.folderName + '" ' +
                                            'onclick="deleteRow(this, ' + row.folderId + ')">' +
                                            '<i class="fas fa-times"></i></button>';
 
                                 actions += '<button class="documents-btn-action documents-btn-assign" title="Assign To" ' +
+                                           'data-sno="' + row.sNo + '" data-filename="' + row.folderName + '" ' +
                                            'onclick="assignRow(this, ' + row.folderId + ')">' +
                                            '<i class="fas fa-share-alt"></i></button>';
                             } 
                             else {
                                 // Approve  only for approver
                                 if (currentUserId == row.approverUserId) {
-                                    actions += '<button class="documents-btn-action documents-btn-approve" title="Approve" ' +
-                                               'onclick="approveRow(this, ' + row.folderId + ')">' +
-                                               '<i class="fas fa-check"></i></button>';
+                                	 actions += '<button class="documents-btn-action documents-btn-approve" title="Approve" ' +
+                                     'data-sno="' + row.sNo + '" data-filename="' + row.folderName + '" ' +
+                                     'onclick="approveRow(this, ' + row.folderId + ')">' +
+                                     '<i class="fas fa-check"></i></button>';
                                 }
 
                                 // Reject  only if not approved & not creator
                                 if (row.status.toLowerCase() !== 'approved' && currentUserId != row.creatorId) {
                                     actions += '<button class="documents-btn-action documents-btn-reject" title="Reject" ' +
+                                    'data-sno="' + row.sNo + '" data-filename="' + row.folderName + '" ' +
                                                'onclick="deleteRow(this, ' + row.folderId + ')">' +
                                                '<i class="fas fa-times"></i></button>';
                                 }
@@ -685,6 +769,7 @@
                                 // Assign  only if not creator
                                 if (currentUserId != row.creatorId) {
                                     actions += '<button class="documents-btn-action documents-btn-assign" title="Assign To" ' +
+                                               'data-sno="' + row.sNo + '" data-filename="' + row.folderName + '" ' +
                                                'onclick="assignRow(this, ' + row.folderId + ')">' +
                                                '<i class="fas fa-share-alt"></i></button>';
                                 }
@@ -773,6 +858,94 @@
         
        //approve file code
 
+        var approveRowReference = null;
+		var approveFolderId = null;
+		
+       function approveRow(button,folderId) {
+        debugger;
+   	   currentDocumentId = $(button).data('sno');
+       currentDocumentName = $(button).data('filename');
+          
+       $('#approveDocId').text('DOC-' + currentDocumentId.toString().padStart(3, '0'));
+       $('#approveFileName').text(currentDocumentName);
+	   approveFolderId = folderId;
+	   approveRowReference = $(button).closest("tr");
+	   $('#approveModal').modal('show');
+	 }
 
+       $(document).on("click", "#confirmApprove", function () {
+    		debugger;
+    	    if (approveRowReference === null || approveFolderId === null) return;
+    	    updateDocumentStatus("","","approve","","",approveFolderId);
+    	});
+       
+       //assign file code
+       
+        var assignRowReference = null;
+		var assignId = null;
+		var assignFolderId = null;
+       
+       function assignRow(button,folderId) {
+		debugger;
+		assignDocId = $(button).data('sno');
+		assignFileName = $(button).data('filename');
+	          
+       $('#assignDocId').text('DOC-' + assignDocId.toString().padStart(3, '0'));
+       $('#assignFileName').text(assignFileName);
+	       
+		assignFolderId = folderId;
+		assignRowReference = $(button).closest("tr");
+	    $('#assignModal').modal('show');
+	}
+       
+      $(document).on("click", "#confirmAssignButton", function () {
+    	 debugger;
+   		let userId=$("#assignUserDropdown").val();
+   		let comment=$("#assignComment").val();
+   	    if  (assignRowReference === null || userId === null || assignFolderId === null || comment.trim() === ''){
+   	    	if(userId === null){
+   	    		$("#user-validation").removeClass("hide");
+   	    	}else{
+   	    		$("#user-validation").addClass("hide");
+   	    	}
+   	    	if(comment.trim() === ''){
+   	    		$("#assignComment-validation").removeClass("hide");
+   	    	}else{
+   	    		$("#assignComment-validation").addClass("hide");
+   	    	}
+   	    	return;
+   	    }
+   	    updateDocumentStatus("","","assign",userId,comment,assignFolderId);
+   	});
+      
+      
+      //complete file reject code
+      var rejectFolderId=null;
+      var deleteRowReference = null;
+      
+      function deleteRow(button,folderId) {
+    	rejectDocId = $(button).data('sno');
+  		rejectFileName = $(button).data('filename');
+  	          
+        $('#rejectDocId').text('DOC-' + rejectDocId.toString().padStart(3, '0'));
+        $('#rejectFileName').text(rejectFileName);
+	    rejectFolderId = folderId;
+	    deleteRowReference = $(button).closest("tr");
+	    $('#rejectModal').modal('show');
+	}
+      
+      $(document).on("click", "#confirmReject", function () {
+    	  debugger;
+    		let comment=$("#rejectionComment").val();
+    	    if (deleteRowReference === null || rejectFolderId === null || comment.trim() === '') {
+    	    	if(comment.trim() === ''){
+    	    		$("#rejection-validation").removeClass("hide");
+    	    	}else{
+    	    		$("#rejection-validation").addClass("hide");
+    	    	}
+    	    	return;
+    	    }
+    	    updateDocumentStatus("","","reject","",comment,rejectFolderId);
+    	});
     </script>
     <%}%>
