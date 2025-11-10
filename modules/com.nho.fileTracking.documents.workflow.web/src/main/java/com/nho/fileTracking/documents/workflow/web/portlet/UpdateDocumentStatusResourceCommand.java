@@ -199,34 +199,36 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
     }
     
    
-    public void reassignFolderTasks( ThemeDisplay themeDisplay, long folderId, long assignUserId, String comment) {
-    	  DLFolder folder=null;
-          try {
-				 folder = DLFolderLocalServiceUtil.getDLFolder(folderId);
-			} catch (PortalException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-        User assignee=null;
-		try {
-			assignee = UserLocalServiceUtil.getUser(assignUserId);
-		} catch (PortalException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-          try {
-          ExpandoBridge expandoBridge = folder.getExpandoBridge();
-          expandoBridge.setAttribute("assignedUserId", String.valueOf(assignUserId));
-          expandoBridge.setAttribute("assignedUserName", assignee.getFullName());
-          expandoBridge.setAttribute("status", "Pending");
+    public void reassignFolderTasks(ThemeDisplay themeDisplay, long folderId, long assignUserId, String comment) {
+        DLFolder folder = null;
 
-          DLFolderLocalServiceUtil.updateDLFolder(folder);
-          }catch(Exception e) {
-          	e.printStackTrace();
-          }
-          
         try {
-            // Step 1: Fetch all files in the folder
+            folder = DLFolderLocalServiceUtil.getDLFolder(folderId);
+        } catch (PortalException e) {
+            e.printStackTrace();
+        }
+
+        User assignee = null;
+        try {
+            assignee = UserLocalServiceUtil.getUser(assignUserId);
+        } catch (PortalException e) {
+            e.printStackTrace();
+        }
+
+        // 🔹 Update folder-level custom fields
+        try {
+            ExpandoBridge expandoBridge = folder.getExpandoBridge();
+            expandoBridge.setAttribute("assignedUserId", String.valueOf(assignUserId));
+            expandoBridge.setAttribute("assignedUserName", assignee.getFullName());
+            expandoBridge.setAttribute("status", "Pending");
+
+            DLFolderLocalServiceUtil.updateDLFolder(folder);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        try {
+            // 🔹 Fetch all files inside the folder
             List<DLFileEntry> filesInFolder = DLFileEntryLocalServiceUtil.getFileEntries(
                 themeDisplay.getScopeGroupId(),
                 folderId,
@@ -240,36 +242,44 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
                 return;
             }
 
-            // Step 2: Fetch all pending workflow tasks for the company
+            // 🔹 Fetch all pending workflow tasks across the company
             List<WorkflowTask> allPendingWorkflowTasks = WorkflowTaskManagerUtil.getWorkflowTasks(
-                    themeDisplay.getCompanyId(),
-                    false, // false = not completed
-                    QueryUtil.ALL_POS,
-                    QueryUtil.ALL_POS,
-                    null
+                themeDisplay.getCompanyId(),
+                false, // not completed
+                QueryUtil.ALL_POS,
+                QueryUtil.ALL_POS,
+                null
+            );
+
+            // 🔹 Loop through files
+            for (DLFileEntry fileEntry : filesInFolder) {
+
+                // ✅ Get *all versions* of this file
+                List<DLFileVersion> allVersions = DLFileVersionLocalServiceUtil.getFileVersions(
+                    fileEntry.getFileEntryId(),
+                    WorkflowConstants.STATUS_ANY
                 );
 
-            // Step 3: Loop through files and assign tasks
-            for (DLFileEntry fileEntry : filesInFolder) {
-                DLFileVersion latestVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(fileEntry.getUserId() ,fileEntry.getFileEntryId());
-                long classPK = latestVersion.getFileVersionId();
+                for (DLFileVersion version : allVersions) {
+                    long classPK = version.getFileVersionId();
 
-                // Filter pending tasks for this file
-                List<WorkflowTask> fileTasks = allPendingWorkflowTasks.stream()
-                    .filter(task -> {
-                        Map<String, Serializable> ctx = task.getOptionalAttributes();
-                        Object pkObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
-                        long pk = 0;
-                        if (pkObj instanceof Long) pk = (Long) pkObj;
-                        else if (pkObj instanceof String) pk = Long.parseLong(pkObj.toString());
-                        return pk == classPK;
-                    })
-                    .collect(Collectors.toList());
+                    // 🔹 Filter tasks related to this version
+                    List<WorkflowTask> fileTasks = allPendingWorkflowTasks.stream()
+                        .filter(task -> {
+                            Map<String, Serializable> ctx = task.getOptionalAttributes();
+                            Object pkObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
+                            if (pkObj == null) return false;
+                            long pk = 0;
+                            if (pkObj instanceof Long) pk = (Long) pkObj;
+                            else if (pkObj instanceof String) pk = Long.parseLong(pkObj.toString());
+                            return pk == classPK;
+                        })
+                        .collect(Collectors.toList());
 
-                // Assign each task to the new user
-                for (WorkflowTask task : fileTasks) {
-                    try {
-                        WorkflowTaskManagerUtil.assignWorkflowTaskToUser(
+                    // 🔹 Assign tasks for each version
+                    for (WorkflowTask task : fileTasks) {
+                        try {
+                            WorkflowTaskManagerUtil.assignWorkflowTaskToUser(
                                 themeDisplay.getCompanyId(),
                                 themeDisplay.getUserId(),
                                 task.getWorkflowTaskId(),
@@ -277,12 +287,16 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
                                 comment,
                                 null,
                                 new HashMap<>()
-                        );
+                            );
 
-                        _log.info("Assigned taskId " + task.getWorkflowTaskId() + " of fileId " 
-                                  + fileEntry.getFileEntryId() + " to userId " + assignUserId);
-                    } catch (Exception e) {
-                        _log.error("Failed to assign taskId " + task.getWorkflowTaskId() + " for fileId " + fileEntry.getFileEntryId(), e);
+                            _log.info("✅ Assigned taskId " + task.getWorkflowTaskId() +
+                                    " of fileVersionId " + version.getFileVersionId() +
+                                    " (fileEntryId: " + fileEntry.getFileEntryId() + ") to userId " + assignUserId);
+
+                        } catch (Exception e) {
+                            _log.error("❌ Failed to assign taskId " + task.getWorkflowTaskId() +
+                                    " for fileVersionId " + version.getFileVersionId(), e);
+                        }
                     }
                 }
             }
@@ -291,28 +305,29 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
             _log.error("Error reassigning tasks for folderId: " + folderId, e);
         }
     }
+
     
     public void approveFolderTasks(ThemeDisplay themeDisplay, long folderId, String comment) {
-    	
-    	  DLFolder folder=null;
-          try {
-				 folder = DLFolderLocalServiceUtil.getDLFolder(folderId);
-			} catch (PortalException e) {
-				e.printStackTrace();
-			}
-          try {
-              ExpandoBridge expandoBridge = folder.getExpandoBridge();
-              expandoBridge.setAttribute("assignedUserId", String.valueOf(folder.getUserId()));
-              expandoBridge.setAttribute("assignedUserName", folder.getUserName());
-              expandoBridge.setAttribute("status", "Approved");
 
-              DLFolderLocalServiceUtil.updateDLFolder(folder);
-              }catch(Exception e) {
-              	e.printStackTrace();
-              }
-    	
+        DLFolder folder = null;
         try {
-            // Step 1: Fetch all documents under the folder
+            folder = DLFolderLocalServiceUtil.getDLFolder(folderId);
+        } catch (PortalException e) {
+            e.printStackTrace();
+        }
+
+        try {
+            ExpandoBridge expandoBridge = folder.getExpandoBridge();
+            expandoBridge.setAttribute("assignedUserId", String.valueOf(folder.getUserId()));
+            expandoBridge.setAttribute("assignedUserName", folder.getUserName());
+            expandoBridge.setAttribute("status", "Approved");
+            DLFolderLocalServiceUtil.updateDLFolder(folder);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        try {
+            // 1️⃣ Get all files in the folder
             List<DLFileEntry> filesInFolder = DLFileEntryLocalServiceUtil.getFileEntries(
                     themeDisplay.getScopeGroupId(),
                     folderId,
@@ -326,7 +341,7 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
                 return;
             }
 
-            // Step 2: Fetch all pending workflow tasks in the company
+            // 2️⃣ Fetch all pending workflow tasks in company
             List<WorkflowTask> allPendingWorkflowTasks = WorkflowTaskManagerUtil.getWorkflowTasks(
                     themeDisplay.getCompanyId(),
                     false, // not completed
@@ -335,40 +350,49 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
                     null
             );
 
-            // Step 3: Loop through each file
+            // 3️⃣ Loop through each file
             for (DLFileEntry fileEntry : filesInFolder) {
 
-                DLFileVersion latestFileVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(
-                        fileEntry.getUserId(), fileEntry.getFileEntryId());
-                long fileVersionId = latestFileVersion.getFileVersionId();
+                // 🔁 Fetch all versions of this file entry
+                List<DLFileVersion> allVersions =
+                        DLFileVersionLocalServiceUtil.getFileVersions(fileEntry.getFileEntryId(), WorkflowConstants.STATUS_ANY);
 
-                // Filter tasks belonging to this file version
-                List<WorkflowTask> fileTasks = allPendingWorkflowTasks.stream()
-                        .filter(task -> {
-                            Map<String, Serializable> ctx = task.getOptionalAttributes();
-                            Object pkObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
-                            long pk = 0;
-                            if (pkObj instanceof Long) pk = (Long) pkObj;
-                            else if (pkObj instanceof String) pk = Long.parseLong(pkObj.toString());
-                            return pk == fileVersionId;
-                        })
-                        .collect(Collectors.toList());
+                for (DLFileVersion fileVersion : allVersions) {
 
-                // Step 4: Complete each workflow task with "final-approve"
-                for (WorkflowTask task : fileTasks) {
+                    long fileVersionId = fileVersion.getFileVersionId();
+
+                    // Filter tasks belonging to this file version
+                    List<WorkflowTask> fileTasks = allPendingWorkflowTasks.stream()
+                            .filter(task -> {
+                                Map<String, Serializable> ctx = task.getOptionalAttributes();
+                                Object pkObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
+                                long pk = 0;
+                                if (pkObj instanceof Long) pk = (Long) pkObj;
+                                else if (pkObj instanceof String) pk = Long.parseLong(pkObj.toString());
+                                return pk == fileVersionId;
+                            })
+                            .collect(Collectors.toList());
+
+                    // 4️⃣ Complete each workflow task
+                    for (WorkflowTask task : fileTasks) {
+                        try {
+                            WorkflowTaskManagerUtil.completeWorkflowTask(
+                                    themeDisplay.getCompanyId(),
+                                    themeDisplay.getUserId(),
+                                    task.getWorkflowTaskId(),
+                                    "final-approve",
+                                    (comment != null && !comment.isEmpty())
+                                            ? comment
+                                            : ("Approved by " + themeDisplay.getUser().getFullName()),
+                                    new HashMap<>()
+                            );
+                        } catch (Exception e) {
+                            _log.error("Failed to complete workflow task for versionId: " + fileVersionId, e);
+                        }
+                    }
+
+                    // 5️⃣ Update status to Approved
                     try {
-                        WorkflowTaskManagerUtil.completeWorkflowTask(
-                                themeDisplay.getCompanyId(),
-                                themeDisplay.getUserId(),
-                                task.getWorkflowTaskId(),
-                                "final-approve",
-                                (comment != null && !comment.isEmpty())
-                                        ? comment
-                                        : ("Approved by " + themeDisplay.getUser().getFullName()),
-                                new HashMap<>()
-                        );
-
-                        // Step 5: Update DLFileEntry status to Approved
                         int status = WorkflowConstants.STATUS_APPROVED;
 
                         ServiceContext serviceContext = new ServiceContext();
@@ -389,10 +413,12 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
                                 workflowContext
                         );
 
-                        _log.info("Approved document: " + fileEntry.getTitle());
+                        _log.info("✅ Approved version " + fileVersion.getVersion() +
+                                  " of document: " + fileEntry.getTitle());
 
                     } catch (Exception e) {
-                        _log.error("Failed to approve fileId " + fileEntry.getFileEntryId(), e);
+                        _log.error("Failed to approve version " + fileVersion.getVersion() +
+                                   " for fileId " + fileEntry.getFileEntryId(), e);
                     }
                 }
             }
@@ -401,6 +427,7 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
             _log.error("Error approving tasks for folderId: " + folderId, e);
         }
     }
+
 
     public void rejectFolderTasks(ThemeDisplay themeDisplay, long folderId, String comment) {
 
@@ -443,64 +470,67 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
             // Step 5: Loop through each document
             for (DLFileEntry fileEntry : filesInFolder) {
                 try {
-                    // Get latest version of the file
-                    DLFileVersion latestFileVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(
-                            fileEntry.getUserId(), fileEntry.getFileEntryId());
-                    long fileVersionId = latestFileVersion.getFileVersionId();
+                    // 🔁 Get **all versions** of the file (added loop here)
+                    List<DLFileVersion> allVersions = DLFileVersionLocalServiceUtil.getFileVersions(
+                            fileEntry.getFileEntryId(), WorkflowConstants.STATUS_ANY);
 
-                    // Step 6: Find all workflow tasks linked to this file version
-                    List<WorkflowTask> fileTasks = allPendingWorkflowTasks.stream()
-                            .filter(task -> {
-                                try {
-                                    Map<String, Serializable> ctx = task.getOptionalAttributes();
-                                    Object pkObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
-                                    if (pkObj == null) return false;
-                                    long pk = (pkObj instanceof Long)
-                                            ? (Long) pkObj
-                                            : Long.parseLong(pkObj.toString());
-                                    return pk == fileVersionId;
-                                } catch (Exception e) {
-                                    return false;
-                                }
-                            })
-                            .collect(Collectors.toList());
+                    for (DLFileVersion fileVersion : allVersions) {
+                        long fileVersionId = fileVersion.getFileVersionId();
 
-                    // Step 7: Assign & Reject each pending workflow task
-                    for (WorkflowTask task : fileTasks) {
-                        // Assign task to folder creator
-                        WorkflowTaskManagerUtil.assignWorkflowTaskToUser(
-                                themeDisplay.getCompanyId(),
+                        // Step 6: Find all workflow tasks linked to this file version
+                        List<WorkflowTask> fileTasks = allPendingWorkflowTasks.stream()
+                                .filter(task -> {
+                                    try {
+                                        Map<String, Serializable> ctx = task.getOptionalAttributes();
+                                        Object pkObj = ctx.get(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK);
+                                        if (pkObj == null) return false;
+                                        long pk = (pkObj instanceof Long)
+                                                ? (Long) pkObj
+                                                : Long.parseLong(pkObj.toString());
+                                        return pk == fileVersionId;
+                                    } catch (Exception e) {
+                                        return false;
+                                    }
+                                })
+                                .collect(Collectors.toList());
+
+                        // Step 7: Assign & Reject each pending workflow task
+                        for (WorkflowTask task : fileTasks) {
+                            // Assign task to folder creator
+                            WorkflowTaskManagerUtil.assignWorkflowTaskToUser(
+                                    themeDisplay.getCompanyId(),
+                                    themeDisplay.getUserId(),
+                                    task.getWorkflowTaskId(),
+                                    folderCreatorUserId, // assign to folder creator
+                                    comment,
+                                    null,
+                                    new HashMap<>()
+                            );
+                        }
+
+                        // Step 8: Update file status to DENIED
+                        ServiceContext serviceContext = new ServiceContext();
+                        serviceContext.setCompanyId(themeDisplay.getCompanyId());
+                        serviceContext.setScopeGroupId(themeDisplay.getScopeGroupId());
+                        serviceContext.setUserId(themeDisplay.getUserId());
+
+                        Map<String, Serializable> workflowContext = new HashMap<>();
+                        workflowContext.put(WorkflowConstants.CONTEXT_ENTRY_CLASS_NAME, DLFileEntry.class.getName());
+                        workflowContext.put(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK, String.valueOf(fileVersionId));
+                        workflowContext.put(WorkflowConstants.CONTEXT_USER_ID, folderCreatorUserId);
+
+                        DLFileEntryLocalServiceUtil.updateStatus(
                                 themeDisplay.getUserId(),
-                                task.getWorkflowTaskId(),
-                                folderCreatorUserId, // assign to folder creator
-                                comment,
-                                null,
-                                new HashMap<>()
+                                fileVersionId,
+                                WorkflowConstants.STATUS_DENIED,
+                                serviceContext,
+                                workflowContext
                         );
 
+                        _log.info("Rejected document: " + fileEntry.getTitle() +
+                                " | Version: " + fileVersion.getVersion() +
+                                " (Assigned to folder creator: " + folder.getUserName() + ")");
                     }
-
-                    // Step 8: Update file status to DENIED
-                    ServiceContext serviceContext = new ServiceContext();
-                    serviceContext.setCompanyId(themeDisplay.getCompanyId());
-                    serviceContext.setScopeGroupId(themeDisplay.getScopeGroupId());
-                    serviceContext.setUserId(themeDisplay.getUserId());
-
-                    Map<String, Serializable> workflowContext = new HashMap<>();
-                    workflowContext.put(WorkflowConstants.CONTEXT_ENTRY_CLASS_NAME, DLFileEntry.class.getName());
-                    workflowContext.put(WorkflowConstants.CONTEXT_ENTRY_CLASS_PK, String.valueOf(fileVersionId));
-                    workflowContext.put(WorkflowConstants.CONTEXT_USER_ID, folderCreatorUserId);
-
-                    DLFileEntryLocalServiceUtil.updateStatus(
-                            themeDisplay.getUserId(),
-                            fileVersionId,
-                            WorkflowConstants.STATUS_DENIED,
-                            serviceContext,
-                            workflowContext
-                    );
-
-                    _log.info("Rejected document: " + fileEntry.getTitle() +
-                            " (Assigned to folder creator: " + folder.getUserName() + ")");
 
                 } catch (Exception e) {
                     _log.error(" Error rejecting document: " + fileEntry.getTitle(), e);
@@ -511,6 +541,7 @@ public class UpdateDocumentStatusResourceCommand implements MVCResourceCommand {
             _log.error("Error rejecting folder tasks for folderId: " + folderId, e);
         }
     }
+
 
     public void returnTask(ThemeDisplay themeDisplay, long taskId, long fileEntryId, String comment) {
         try {

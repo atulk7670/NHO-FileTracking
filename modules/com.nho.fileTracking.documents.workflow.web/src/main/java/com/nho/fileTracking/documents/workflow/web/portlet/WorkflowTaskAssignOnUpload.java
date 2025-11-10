@@ -304,7 +304,7 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
                         try {
                             DLFileVersion fileVersion = DLFileVersionLocalServiceUtil.getFileVersion(entryClassPK);
                             // Check latest fileVersionId + fileEntryId match
-                            if(comment.equals("Edit")) {
+                         /*   if(comment.equals("Edit")) {
                             	 DLFileVersion latestVersion=null;
                      			try {
                      				latestVersion = DLFileVersionLocalServiceUtil.getLatestFileVersion(fileEntryId, true);
@@ -315,12 +315,12 @@ public class WorkflowTaskAssignOnUpload implements MVCResourceCommand {
                                  latestTask = task;
                                  break; // Latest task found
                              }
-                            }else {
+                            }else {*/
                             if (fileVersion.getFileVersionId() == entryClassPK && fileVersion.getFileEntryId() == fileEntryId) {
                                 latestTask = task;
                                 break; // Latest task found
                             }
-                          }
+							/* } */
                         } catch (PortalException e) {
                             _log.error("Failed to fetch DLFileVersion for classPK: " + entryClassPK, e);
                         }

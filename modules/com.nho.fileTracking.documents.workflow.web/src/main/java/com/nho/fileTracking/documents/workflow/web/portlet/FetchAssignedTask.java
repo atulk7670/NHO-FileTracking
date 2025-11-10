@@ -128,7 +128,6 @@ public class FetchAssignedTask implements MVCResourceCommand {
                     // Task info
                     jsonTask.put("taskId", task.getWorkflowTaskId());
                     jsonTask.put("taskName", task.getName());
-                    jsonTask.put("createdDate", sdf.format(createdDate));
                     jsonTask.put("assigneeUserId", task.getAssigneeUserId());
 
                     // Optional workflow attributes
@@ -181,36 +180,45 @@ public class FetchAssignedTask implements MVCResourceCommand {
 	                            approverOrgId = Long.parseLong(approverOrgIdStr);
 	                        }
 
-	                         
-                            uploaderUserId = fileEntry.getUserId();
-
                             // fileEntry status check
-                            int fileStatus = fileEntry.getStatus(); // assuming 4 = rejected/denied
+                            DLFileVersion latestFileVersion1=null;
+                            try {
+                             latestFileVersion1 = DLFileVersionLocalServiceUtil.getLatestFileVersion(fileEntry.getFileEntryId(), false);
+                            }catch(Exception e) {}
+                            
+                            int fileStatus = latestFileVersion1.getStatus();
+                            uploaderUserId = latestFileVersion1.getUserId();
 
-                            System.out.println("-fileStatus---"+fileStatus);
-                            if(fileStatus==4) {
-                            	documentStatus="Rejected";
-                            }else if(fileStatus==0) {
-                            	documentStatus="Approved";
-                            }else {
-                            	documentStatus="Pending";
+                            System.out.println("-latestFileVersionStatus---" + fileStatus);
+
+                            if (fileStatus == WorkflowConstants.STATUS_DENIED) {
+                                documentStatus = "Rejected";
+                            } else if (fileStatus == WorkflowConstants.STATUS_APPROVED) {
+                                documentStatus = "Approved";
+                            } else if (fileStatus == WorkflowConstants.STATUS_PENDING) {
+                                documentStatus = "Pending";
+                            } else if (fileStatus == WorkflowConstants.STATUS_DRAFT) {
+                                documentStatus = "Draft";
+                            } else {
+                                documentStatus = "Unknown";
                             }
+
                             
                             if (uploaderUserId == userId && (fileStatus == 4 || fileStatus == 0)) {
                                 showTaskForCreator = true;
                             }
 
-                            JSONArray historyArray = getWorkflowActivityHistory(entryClassPK, task.getWorkflowTaskId());
+                            JSONArray historyArray = getWorkflowActivityHistory(entryClassPK);
                             jsonTask.put("history", historyArray);  
 
+                            jsonTask.put("createdDate", sdf.format(latestFileVersion1.getCreateDate()));
                             jsonTask.put("fileEntryId", fileEntry.getFileEntryId());
                             jsonTask.put("filefolderId", fileEntry.getFolderId());
-                            jsonTask.put("fileName", fileEntry.getFileName());
+                            jsonTask.put("fileName", latestFileVersion1.getFileName());
                             jsonTask.put("approverUserId", approverUserId);
                             jsonTask.put("approverOrgId", approverOrgId);
                             jsonTask.put("documentName", fileEntry.getTitle());
                             jsonTask.put("documentDescription", fileEntry.getDescription());
-                            jsonTask.put("previewUrl", "/documents/" + fileEntry.getGroupId() + "/" + fileEntry.getFolderId() + "/" + fileEntry.getTitle());
                             try {
                                 FileEntry fileEntry1 = DLAppLocalServiceUtil.getFileEntry(fileEntry.getFileEntryId());
                                 FileVersion latestFileVersion = fileEntry1.getLatestFileVersion();
@@ -232,7 +240,7 @@ public class FetchAssignedTask implements MVCResourceCommand {
                                 jsonTask.put("fileSize", (latestFileVersion.getSize() / 1024) + " KB");
                                 jsonTask.put("downloadUrl", downloadUrl);
                             } catch (Exception e) {
-                                _log.error("Error getting preview URL for draft file: " + fileEntry.getTitle(), e);
+                                _log.error("Error getting preview URL for  file: " + fileEntry.getTitle(), e);
                                 jsonTask.put("previewUrl", "/documents/" + fileEntry.getGroupId() + "/" + fileEntry.getFolderId() + "/" + fileEntry.getTitle());
                             }
 
@@ -386,151 +394,143 @@ public class FetchAssignedTask implements MVCResourceCommand {
         return true;
     }
     
-    public JSONArray getWorkflowActivityHistory(long fileEntryId, long taskId) {
+    public JSONArray getWorkflowActivityHistory(long fileVersionId) {
         JSONArray historyArray = JSONFactoryUtil.createJSONArray();
-        
+
         SimpleDateFormat sdf = new SimpleDateFormat("dd-MMM-yyyy hh:mm a");
         sdf.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
 
         try {
-            //  Fetch KaleoInstance for the DLFileEntry
+            // 1️⃣ Get FileEntryId from the latest FileVersionId
+            DLFileVersion latestVersion = DLFileVersionLocalServiceUtil.getDLFileVersion(fileVersionId);
+            long fileEntryId = latestVersion.getFileEntryId();
+
+            // 2️⃣ Get all versions of this FileEntry sorted by version number ascending
+            List<DLFileVersion> allVersions = DLFileVersionLocalServiceUtil.getFileVersions(
+                    fileEntryId, WorkflowConstants.STATUS_ANY, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+
+            if (allVersions.isEmpty()) return historyArray;
+
+            // 3️⃣ Pick the first (oldest) version
+            DLFileVersion startingVersion = allVersions.stream()
+                    .sorted(Comparator.comparing(DLFileVersion::getCreateDate))
+                    .findFirst()
+                    .get();
+
+            long startingFileVersionId = startingVersion.getFileVersionId();
+
+            // 4️⃣ Fetch KaleoInstance for this starting version
             DynamicQuery instanceQuery = KaleoInstanceLocalServiceUtil.dynamicQuery();
             instanceQuery.add(RestrictionsFactoryUtil.eq("className", DLFileEntry.class.getName()));
-            instanceQuery.add(RestrictionsFactoryUtil.eq("classPK", fileEntryId));
-            List<KaleoInstance> instances = KaleoInstanceLocalServiceUtil.dynamicQuery(instanceQuery);
+            instanceQuery.add(RestrictionsFactoryUtil.eq("classPK", startingFileVersionId));
 
+            List<KaleoInstance> instances = KaleoInstanceLocalServiceUtil.dynamicQuery(instanceQuery);
             if (instances.isEmpty()) return historyArray;
 
-            KaleoInstance kaleoInstance = instances.get(0);
-            long kaleoInstanceId = kaleoInstance.getKaleoInstanceId();
+            KaleoInstance instance = instances.get(0);
+            long kaleoInstanceId = instance.getKaleoInstanceId();
 
-            //  Fetch all KaleoLogs for this instance
-            DynamicQuery logQuery = KaleoLogLocalServiceUtil.dynamicQuery();
-            logQuery.add(RestrictionsFactoryUtil.eq("kaleoInstanceId", kaleoInstanceId));
-            List<KaleoLog> logs = KaleoLogLocalServiceUtil.dynamicQuery(logQuery);
-
-            //  Fetch all Task Tokens
+            // 5️⃣ Fetch all task tokens for this instance
             DynamicQuery tokenQuery = KaleoTaskInstanceTokenLocalServiceUtil.dynamicQuery();
             tokenQuery.add(RestrictionsFactoryUtil.eq("kaleoInstanceId", kaleoInstanceId));
-            List<KaleoTaskInstanceToken> taskTokens = KaleoTaskInstanceTokenLocalServiceUtil.dynamicQuery(tokenQuery);
+            List<KaleoTaskInstanceToken> tokens = KaleoTaskInstanceTokenLocalServiceUtil.dynamicQuery(tokenQuery);
 
-            for (KaleoTaskInstanceToken token : taskTokens) {
-                if (taskId > 0 && token.getKaleoTaskInstanceTokenId() != taskId) continue;
+            if (tokens.isEmpty()) return historyArray;
 
-                JSONObject taskObj = JSONFactoryUtil.createJSONObject();
-                taskObj.put("taskId", token.getKaleoTaskInstanceTokenId());
+            // 6️⃣ Use the first task token for frontend taskId
+            KaleoTaskInstanceToken mainToken = tokens.get(0);
+            long taskId = mainToken.getKaleoTaskInstanceTokenId();
 
-                // Performed By
-                User performedByUser = UserLocalServiceUtil.fetchUser(token.getUserId());
-                String performedByName = performedByUser != null ? performedByUser.getFullName() : String.valueOf(token.getUserId());
-                taskObj.put("performedBy", token.getUserId());
-                taskObj.put("performedByName", performedByName);
-                if (token.getCompletionDate() != null) {
-                    taskObj.put("completedOn", sdf.format(token.getCompletionDate()));
+            JSONObject taskObj = JSONFactoryUtil.createJSONObject();
+            taskObj.put("taskId", taskId);
+
+            User performedByUser = UserLocalServiceUtil.fetchUser(mainToken.getUserId());
+            String performedByName = performedByUser != null ? performedByUser.getFullName() : String.valueOf(mainToken.getUserId());
+            taskObj.put("performedBy", mainToken.getUserId());
+            taskObj.put("performedByName", performedByName);
+            taskObj.put("completedOn", mainToken.getCompletionDate() != null ? sdf.format(mainToken.getCompletionDate()) : "");
+
+            // 7️⃣ Fetch assignees
+            DynamicQuery assignmentQuery = KaleoTaskAssignmentInstanceLocalServiceUtil.dynamicQuery();
+            assignmentQuery.add(RestrictionsFactoryUtil.eq("kaleoTaskInstanceTokenId", taskId));
+            List<KaleoTaskAssignmentInstance> assignments = KaleoTaskAssignmentInstanceLocalServiceUtil.dynamicQuery(assignmentQuery);
+
+            JSONArray assigneesArray = JSONFactoryUtil.createJSONArray();
+            for (KaleoTaskAssignmentInstance assignment : assignments) {
+                JSONObject assigneeObj = JSONFactoryUtil.createJSONObject();
+                assigneeObj.put("assigneeType", assignment.getAssigneeClassName());
+                assigneeObj.put("assigneeId", assignment.getAssigneeClassPK());
+
+                if (assignment.getAssigneeClassName().equals(User.class.getName())) {
+                    User assigneeUser = UserLocalServiceUtil.fetchUser(assignment.getAssigneeClassPK());
+                    if (assigneeUser != null) assigneeObj.put("assigneeName", assigneeUser.getFullName());
+                } else if (assignment.getAssigneeClassName().equals(Role.class.getName())) {
+                    Role assigneeRole = RoleLocalServiceUtil.fetchRole(assignment.getAssigneeClassPK());
+                    if (assigneeRole != null) assigneeObj.put("assigneeName", assigneeRole.getName());
+                }
+
+                assigneesArray.put(assigneeObj);
+            }
+            taskObj.put("assignees", assigneesArray);
+
+            // 8️⃣ Fetch logs
+            DynamicQuery logQuery = KaleoLogLocalServiceUtil.dynamicQuery();
+            logQuery.add(RestrictionsFactoryUtil.eq("kaleoTaskInstanceTokenId", taskId));
+            List<KaleoLog> logs = KaleoLogLocalServiceUtil.dynamicQuery(logQuery);
+
+            JSONArray logArray = JSONFactoryUtil.createJSONArray();
+            String previousAssigneeName = null;
+
+            List<KaleoLog> sortedLogs = new ArrayList<>(logs);
+            sortedLogs.sort(Comparator.comparing(KaleoLog::getCreateDate));
+
+
+            for (int i = 0; i < sortedLogs.size(); i++) {
+                KaleoLog log = sortedLogs.get(i);
+                JSONObject logObj = JSONFactoryUtil.createJSONObject();
+
+                User logUser = UserLocalServiceUtil.fetchUser(log.getUserId());
+                String logUserName = logUser != null ? logUser.getFullName() : String.valueOf(log.getUserId());
+
+                String targetAssigneeName = logUserName;
+                if (i + 1 < sortedLogs.size()) {
+                    KaleoLog nextLog = sortedLogs.get(i + 1);
+                    User nextUser = UserLocalServiceUtil.fetchUser(nextLog.getUserId());
+                    if (nextUser != null) targetAssigneeName = nextUser.getFullName();
+                } else if (!assignments.isEmpty()) {
+                    KaleoTaskAssignmentInstance lastAssignment = assignments.stream()
+                            .sorted(Comparator.comparing(KaleoTaskAssignmentInstance::getCreateDate).reversed())
+                            .findFirst()
+                            .orElse(null);
+                    if (lastAssignment != null && lastAssignment.getAssigneeClassName().equals(User.class.getName())) {
+                        User lastUser = UserLocalServiceUtil.fetchUser(lastAssignment.getAssigneeClassPK());
+                        if (lastUser != null) targetAssigneeName = lastUser.getFullName();
+                    }
+                }
+
+                String sentence;
+                if ("TASK_COMPLETION".equals(log.getType())) {
+                    sentence = logUserName + " Completed the task";
+                    targetAssigneeName = "None";
+                } else if (i == 0) {
+                    sentence = logUserName + " created the task.";
                 } else {
-                    taskObj.put("completedOn", ""); 
-                }
-                // Fetch assignees
-                DynamicQuery assignmentQuery = KaleoTaskAssignmentInstanceLocalServiceUtil.dynamicQuery();
-                assignmentQuery.add(RestrictionsFactoryUtil.eq("kaleoTaskInstanceTokenId", token.getKaleoTaskInstanceTokenId()));
-                List<KaleoTaskAssignmentInstance> assignments = KaleoTaskAssignmentInstanceLocalServiceUtil.dynamicQuery(assignmentQuery);
-
-                JSONArray assigneesArray = JSONFactoryUtil.createJSONArray();
-                for (KaleoTaskAssignmentInstance assignment : assignments) {
-                    JSONObject assigneeObj = JSONFactoryUtil.createJSONObject();
-                    assigneeObj.put("assigneeType", assignment.getAssigneeClassName());
-                    assigneeObj.put("assigneeId", assignment.getAssigneeClassPK());
-
-                    if (assignment.getAssigneeClassName().equals(User.class.getName())) {
-                        User assigneeUser = UserLocalServiceUtil.fetchUser(assignment.getAssigneeClassPK());
-                        if (assigneeUser != null) assigneeObj.put("assigneeName", assigneeUser.getFullName());
-                    } else if (assignment.getAssigneeClassName().equals(Role.class.getName())) {
-                        Role assigneeRole = RoleLocalServiceUtil.fetchRole(assignment.getAssigneeClassPK());
-                        if (assigneeRole != null) assigneeObj.put("assigneeName", assigneeRole.getName());
-                    }
-
-                    assigneesArray.put(assigneeObj);
-                }
-                taskObj.put("assignees", assigneesArray);
-
-                // Logs for this token
-                JSONArray logArray = JSONFactoryUtil.createJSONArray();
-
-                // Sort logs by createDate ascending
-                List<KaleoLog> taskLogs = logs.stream()
-                        .filter(l -> l.getKaleoTaskInstanceTokenId() == token.getKaleoTaskInstanceTokenId())
-                        .sorted(Comparator.comparing(KaleoLog::getCreateDate))
-                        .collect(Collectors.toList());
-
-                String previousAssigneeName = null;
-
-                for (int i = 0; i < taskLogs.size(); i++) {
-                    KaleoLog log = taskLogs.get(i);
-                    JSONObject logObj = JSONFactoryUtil.createJSONObject();
-
-                    User logUser = UserLocalServiceUtil.fetchUser(log.getUserId());
-                    String logUserName = logUser != null ? logUser.getFullName() : String.valueOf(log.getUserId());
-
-                    // Determine target assignee
-                    String targetAssigneeName = logUserName; // default
-                    if (i + 1 < taskLogs.size()) {
-                        KaleoLog nextLog = taskLogs.get(i + 1);
-                        User nextUser = UserLocalServiceUtil.fetchUser(nextLog.getUserId());
-                        if (nextUser != null) targetAssigneeName = nextUser.getFullName();
-                    } else {
-                        if (!assignments.isEmpty()) {
-                            KaleoTaskAssignmentInstance lastAssignment = assignments.stream()
-                                .sorted(Comparator.comparing(KaleoTaskAssignmentInstance::getCreateDate).reversed())
-                                .findFirst()
-                                .orElse(null);
-
-                            if (lastAssignment != null && lastAssignment.getAssigneeClassName().equals(User.class.getName())) {
-                                User lastUser = UserLocalServiceUtil.fetchUser(lastAssignment.getAssigneeClassPK());
-                                if (lastUser != null) targetAssigneeName = lastUser.getFullName();
-                            }
-                        }
-                    }
-
-                    // Build sentence
-                    String sentence;
-                    String formattedComment = "[Comment: " + log.getComment() + "]";
-                    
-                    if ("TASK_COMPLETION".equals(log.getType())) {
-                		 sentence = logUserName + " Completed the task " ;
-                         targetAssigneeName = "None";
-                    }else if (i == 0) {
-                        // First log = task creation
-						/* sentence = logUserName + " created the task. " + formattedComment; */
-                        sentence = logUserName + " created the task. ";
-                    } else {
-//                        sentence = logUserName + " assigned the task to " + targetAssigneeName +
-//                                   ". Previous assignee was " + (previousAssigneeName != null ? previousAssigneeName : "None") +
-//                                   ". " + formattedComment;
-                        sentence = logUserName + " assigned the task to " + targetAssigneeName;
-                    }
-                    
-                    Date createDate = log.getCreateDate();
-
-                    logObj.put("sentence", sentence);
-                    logObj.put("previousAssigneeName", previousAssigneeName != null ? previousAssigneeName : "None");
-                    logObj.put("targetAssigneeName", targetAssigneeName);
-                    logObj.put("action", log.getType());
-                    logObj.put("comment", log.getComment());
-                    logObj.put("createDate", sdf.format(createDate));
-
-                    // Update previous assignee for next iteration
-                    previousAssigneeName = targetAssigneeName;
-
-                    logArray.put(logObj);
+                    sentence = logUserName + " assigned the task to " + targetAssigneeName;
                 }
 
+                logObj.put("sentence", sentence);
+                logObj.put("previousAssigneeName", previousAssigneeName != null ? previousAssigneeName : "None");
+                logObj.put("targetAssigneeName", targetAssigneeName);
+                logObj.put("action", log.getType());
+                logObj.put("comment", log.getComment());
+                logObj.put("createDate", sdf.format(log.getCreateDate()));
 
-
-                taskObj.put("logs", logArray);
-                historyArray.put(taskObj);
+                previousAssigneeName = targetAssigneeName;
+                logArray.put(logObj);
             }
 
-            System.out.println(historyArray.toString(4));
+            taskObj.put("logs", logArray);
+            historyArray.put(taskObj);
 
         } catch (Exception e) {
             e.printStackTrace();
