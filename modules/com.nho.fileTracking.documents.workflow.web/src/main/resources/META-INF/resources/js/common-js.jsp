@@ -13,6 +13,7 @@
 <portlet:resourceURL var="getFolderDetailsURL" id="get/folder/details"></portlet:resourceURL>
 <portlet:resourceURL var="exportFileUrl" id="export/file"></portlet:resourceURL>
 <portlet:resourceURL var="populateUsersUrl" id="populate/user/url"></portlet:resourceURL>
+<portlet:resourceURL var="reuploadDocumentFileURL" id="reuplaod/document/url"></portlet:resourceURL>
 <script>
 
 var checkInDocumentFileEntryId = null;
@@ -145,7 +146,7 @@ function fetchAssignedFiles(folderId) {
                             '<i class="fas fa-times-circle"></i> Discard Changes' +
                         '</button>';
                     }
-                    if (status === "Rejected") {
+                    if (status === "Rejected" && task.uploaderUserId == currentUserId) {
                         card +=
                             '<button class="btn btn-outline-success" onclick="openReuploadDialog(this,' +
                                 task.taskId + ',' + task.fileEntryId + ',\'' +
@@ -1452,10 +1453,11 @@ $(document).on("click", "#confirmReupload", async function () {
 	 const input = document.getElementById(inputId);
 	 const file = input.files[0];
    if (reuploadId === null || reuploadRowReference === null || reuploadDocumentName === null || reuploadFileEntryId === null || reuploadDocumentDescription === null || file === null)return;
-   await reuploadDocumentFile(file, reuploadId, reuploadFileEntryId,reuploadDocumentName,reuploadDocumentDescription);
+    reuploadDocumentFile(file, reuploadId, reuploadFileEntryId,reuploadDocumentName,reuploadDocumentDescription);
+/*    await reuploadDocumentFile(file, reuploadId, reuploadFileEntryId,reuploadDocumentName,reuploadDocumentDescription); */
 });
 
-async function reuploadDocumentFile(file, taskId, fileEntryId,documentName,description) {
+/* async function reuploadDocumentFile(file, taskId, fileEntryId,documentName,description) {
     if (!file) {
         alert("Please choose a file to re-upload.");
         return;
@@ -1520,7 +1522,98 @@ async function reuploadDocumentFile(file, taskId, fileEntryId,documentName,descr
         console.error("Error during re-upload:", error);
         Liferay.Util.openToast({ message: "Unexpected error occurred during file re-upload.", type: "danger" });
     }
+} */
+
+function reuploadDocumentFile(file, taskId, fileEntryId, documentName, description) {
+    debugger;
+    if (!file) {
+        alert("Please choose a file to re-upload.");
+        return;
+    }
+
+    console.log("Selected file for re-upload:", file);
+
+    const { finalName } = generateSafeFileName(file);
+    const renamedFile = new File([file], finalName, { type: file.type });
+
+    const formData = new FormData();
+    formData.append("<portlet:namespace/>file", renamedFile);
+    formData.append("<portlet:namespace/>fileEntryId", fileEntryId);
+    formData.append("<portlet:namespace/>documentName", documentName);
+    formData.append("<portlet:namespace/>description", description);
+    formData.append("<portlet:namespace/>taskId", taskId);
+
+    $.ajax({
+        type: "POST",
+        enctype: "multipart/form-data",
+        url: "${reuploadDocumentFileURL}",
+        data: formData,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (response) {
+        	debugger;
+            console.log("Document Re-upload Response:", response);
+            let jsonResponse = response;
+
+            if (typeof response === "string") {
+                try {
+                    jsonResponse = JSON.parse(response);
+                } catch (e) {
+                    console.error("Invalid JSON:", e);
+                }
+            }
+
+            if (jsonResponse && jsonResponse.success) {
+                //  Extract values returned from backend
+                const folderId = jsonResponse.folderId;
+                const creatorId = jsonResponse.creatorId;
+
+                // Close modal and reset input
+                $("#reuploadFile").val("");
+                $('#reuploadModal').modal('hide');
+
+                Liferay.Util.openToast({
+                    message: "Document re-uploaded successfully and new version created.",
+                    type: "success"
+                });
+
+                //  Update file assignment workflow
+                assigneTaskForWorkflow(
+                    fileEntryId,
+                    creatorId,     // use backend creatorId
+                    "ReUpload"
+                );
+
+                //  Add to file history log
+                addFileHistory(
+                    folderId,       // from backend
+                    "ReUpload Document",
+                    "",
+                    "Pending",
+                    "",
+                    documentName
+                );
+                fetchAssignedFiles(folderId);
+
+            } else {
+                Liferay.Util.openToast({
+                    message: "Re-upload failed: " + (response.message || "Unknown error"),
+                    type: "danger"
+                });
+            }
+        },
+        error: function (xhr, status, error) {
+            console.error("Error during re-upload:", error);
+            Liferay.Util.openToast({
+                message: "Error during file re-upload.",
+                type: "danger"
+            });
+        }
+    });
 }
+
+
 
 //Comment code
 
@@ -1553,6 +1646,10 @@ function fetchComments(documentId) {
         .then(data => {
             console.log("Comments data received:", data);
             let comments = data.items || [];
+            if (comments.length === 0) {
+                $("#commentsContainer").html('<p class="text-muted text-center mt-3">No comments yet. Be the first to comment!</p>');
+                return;
+            }
             Promise.all(comments.map(fetchReplies))
                 .then(commentsWithReplies => {
                     console.log("Comments with nested replies:", commentsWithReplies);
