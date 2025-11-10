@@ -9,23 +9,22 @@
 <portlet:resourceURL var="deleteUser" id="/delete/user"></portlet:resourceURL>
 <style>
 .user-management {
-    background: linear-gradient(135deg, #0a1f44 0%, #1e3a8a 100%);
-    color: #f8fafc;
+    color: #475569;
     line-height: 1.6;
     min-height: 100vh;
-    padding: 0px;
+    padding: 20px;
     font-family: 'Inter', sans-serif;
 }
 
 .user-management .form-content {
     max-width: 1366px;
     margin: 0 auto;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(10px);
     border-radius: 16px;
-    padding: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 .user-management .top-image-intro {
@@ -41,16 +40,16 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    color: #f8fafc;
+    color: #1e293b;
 }
 
 .user-management .heading-top h2 i {
-    color: #f59e0b;
+    color: #6366f1;
 }
 
 .user-management .form-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     margin-bottom: 25px;
 }
@@ -67,7 +66,7 @@
     display: block;
     margin-bottom: 8px;
     font-weight: 600;
-    color: #f8fafc;
+    color: #475569;
 }
 
 /* Input with Icon Styles */
@@ -80,18 +79,18 @@
     left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: #cbd5e1;
+    color: #94a3b8;
     z-index: 2;
 }
 
 .user-management .form-control {
     width: 100%;
     padding: 15px 15px 15px 45px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(226, 232, 240, 0.8);
     border-radius: 12px;
     font-size: 1rem;
-    color: #f8fafc;
+    color: #475569;
     height: inherit !important;
     transition: all 0.3s ease;
     font-family: 'Inter', sans-serif;
@@ -99,13 +98,13 @@
 
 .user-management .form-control:focus {
     outline: none !important;
-    border-color: #f59e0b !important;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3) !important;
-    background: rgba(255, 255, 255, 0.15) !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
 }
 
 .user-management .form-control::placeholder {
-    color: #cbd5e1;
+    color: #94a3b8;
     opacity: 1;
 }
 
@@ -116,7 +115,7 @@
 
 .user-management select.form-control {
     appearance: none;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
     background-repeat: no-repeat;
     background-position: right 15px center;
     background-size: 16px;
@@ -125,8 +124,8 @@
 }
 
 .user-management select.form-control option {
-    background-color: #0a1f44;
-    color: #f8fafc;
+    background-color: white;
+    color: #475569;
     padding: 10px;
 }
 
@@ -140,15 +139,16 @@
     right: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: #cbd5e1;
+    color: #94a3b8;
     cursor: pointer;
     transition: color 0.3s ease;
     z-index: 2;
 }
 
 .user-management .eye-icon:hover {
-    color: #f59e0b;
+    color: #6366f1;
 }
+
 /* Captcha Styles */
 .user-management .captcha-container {
     display: flex;
@@ -166,22 +166,24 @@
     width: 120px;
     height: 40px;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(148, 163, 184, 0.5);
+    background: rgba(255, 255, 255, 0.8);
 }
 
 .user-management .refresh {
     cursor: pointer;
+    color: #64748b;
 }
 
 .user-management .refresh:hover {
     transform: rotate(180deg);
+    color: #6366f1;
 }
 
 /* Submit Button */
 .user-management .submit-btn {
-    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-    color: #0a1f44;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
     border: none;
     padding: 15px 30px;
     border-radius: 12px;
@@ -194,10 +196,9 @@
 
 .user-management .submit-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
 }
 
-/* User Table Styles */
 /* DataTable Container */
 .user-management .dt-container {
     background: transparent;
@@ -206,31 +207,32 @@
 .user-management .dt-table {
     width: 100%;
     border-collapse: collapse;
-    color: #f8fafc;
+    color: #475569;
     background: transparent;
 }
 
 /* Table Head */
 .user-management .dt-table thead {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(99, 102, 241, 0.05);
 }
 
 .user-management .dt-table th {
     padding: 15px 12px;
     text-align: left;
     font-weight: 600;
-    color: #fbbf24;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    color: #6366f1;
+    border-bottom: 2px solid rgba(226, 232, 240, 0.8);
     font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(99, 102, 241, 0.05);
 }
 
 /* Table Body with Scroll */
-.user-management .dt-container div.dt-layout-row{
- display:block;
+.user-management .dt-container div.dt-layout-row {
+    display: block;
 }
+
 .user-management .dt-layout-table {
     max-height: 400px;
     overflow-y: auto;
@@ -239,21 +241,23 @@
 
 .user-management .dt-table td {
     padding: 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
     font-size: 13px;
     background: transparent;
-    color: #f8fafc;
+    color: #475569;
 }
-.user-management .dt-table .dt-type-numeric{
- text-align:center;
+
+.user-management .dt-table .dt-type-numeric {
+    text-align: center;
 }
 
 .user-management .dt-table tbody tr {
     transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.8);
 }
 
 .user-management .dt-table tbody tr:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(99, 102, 241, 0.05);
 }
 
 /* Action Buttons */
@@ -264,13 +268,13 @@
 }
 
 .user-management .dt-action-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(226, 232, 240, 0.8);
     border-radius: 6px;
     padding: 8px;
     cursor: pointer;
     transition: all 0.3s ease;
-    color: #cbd5e1;
+    color: #64748b;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -279,18 +283,19 @@
 }
 
 .user-management .dt-action-btn:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .user-management .dt-action-btn.edit:hover {
-    background: rgba(245, 158, 11, 0.2);
-    border-color: rgba(245, 158, 11, 0.4);
-    color: #f59e0b;
+    background: rgba(99, 102, 241, 0.1);
+    border-color: rgba(99, 102, 241, 0.3);
+    color: #6366f1;
 }
 
 .user-management .dt-action-btn.delete:hover {
-    background: rgba(239, 68, 68, 0.2);
-    border-color: rgba(239, 68, 68, 0.4);
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.3);
     color: #ef4444;
 }
 
@@ -300,11 +305,11 @@
 }
 
 .user-management .dt-paging-button {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(226, 232, 240, 0.8);
     border-radius: 6px;
     padding: 6px 12px;
-    color: #f8fafc;
+    color: #475569;
     transition: all 0.3s ease;
     margin: 0 2px;
     cursor: pointer;
@@ -312,14 +317,14 @@
 }
 
 .user-management .dt-paging-button:hover:not(.disabled) {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(99, 102, 241, 0.1);
+    border-color: rgba(99, 102, 241, 0.3);
 }
 
 .user-management .dt-paging-button.current {
-    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-    border-color: #f59e0b;
-    color: #0a1f44;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border-color: #6366f1;
+    color: white;
     font-weight: 600;
 }
 
@@ -330,38 +335,44 @@
 
 /* Info Text */
 .user-management .dt-info {
-    color: #cbd5e1;
+    color: #64748b;
     padding: 8px 0;
     font-size: 13px;
 }
 
 /* Length Select */
 .user-management .dt-length select.dt-input {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(226, 232, 240, 0.8);
     border-radius: 6px;
-    color: #f8fafc;
+    color: #475569;
     padding: 4px 8px;
     font-size: 13px;
 }
 
 .user-management .dt-length label {
-    color: #cbd5e1;
+    color: #64748b;
     font-size: 13px;
 }
 
 /* Search Input */
 .user-management .dt-search input.dt-input {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(226, 232, 240, 0.8);
     border-radius: 6px;
-    color: #f8fafc;
+    color: #475569;
     padding: 6px 10px;
     font-size: 13px;
 }
 
+.user-management .dt-search input.dt-input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
 .user-management .dt-search label {
-    color: #cbd5e1;
+    color: #64748b;
     font-size: 13px;
 }
 
@@ -371,71 +382,31 @@
 }
 
 .user-management .dt-layout-table::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(226, 232, 240, 0.5);
     border-radius: 3px;
 }
 
 .user-management .dt-layout-table::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
+    background: #6366f1;
     border-radius: 3px;
 }
 
 .user-management .dt-layout-table::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.5);
+    background: #4f46e5;
 }
 
-/* Action Buttons */
-.user-management .dt-actions {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-}
-
-.user-management .dt-action-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    padding: 10px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    color: #cbd5e1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-}
-
-.user-management .dt-action-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.user-management .dt-action-btn.edit:hover {
-    background: rgba(245, 158, 11, 0.2);
-    border-color: rgba(245, 158, 11, 0.4);
-    color: #f59e0b;
-}
-
-.user-management .dt-action-btn.delete:hover {
-    background: rgba(239, 68, 68, 0.2);
-    border-color: rgba(239, 68, 68, 0.4);
-    color: #ef4444;
-}
-
-/* Hide the original select */
+/* Select2 Styling */
 .user-management .select2-hidden-accessible {
     display: none;
 }
 
-/* Select2 container - match other form fields */
 .user-management .select2-container {
     width: 100% !important;
 }
 
 .user-management .select2-selection--multiple {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
     border-radius: 12px !important;
     min-height: 52px !important;
     padding: 8px 12px !important;
@@ -444,59 +415,57 @@
 
 .user-management .select2-selection--multiple:focus {
     outline: none !important;
-    border-color: #f59e0b !important;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3) !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
 }
 
-/* Selected choices */
 .user-management .select2-selection__choice {
-    background: rgba(245, 158, 11, 0.2) !important;
-    border: 1px solid rgba(245, 158, 11, 0.3) !important;
-    color: #fbbf24 !important;
+    background: rgba(99, 102, 241, 0.1) !important;
+    border: 1px solid rgba(99, 102, 241, 0.3) !important;
+    color: #6366f1 !important;
     border-radius: 6px !important;
     margin: 2px !important;
     font-size: 13px !important;
 }
 
 .user-management .select2-selection__choice__remove {
-    color: #fbbf24 !important;
+    color: #6366f1 !important;
     margin-right: 4px !important;
 }
 
-/* Search input */
 .user-management .select2-search__field {
     background: transparent !important;
     border: none !important;
-    color: #f8fafc !important;
+    color: #475569 !important;
     padding: 0 !important;
     margin: 0 !important;
-    font-size:1rem !important;
+    font-size: 1rem !important;
 }
 
 .user-management .select2-search__field::placeholder {
-    color: #cbd5e1 !important;
+    color: #94a3b8 !important;
 }
 
-/* Dropdown */
 .user-management .select2-dropdown {
-    background: #0a1f44 !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background: white !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
     border-radius: 12px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
 }
 
 .user-management .select2-results__option {
-    color: #f8fafc !important;
+    color: #475569 !important;
     padding: 10px 15px !important;
 }
 
 .user-management .select2-results__option--highlighted {
-    background: rgba(245, 158, 11, 0.2) !important;
-    color: #fbbf24 !important;
+    background: rgba(99, 102, 241, 0.1) !important;
+    color: #6366f1 !important;
 }
 
 .user-management .select2-results__option[aria-selected=true] {
-    background: rgba(245, 158, 11, 0.3) !important;
-    color: #fbbf24 !important;
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #6366f1 !important;
 }
 
 /* Validation Messages */
@@ -542,10 +511,6 @@
     }
     
     .user-management .form-content {
-        padding: 20px;
-    }
-    
-    .user-management .user-table {
         padding: 20px;
     }
     
