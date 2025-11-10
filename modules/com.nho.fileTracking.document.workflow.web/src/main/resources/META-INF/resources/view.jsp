@@ -16,6 +16,517 @@
 
  
 <style>
+
+/* Main Content Styles */
+.document-flow-app .main-content {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    overflow: hidden;
+}
+.document-flow-app .wizard-outer-wrap{
+ max-width:1366px;
+ margin:auto;
+ background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.document-flow-app .wizard-header {
+    background: rgba(99, 102, 241, 0.05);
+    padding: 25px 30px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius:20px;
+}
+
+.document-flow-app .step-indicator {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+}
+
+.document-flow-app .step-indicator::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(226, 232, 240, 0.8);
+    z-index: 1;
+}
+
+.document-flow-app .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.document-flow-app .step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(226, 232, 240, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    color: #64748b;
+}
+
+.document-flow-app .step.active .step-number {
+    background: #6366f1;
+    color: white;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.2);
+}
+
+.document-flow-app .step.completed .step-number {
+    background: #10b981;
+    color: white;
+}
+
+.document-flow-app .step-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.document-flow-app .step.active .step-label {
+    color: #6366f1;
+}
+
+.document-flow-app .wizard-content {
+    padding: 30px 0px;
+}
+
+.document-flow-app .step-content {
+    display: none;
+}
+
+.document-flow-app .step-content.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.document-flow-app .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1e293b;
+}
+
+.document-flow-app .section-title i {
+    color: #6366f1;
+}
+
+.document-flow-app .section-subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+    font-size: 1rem;
+}
+
+/* Form Styles */
+.document-flow-app .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.document-flow-app .form-group {
+    margin-bottom: 20px;
+}
+
+.document-flow-app .form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.document-flow-app label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.document-flow-app .input-with-icon {
+    position: relative;
+}
+
+.document-flow-app .input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 2;
+}
+
+/* Input Styles */
+.document-flow-app input,
+.document-flow-app textarea,
+.document-flow-app select {
+    width: 100%;
+    padding: 15px 15px 15px 45px;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 12px;
+    font-size: 1rem;
+    color: #475569;
+    transition: all 0.3s ease;
+}
+
+.document-flow-app input:focus,
+.document-flow-app textarea:focus,
+.document-flow-app select:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.document-flow-app textarea {
+    resize: vertical;
+}
+
+.document-flow-app input::placeholder,
+.document-flow-app textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+/* Select Specific Styles */
+.document-flow-app select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 16px;
+    cursor: pointer;
+}
+
+.document-flow-app select option {
+    background-color: white;
+    color: #475569;
+}
+
+/* File Upload Styles */
+.document-flow-app .file-upload-area {
+    border: 2px dashed rgba(148, 163, 184, 0.5);
+    border-radius: 12px;
+    padding: 40px 30px;
+    text-align: center;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.document-flow-app .file-upload-area:hover {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.document-flow-app .file-upload-area i {
+    font-size: 3.5rem;
+    color: #6366f1;
+    margin-bottom: 15px;
+}
+
+.document-flow-app .file-upload-area p {
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.document-flow-app .upload-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    border: none;
+}
+
+.document-flow-app .upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+}
+
+.document-flow-app .uploaded-files {
+    margin-top: 20px;
+    max-height: 260px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.document-flow-app .file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.document-flow-app .file-item:hover {
+    background: rgba(99, 102, 241, 0.05);
+    transform: translateX(5px);
+}
+
+.document-flow-app .file-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.document-flow-app .file-icon {
+    color: #6366f1;
+    font-size: 1.8rem;
+}
+
+.document-flow-app .file-name {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #475569;
+}
+
+.document-flow-app .file-size {
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+/* Button Styles */
+.document-flow-app .btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.document-flow-app .btn-primary {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
+}
+
+.document-flow-app .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+}
+
+.document-flow-app .btn-secondary {
+    background: rgba(255, 255, 255, 0.8);
+    color: #475569;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.document-flow-app .btn-secondary:hover {
+    background: rgba(99, 102, 241, 0.05);
+    transform: translateY(-2px);
+}
+
+.document-flow-app .wizard-actions {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 15px;
+}
+
+/* Review Styles */
+.document-flow-app .review-summary-info{
+    background: rgba(99, 102, 241, 0.05);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-left: 4px solid #6366f1;
+}
+.document-flow-app .review-summary {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 4px;
+    border-left: 3px solid #6366f1;
+}
+
+.doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.doc-header h5 {
+    margin: 0;
+    font-size: 14px;
+    color: #475569;
+}
+
+.btn-download {
+    background: transparent;
+    color: #6366f1;
+    border: 1px solid #6366f1;
+    border-radius: 4px;
+    width: 50px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-download:hover {
+    background: #6366f1;
+    color: white;
+}
+
+.review-summary h5 {
+    font-size: 13px;
+    margin: 10px 0 5px 0;
+    color: #475569;
+}
+
+.review-summary p {
+    margin: 0 0 5px 0;
+    font-size: 14px;
+    line-height: 1.3;
+    color: #64748b;
+}
+
+
+.document-flow-app .review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-height: 600px;
+    overflow-y: scroll;
+}
+/* Thin scrollbar styling for multiple elements */
+.document-flow-app .review-grid,
+.document-flow-app .uploaded-files,
+.document-flow-app .review-summary {
+    scrollbar-width: thin;
+    scrollbar-color: #6366f1 rgba(226, 232, 240, 0.5);
+}
+
+.document-flow-app .review-grid::-webkit-scrollbar,
+.document-flow-app .uploaded-files::-webkit-scrollbar,
+.document-flow-app .review-summary::-webkit-scrollbar {
+    width: 3px;
+}
+
+.document-flow-app .review-grid::-webkit-scrollbar-track,
+.document-flow-app .uploaded-files::-webkit-scrollbar-track,
+.document-flow-app .review-summary::-webkit-scrollbar-track {
+    background: rgba(226, 232, 240, 0.5);
+    border-radius: 3px;
+}
+
+.document-flow-app .review-grid::-webkit-scrollbar-thumb,
+.document-flow-app .uploaded-files::-webkit-scrollbar-thumb,
+.document-flow-app .review-summary::-webkit-scrollbar-thumb {
+    background: #6366f1;
+    border-radius: 3px;
+}
+
+.document-flow-app .review-grid::-webkit-scrollbar-thumb:hover,
+.document-flow-app .uploaded-files::-webkit-scrollbar-thumb:hover,
+.document-flow-app .review-summary::-webkit-scrollbar-thumb:hover {
+    background: #4f46e5;
+}
+
+.document-flow-app .review-item {
+    margin-bottom: 15px;
+}
+
+.document-flow-app .review-label {
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+}
+
+.document-flow-app .review-value {
+    color: #475569;
+    font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .document-flow-app .app-outer-wrap {
+        grid-template-columns: 1fr;
+    }
+    
+    .document-flow-app .sidebar {
+        display: none;
+    }
+    
+    .document-flow-app .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .document-flow-app .header-content {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .document-flow-app .user-info {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .document-flow-app .user-dropdown {
+        right: 50%;
+        transform: translateX(50%) translateY(-10px);
+    }
+    
+    .document-flow-app .user-info:hover .user-dropdown {
+        transform: translateX(50%) translateY(0);
+    }
+    
+    .document-flow-app .step-indicator {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .document-flow-app .step-indicator::before {
+        display: none;
+    }
+    
+    .document-flow-app .review-grid {
+        grid-template-columns: 1fr;
+    }
+}
 .upload-container {
   display: flex;
   max-width: 1200px;
@@ -951,14 +1462,6 @@ body.modal-open {
                                   </div>
                                </div>
                
-               <div class="form-group full-width">
-                   <label for="fileDescription">Description</label>
-                   <div class="input-with-icon">
-                       <i class="fas fa-align-left input-icon"></i>
-                       <textarea id="fileDescription" placeholder="Enter file description"></textarea>
-                        <span id="folderDescValidation" class="hide error-text">Please enter File Description</span>
-                   </div>
-               </div>
                
                <div class="form-group">
                    <label for="final-approved-dept">Final Approver Department</label>
@@ -1021,6 +1524,40 @@ body.modal-open {
 				        </select>
 				    </div>
 				</div>
+				<div class="form-group">
+                   <label for="fileName">File ID</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-file-signature input-icon"></i>
+                       <input type="text" id="fileName" placeholder="Enter file name">
+                        <span id="folderNameValidation" class="hide error-text">Please enter File ID</span>
+                   </div>
+               </div>
+               <div class="form-group">
+			    <label for="file-priority">File Priority</label>
+			    <div class="input-with-icon">
+			        <i class="fas fa-flag input-icon"></i>
+			        <select id="file-priority">
+			            <option selected disabled>Select Priority</option>
+			            <option value="HIGH">High</option>
+			            <option value="MEDIUM">Medium</option>
+			            <option value="LOW">Low</option>
+			        </select>
+			        <span id="filePriorityValidation" class="hide error-text">
+			            Please select a file priority
+			        </span>
+			    </div>
+			</div>
+
+               
+               
+				   <div class="form-group full-width">
+                   <label for="fileDescription">Description</label>
+                   <div class="input-with-icon">
+                       <i class="fas fa-align-left input-icon"></i>
+                       <textarea id="fileDescription" placeholder="Enter file description"></textarea>
+                        <span id="folderDescValidation" class="hide error-text">Please enter File Description</span>
+                   </div>
+               </div>
                
            </div>
            
@@ -1799,7 +2336,11 @@ document.addEventListener('DOMContentLoaded', function() {
     refreshBtn.addEventListener('click', function() {
     	window.location.href = '/admin';
     }); 
-    
+    // Prevent modal close on outside click
+    $('#successModal').modal({
+        backdrop: 'static',
+        keyboard: false
+    });
     
     // Update review section
     function updateReviewSection() {
@@ -1814,16 +2355,7 @@ document.addEventListener('DOMContentLoaded', function() {
  
 });
 
-
-
-
-
 </script>
-
-
-
-
-
 
 <%} %>
 
