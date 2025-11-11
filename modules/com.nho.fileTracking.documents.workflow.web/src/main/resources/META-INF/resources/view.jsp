@@ -2671,6 +2671,234 @@ color:red;
     <%}%>
     
     <style>
+    
+     /* Assign Modal Specific Styles */
+    .documents-modal-assign .assign-modal-content {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 15px 50px rgba(29, 0, 147, 0.15);
+        overflow: hidden;
+    }
+
+    .documents-modal-assign .assign-modal-header {
+        background: linear-gradient(135deg, #1d0093 0%, #2a00b8 100%);
+        color: white;
+        border-bottom: none;
+        padding: 25px 30px 20px;
+        position: relative;
+    }
+
+    .documents-modal-assign .assign-modal-header::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffeaa7);
+        background-size: 500% 100%;
+        animation: assign-gradientShift 8s ease infinite;
+    }
+
+    @keyframes assign-gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .documents-modal-assign .assign-modal-title {
+        color: white;
+        font-weight: 700;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        margin: 0;
+    }
+
+    .documents-modal-assign .assign-modal-body {
+        padding: 30px;
+        text-align: center;
+        background: #fff;
+    }
+
+    .documents-modal-assign .assign-modal-footer {
+        border-top: 1px solid #eef2ff;
+        padding: 25px 30px;
+        background: #f8f9ff;
+        justify-content: center;
+    }
+
+    .documents-modal-assign .assign-modal-icon {
+        font-size: 4.5rem;
+        margin-bottom: 20px;
+        color: #1d0093;
+        background: linear-gradient(135deg, #1d0093, #2a00b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .documents-modal-assign .assign-modal-heading {
+        color: #1d0093;
+        font-weight: 700;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .documents-modal-assign .assign-modal-description {
+        font-size: 1rem;
+        line-height: 1.5;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .documents-modal-assign .assign-document-info {
+        background: #f8f9ff;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 20px 0;
+        border-left: 4px solid #1d0093;
+        box-shadow: 0 4px 12px rgba(29, 0, 147, 0.08);
+        text-align: left;
+    }
+
+    .documents-modal-assign .assign-document-info strong {
+        color: #1d0093;
+        font-size: 0.9rem;
+    }
+
+    .documents-modal-assign .assign-document-info span {
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .documents-modal-assign .assign-form-label {
+        color: #1d0093;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        display: block;
+    }
+
+    .documents-modal-assign .assign-form-control {
+        border-radius: 8px;
+        padding: 10px 15px;
+        border: 1px solid #d1d5ff;
+        transition: all 0.3s ease;
+        width: 100%;
+        font-size: 0.95rem;
+    }
+
+    .documents-modal-assign .assign-form-control:focus {
+        border-color: #1d0093;
+        box-shadow: 0 0 0 0.2rem rgba(29, 0, 147, 0.15);
+        outline: none;
+    }
+
+    .documents-modal-assign .assign-input-group {
+        display: flex;
+        align-items: stretch;
+        position: relative;
+    }
+
+    .documents-modal-assign .assign-input-icon {
+        background-color: #f8f9ff;
+        border: 1px solid #d1d5ff;
+        border-right: none;
+        border-radius: 8px 0 0 8px;
+        padding: 10px 15px;
+        display: flex;
+        align-items: center;
+        color: #1d0093;
+        transition: all 0.3s ease;
+    }
+
+    .documents-modal-assign .assign-textarea-icon {
+        align-items: flex-start;
+        padding-top: 12px;
+    }
+
+    .documents-modal-assign .assign-input-group .assign-form-control {
+        border-left: none;
+        border-radius: 0 8px 8px 0;
+    }
+
+    .documents-modal-assign .assign-input-group:focus-within .assign-input-icon {
+        border-color: #1d0093;
+        background-color: #eef2ff;
+    }
+
+    .documents-modal-assign .assign-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .documents-modal-assign .assign-btn {
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: none;
+        transition: all 0.3s ease;
+        min-width: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .documents-modal-assign .assign-btn-primary {
+        background: linear-gradient(135deg, #1d0093, #2a00b8);
+        color: white;
+        box-shadow: 0 4px 15px rgba(29, 0, 147, 0.2);
+    }
+
+    .documents-modal-assign .assign-btn-primary:hover {
+        background: linear-gradient(135deg, #17007a, #2200a0);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(29, 0, 147, 0.3);
+    }
+
+    .documents-modal-assign .assign-btn-cancel {
+        background: #6c757d;
+        color: white;
+        box-shadow: 0 4px 15px rgba(108, 117, 125, 0.2);
+    }
+
+    .documents-modal-assign .assign-btn-cancel:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(108, 117, 125, 0.3);
+    }
+
+    .documents-modal-assign .assign-error-text {
+        display: block;
+        margin-top: 5px;
+        font-size: 0.8rem;
+        color: #dc3545;
+    }
+
+    .documents-modal-assign .hide {
+        display: none;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .documents-modal-assign .row.align-items-end {
+            flex-direction: column;
+        }
+        
+        .documents-modal-assign .col-md-6 {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        
+        .documents-modal-assign .col-md-6:last-child {
+            margin-bottom: 0;
+        }
+    }
+    
+    
     /* Custom Modal Styling */
       .documents-modal-confirm .modal-content {
         border: none;
@@ -2925,22 +3153,22 @@ color:red;
     <!-- Assign Modal -->
 <div class="modal fade documents-modal-confirm documents-modal-assign" id="assignModal" tabindex="-1" style="display: none;">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Assign Task</h5>
+        <div class="modal-content assign-modal-content">
+            <div class="modal-header assign-modal-header">
+                <h5 class="modal-title assign-modal-title"><i class="fas fa-user-plus me-2"></i>Assign Task</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
 
-            <div class="modal-body">
-                <div class="documents-modal-icon">
+            <div class="modal-body assign-modal-body">
+                <div class="assign-modal-icon">
                     <i class="fas fa-user-plus"></i>
                 </div>
-                <h4 class="mb-3 text-dark">Assign File</h4>
-                <p class="text-muted mb-4">
+                <h4 class="assign-modal-heading mb-3">Assign File</h4>
+                <p class="assign-modal-description text-muted mb-4">
                     Select a department and user to assign this File. Once assigned, the selected user will be notified.
                 </p>
 
-                <div class="documents-modal-document-info mb-4">
+                <div class="assign-document-info mb-4">
                     <div class="row">
                         <div class="col-6">
                             <strong>Document ID:</strong><br>
@@ -2953,43 +3181,62 @@ color:red;
                     </div>
                 </div>
 
-                <!-- Department Dropdown -->
-                <div class="form-group mb-3">
-                    <label for="departmentDropdown" class="form-label fw-semibold">Department:</label>
-                    <select id="departmentDropdown" class="form-control">
-                        <option value="">-- Select Department --</option>
-                        <%
-                            java.util.List<Organization> allOrgs =
-                                OrganizationLocalServiceUtil.getOrganizations(QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-                            for (Organization org : allOrgs) {
-                        %>
-                            <option value="<%= org.getOrganizationId() %>"><%= org.getName() %></option>
-                        <%
-                            }
-                        %>
-                    </select>
-                </div>
-
-                <!-- User Dropdown -->
-                <div class="form-group mb-3">
-                    <label for="assignUserDropdown" class="form-label fw-semibold">User:</label>
-                    <select id="assignUserDropdown" class="form-control"></select>
-                    <span id="user-validation" class="hide error-text text-danger small">User cannot be empty.</span>
+                <!-- Department and User in one row -->
+                <div class="row align-items-end mb-4">
+                    <div class="col-md-6">
+                        <div class="assign-form-group">
+                            <label for="departmentDropdown" class="assign-form-label">Department:</label>
+                            <div class="assign-input-group">
+                                <span class="assign-input-icon">
+                                    <i class="fas fa-building"></i>
+                                </span>
+                                <select id="departmentDropdown" class="assign-form-control">
+                                    <option value="">-- Select Department --</option>
+                                    <%
+                                        java.util.List<Organization> allOrgs =
+                                            OrganizationLocalServiceUtil.getOrganizations(QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+                                        for (Organization org : allOrgs) {
+                                    %>
+                                        <option value="<%= org.getOrganizationId() %>"><%= org.getName() %></option>
+                                    <%
+                                        }
+                                    %>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="assign-form-group">
+                            <label for="assignUserDropdown" class="assign-form-label">User:</label>
+                            <div class="assign-input-group">
+                                <span class="assign-input-icon">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                <select id="assignUserDropdown" class="assign-form-control"></select>
+                            </div>
+                            <span id="user-validation" class="assign-error-text hide">User cannot be empty.</span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Comment Textarea -->
-                <div class="form-group mb-2">
-                    <label for="assignComment" class="form-label fw-semibold">Comment:</label>
-                    <textarea id="assignComment" class="form-control" rows="3" placeholder="Enter your comment..."></textarea>
-                    <span id="assignComment-validation" class="hide error-text text-danger small">Assign Comment cannot be empty.</span>
+                <div class="assign-form-group mb-3">
+                    <label for="assignComment" class="assign-form-label">Comment:</label>
+                    <div class="assign-input-group">
+                        <span class="assign-input-icon assign-textarea-icon">
+                            <i class="fas fa-comment"></i>
+                        </span>
+                        <textarea id="assignComment" class="assign-form-control assign-textarea" rows="3" placeholder="Enter your comment..."></textarea>
+                    </div>
+                    <span id="assignComment-validation" class="assign-error-text hide">Assign Comment cannot be empty.</span>
                 </div>
             </div>
 
-            <div class="modal-footer justify-content-center">
-                <button type="button" class="btn documents-btn-modal documents-btn-modal-cancel me-3" data-bs-dismiss="modal">
-                    Cancel
+            <div class="modal-footer assign-modal-footer">
+                <button type="button" class="btn assign-btn assign-btn-cancel me-3" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancel
                 </button>
-                <button type="button" class="btn documents-btn-modal documents-btn-modal-approve" id="confirmAssignButton">
+                <button type="button" class="btn assign-btn assign-btn-primary" id="confirmAssignButton">
                     <i class="fas fa-user-check me-2"></i>Assign Task
                 </button>
             </div>
