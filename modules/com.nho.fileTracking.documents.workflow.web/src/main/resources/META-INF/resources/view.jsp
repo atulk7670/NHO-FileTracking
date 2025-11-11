@@ -144,6 +144,65 @@
     .files-section .btn-download i {
         font-size: 14px;
     }
+    .file-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.df-btn {
+    height: 44px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    transition: all 0.3s ease;
+    background: linear-gradient(135deg, #ffffff 0%, #faf9ff 100%);
+    color: #1d0093;
+}
+
+.df-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.df-approve {
+    background: linear-gradient(135deg, #c6ffce 0%, #a4f7b0 100%);
+    color: #036c21;
+}
+
+.df-approve:hover {
+    background: linear-gradient(135deg, #b4ffc0 0%, #91f3a1 100%);
+}
+
+.df-reject {
+    background: linear-gradient(135deg, #ffd8d8 0%, #ffbaba 100%);
+    color: #b80000;
+}
+
+.df-reject:hover {
+    background: linear-gradient(135deg, #ffc6c6 0%, #ffadad 100%);
+}
+
+.df-assign {
+    background: linear-gradient(135deg, #dce9ff 0%, #c8dbff 100%);
+    color: #0048b4;
+}
+
+.df-assign:hover {
+    background: linear-gradient(135deg, #cddfff 0%, #b7d0ff 100%);
+}
+
+.df-btn i {
+    font-size: 14px;
+}
+    
 
     /* Status badge styles */
     .status-badge {
@@ -827,6 +886,7 @@
 
         .property-value {
             color: #333;
+            text-wrap-mode:wrap;
         }
 
         .document-actions-full {
@@ -1331,14 +1391,33 @@
   </div>
 </div>
 
-    <section class="files-section">
+   <section class="files-section">
     <div class="row align-items-center">
+
         <div class="col-md-6">
             <h2 class="files-heading" id="fileHeading"></h2>
         </div>
 
         <div class="col-md-6">
             <div class="action-buttons">
+
+                <div class="file-action-buttons">
+                    <button class="df-btn df-approve">
+                        <i class="fas fa-check"></i>
+                        Approve
+                    </button>
+
+                    <button class="df-btn df-reject">
+                        <i class="fas fa-times"></i>
+                        Reject
+                    </button>
+
+                    <button class="df-btn df-assign">
+                        <i class="fas fa-share-alt"></i>
+                        Assign
+                    </button>
+                </div>
+
                 <div class="status-dropdown-container">
                     <select class="form-select status-dropdown">
                         <option hidden selected>In Progress</option>
@@ -1347,13 +1426,15 @@
                     </select>
                     <i class="fas fa-chevron-down dropdown-arrow"></i>
                 </div>
-                
+
                 <button class="btn btn-download" id="exportFile">
                     <i class="fas fa-download"></i>
                     Export
                 </button>
+
             </div>
         </div>
+
     </div>
 </section>
     <section class="file-details-view">
