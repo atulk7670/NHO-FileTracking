@@ -18,6 +18,31 @@
 <%if(friendlyURL=="document-workflow") {%>
 <script>
 
+$(document).on('click', '#dropZone .upload-btn', function() {
+    debugger;
+    $('#fileInput').click();
+});
+$(document).on('change', '#fileInput', function(e) {
+    const file = e.target.files[0];
+    const $selectedFileName = $('#selectedFileName'); 
+
+    if (file) {
+        $selectedFileName.text(file.name)
+            .css({
+                'color': '#4caf50',
+                'margin-top': '10px',
+                'font-weight': 'bold'
+            });
+    } else {
+        $selectedFileName.text('');
+    }
+});
+$(document).on('click', '.prev-step', function() {
+	debugger;
+    const prevStep = parseInt($(this).data('prev'));
+    goToSteps(prevStep);
+});
+
 /*Document folder Creation(File)*/
 
 
@@ -47,6 +72,8 @@
 	 debugger;
 	 submit = true;
     const folderName = document.getElementById("fileName").value.trim();
+    const fileId = document.getElementById("fileId").value.trim();
+    const filePriority = document.getElementById("file-priority").value.trim();
     const fileType = document.getElementById("fileType").value.trim();
     const folderDesc = document.getElementById("fileDescription").value.trim();
     const folderRelatedTo = document.getElementById("relatedTo").value.trim();
@@ -57,6 +84,18 @@
 		submit = false;
 	} else {
 		$("#folderNameValidation").addClass("hide")
+	}
+    if (!fileId) {
+		$("#fileIdValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#fileIdValidation").addClass("hide")
+	}
+    if (!filePriority || filePriority === "Select Priority") {
+		$("#filePriorityValidation").removeClass("hide")
+		submit = false;
+	} else {
+		$("#filePriorityValidation").addClass("hide")
 	}
     if (!fileType) {
 		$("#fileTypeValidation").removeClass("hide")
@@ -83,7 +122,7 @@
 		$("#folderApproverDepartmentNameValidation").addClass("hide")
 	}
     if (submit) {
-    	 folderIdd =  await createFolderWithMetadata(folderName,fileType,folderDesc,folderRelatedTo,folderApproverName,folderApproverDepartmentName,20117,isDraftMode);
+    	 folderIdd =  await createFolderWithMetadata(folderName,fileType,folderDesc,folderRelatedTo,folderApproverName,folderApproverDepartmentName,fileId,filePriority,20117,isDraftMode);
 	}
     if (folderIdd) {
     	debugger;
@@ -95,7 +134,7 @@
     return false; 
 }
  
- async function createFolderWithMetadata(folderName,fileType, description, relatedTo, finalApprovedName, finalApprovedDept, siteId, isDraftMode) {
+ async function createFolderWithMetadata(folderName,fileType, description, relatedTo, finalApprovedName, finalApprovedDept,fileId,filePriority, siteId, isDraftMode) {
 	    debugger;
 	    const currentUserId = Liferay.ThemeDisplay.getUserId();
 	    const url = "/o/headless-delivery/v1.0/sites/" + siteId + "/document-folders";
@@ -127,7 +166,7 @@
 
 
 	    //  Delete if draft
-	    if (existingFolder) {
+/* 	    if (existingFolder) {
 	        console.log("Existing folder found:", existingFolder);
 	        const deleteUrl = "/o/headless-delivery/v1.0/document-folders/" + existingFolder.id;
 	        if (isDraftMode) {
@@ -152,7 +191,59 @@
 	            });
 	            throw new Error("Duplicate folder not allowed");
 	        }
+	    } */
+	    
+	    if (existingFolder) {
+	        console.log("Existing folder found:", existingFolder);
+
+	        if (isDraftMode) {
+	            console.log("Draft mode detected  updating folder via PATCH");
+
+	            const patchUrl = "/o/headless-delivery/v1.0/document-folders/" + existingFolder.id;
+
+	            const updateBody = {
+	                description: description,
+	                customFields: [
+	                    { name: "relatedTo", customValue: { data: relatedTo } },
+	                    { name: "fileId", customValue: { data: fileId } },
+	                    { name: "filePriority", customValue: { data: filePriority } },
+	                    { name: "finalApprovedName", customValue: { data: finalApprovedName } },
+	                    { name: "finalApprovedDepartment", customValue: { data: finalApprovedDept } },
+	                    { name: "fileType", customValue: { data: fileType } },
+	                    { name: "createdByCode", customValue: { data: "true" } }
+	                ]
+	            };
+
+	            const patchResponse = await fetch(patchUrl, {
+	                method: "PATCH",
+	                body: JSON.stringify(updateBody),
+	                headers: {
+	                    "Content-Type": "application/json",
+	                    "x-csrf-token": Liferay.authToken
+	                },
+	                credentials: "include"
+	            });
+
+	            if (!patchResponse.ok) {
+	                const err = await patchResponse.text();
+	                console.error("Failed to update existing folder:", err);
+	                throw new Error("Folder update failed");
+	            }
+
+	            const updatedFolder = await patchResponse.json();
+	            console.log("Folder updated successfully:", updatedFolder);
+	            /* Liferay.Util.openToast({ message: "Draft File updated successfully.", type: "success" }); */
+	            return updatedFolder.id;
+	        } else {
+	            console.warn("Duplicate file detected in final mode!");
+	            Liferay.Util.openToast({
+	                message: "A file with this name already exists",
+	                type: "danger"
+	            });
+	            throw new Error("Duplicate file not allowed");
+	        }
 	    }
+
 
 	    //  Create new folder POST
 	    console.log("Creating new folder:", folderName);
@@ -164,6 +255,8 @@
 	            '"viewableBy": "Anyone",' +
 	            '"customFields": [' +
 	                '{ "name": "relatedTo", "customValue": { "data": "' + relatedTo + '" } },' +
+	                '{ "name": "fileId", "customValue": { "data": "' + fileId + '" } },' +
+	                '{ "name": "filePriority", "customValue": { "data": "' + filePriority + '" } },' +
 	                '{ "name": "finalApprovedName", "customValue": { "data": "' + finalApprovedName + '" } },' +
 	                '{ "name": "finalApprovedDepartment", "customValue": { "data": "' + finalApprovedDept + '" } },' +
 	                '{ "name": "fileType", "customValue": { "data": "' + fileType + '" } },' +
@@ -196,7 +289,7 @@
 	    
    	    const folderData = await response.json();
    	    addFileHistory(folderData.id,"Created","","Pending");
-   	    Liferay.Util.openToast({message: "File has been created successfully.", type: 'success'});
+   	  /*   Liferay.Util.openToast({message: "File has been created successfully.", type: 'success'}); */
         console.log("Folder created successfully:", folderData);
 	    return folderData.id;
 	}
@@ -299,6 +392,17 @@ function goToSteps(step) {
             return; // stop moving to next step
         }
       }
+    if(step === 1){
+    	isDraftMode = (isDraftMode === true || isDraftMode === "true");
+    	if(isDraftMode){
+    		$('#fileName').prop('disabled', true).css({
+                'background-color': '#f5f5f5',
+                'cursor': 'not-allowed',
+                'opacity': '0.7'
+            })
+            .attr('title', 'This field is disabled');
+    	}
+    }
     // Update step indicators
    
      const steps = document.querySelectorAll('.step');
@@ -337,12 +441,32 @@ function goToSteps(step) {
 
 function updateReviewSection() {
     document.getElementById('reviewFileName').textContent = document.getElementById('fileName').value || '-';
+    document.getElementById('reviewFileId').textContent = document.getElementById('fileId').value || '-';
+    document.getElementById('reviewFilePriority').textContent = document.getElementById('file-priority').value || '-';
     document.getElementById('reviewFileDescription').textContent = document.getElementById('fileDescription').value || '-';
     document.getElementById('reviewFileType').textContent =  document.getElementById('fileType').value || '-';
     document.getElementById('reviewRelatedTo').textContent = document.getElementById('relatedTo').options[document.getElementById('relatedTo').selectedIndex].text || '-';
     document.getElementById('reviewApproverDepartment').textContent = document.getElementById('final-approved-dept').options[document.getElementById('final-approved-dept').selectedIndex].text || '-';
     document.getElementById('reviewApproverName').textContent = document.getElementById('final-approved-name').options[document.getElementById('final-approved-name').selectedIndex].text || '-';
 }
+
+
+var deleteDocFileEntryId = null;
+var deleteDocfileElement = null;
+
+function deleteDoc(fileEntryId,fileElement) {
+    deleteDocFileEntryId = fileEntryId;
+    deleteDocfileElement = fileElement;
+    $('#deleteDocModal').modal('show');
+}
+
+$(document).on("click", "#confirmDeleteDocButton", function () {
+	debugger;
+    if ( deleteDocFileEntryId === null || deleteDocfileElement === null) {
+    	return;
+    }
+    deleteDocument(deleteDocFileEntryId,deleteDocfileElement);
+});
    
 </script>
 
@@ -1234,7 +1358,7 @@ async function uploadDocuments(inputId,docName,docDesc,folderId,comment,folderCr
 	    	          const index = parseInt(this.dataset.index); 
 	    	          const fileElement = this.closest('.file-item');
 
-	    	          deleteDocument(docId,fileElement);
+	    	          deleteDoc(docId,fileElement);
 	    	      });
 	    	  uploadedFiles.prepend(fileItem);
 	      }
@@ -1269,13 +1393,14 @@ function deleteDocument(fileId,fileElement,comment,filefolderId) {
     .then(function(response) {
     	if (response.ok) {
     		debugger;
+    		 $('#deleteDocModal').modal('hide');
             console.log("Deleted document:", fileId);
             if(comment!="MidWorkFlow"){
             if (fileElement) fileElement.remove();
             const reviewGrid = document.querySelector('#step3 .review-grid');
             const reviewCards = reviewGrid.querySelectorAll('.review-item');
             reviewCards.forEach(card => {
-                const btn = card.querySelector('.download-file');
+                const btn = card.querySelector('.btn-download');
                 if (btn && btn.dataset.id == fileId) {
                     card.remove();
                 }

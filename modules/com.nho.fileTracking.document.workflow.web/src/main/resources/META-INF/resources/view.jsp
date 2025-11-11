@@ -369,10 +369,12 @@
 }
 .document-flow-app .review-summary {
     background: rgba(255, 255, 255, 0.8);
-    border-radius: 8px;
+    border-radius: 20px;
     padding: 15px;
     margin-bottom: 4px;
-    border-left: 3px solid #6366f1;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    margin:8px;
+    
 }
 
 .doc-header {
@@ -423,7 +425,7 @@
 
 .document-flow-app .review-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 20px;
     max-height: 600px;
     overflow-y: scroll;
@@ -1497,13 +1499,13 @@ body.modal-open {
 				    <div class="input-with-icon">
 				        <i class="fas fa-link input-icon"></i>
 				        <select id="relatedTo">
-				            <option value="">Select related department</option>
+				            <option value="">Select related Document</option>
 				            <%
 				                long groupId = themeDisplay.getScopeGroupId();
 				                List<DLFolder> rootFolders = DLFolderLocalServiceUtil.getFolders(groupId, 0);
 				
 				                for (DLFolder folder : rootFolders) {
-				                    String value = ExpandoValueLocalServiceUtil.getData(
+				                    String createdByCode = ExpandoValueLocalServiceUtil.getData(
 				                        folder.getCompanyId(),
 				                        DLFolder.class.getName(),
 				                        "CUSTOM_FIELDS",
@@ -1511,8 +1513,16 @@ body.modal-open {
 				                        folder.getFolderId(),
 				                        "false" // default if not found
 				                    );
+				                    String status = ExpandoValueLocalServiceUtil.getData(
+				                            folder.getCompanyId(),
+				                            DLFolder.class.getName(),
+				                            "CUSTOM_FIELDS",
+				                            "status",
+				                            folder.getFolderId(),
+				                            ""
+				                        );
 				
-				                    if ("true".equalsIgnoreCase(value)) {
+				                    if ("true".equalsIgnoreCase(createdByCode) && "Approved".equalsIgnoreCase(status)) {
 				            %>
 				                        <option value="<%= folder.getFolderId() %>">
 				                            <%= folder.getName() %>
@@ -1525,11 +1535,11 @@ body.modal-open {
 				    </div>
 				</div>
 				<div class="form-group">
-                   <label for="fileName">File ID</label>
+                   <label for="fileId">File ID</label>
                    <div class="input-with-icon">
                        <i class="fas fa-file-signature input-icon"></i>
-                       <input type="text" id="fileName" placeholder="Enter file name">
-                        <span id="folderNameValidation" class="hide error-text">Please enter File ID</span>
+                       <input type="text" id="fileId" placeholder="Enter file Id">
+                        <span id="fileIdValidation" class="hide error-text">Please enter File ID</span>
                    </div>
                </div>
                <div class="form-group">
@@ -1584,11 +1594,11 @@ body.modal-open {
                    </div>
                </div>
                
-               <div class="form-group full-width">
+               <div class="form-group">
                    <label for="documentDescription">Description</label>
                    <div class="input-with-icon">
                        <i class="fas fa-align-left input-icon"></i>
-                       <textarea id="documentDescription" placeholder="Enter document description"></textarea>
+                       <textarea id="documentDescription" placeholder="Enter document description" rows="1"></textarea>
                         <span id="docDescValidation" class="hide error-text">Please enter Document Description</span>
                    </div>
                </div>
@@ -1638,6 +1648,10 @@ body.modal-open {
             
             <div class="review-grid">
 			    <div class="review-item">
+			        <div class="review-label">File Id</div>
+			        <div class="review-value" id="reviewFileId">-</div>
+			    </div>
+			    <div class="review-item">
 			        <div class="review-label">File Name</div>
 			        <div class="review-value" id="reviewFileName">-</div>
 			    </div>
@@ -1652,6 +1666,10 @@ body.modal-open {
 			    <div class="review-item">
 			        <div class="review-label">File Description</div>
 			        <div class="review-value" id="reviewFileDescription">-</div>
+			    </div>
+			    <div class="review-item">
+			        <div class="review-label">File Priority</div>
+			        <div class="review-value" id="reviewFilePriority">-</div>
 			    </div>
 			    <div class="review-item">
 			        <div class="review-label">Approver Department</div>
@@ -1697,13 +1715,13 @@ body.modal-open {
         </div>
     </div>
 </div> -->
-<div class="modal fade custom-user-modal" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true" data-backdrop="false" style="display: none;">
+<div class="modal fade custom-user-modal" id="successModal"  tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             
             <!-- Modal Header -->
             <div class="modal-header">
-                <img src="/documents/d/guest/nho-logo-1" alt="NHO Hydrobharat Logo" class="modal-logo">
+                <img src="/documents/d/guest/screenshot-2025-11-04-124811" alt="NHO Hydrobharat Logo" class="modal-logo">
             </div>
 
             <!-- Modal Body -->
@@ -1727,6 +1745,37 @@ body.modal-open {
             </div>
         </div>
     </div>
+</div>
+
+  <!-- Delete Document Modal -->
+  <div class="modal fade" id="deleteDocModal" tabindex="-1" aria-labelledby="deleteDocModalLabel" aria-hidden="true" style="display: none">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteDocModalLabel">Delete Document</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <p class="text-danger fw-bold">Are you sure you want to delete this document?</p>
+        <p class="text-muted mb-0">
+          Once deleted, this document cannot be recovered.
+        </p>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-confirm btn-danger" id="confirmDeleteDocButton">
+          Yes, Delete Document
+        </button>
+      </div>
+
+    </div>
+  </div>
 </div>
 
 
@@ -1820,7 +1869,7 @@ body.modal-open {
   </div>
 </div>
 
-<!-- Delete Document Modal -->
+<!-- Delete Document Modal
 <div class="modal fade" id="deleteDocModal" tabindex="-1" aria-labelledby="deleteDocumentModalLabel" aria-hidden="true" style="display:none;">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -1840,7 +1889,7 @@ body.modal-open {
       </div>
     </div>
   </div>
-</div>
+</div> -->
 
 
 <!-- Approve Modal -->
@@ -2199,163 +2248,6 @@ body.modal-open {
   </div>
 </div>
 
-
-
-<script>
-
-
-document.addEventListener('DOMContentLoaded', function() {
-    // Step navigation
-    const steps = document.querySelectorAll('.step');
-    const stepContents = document.querySelectorAll('.step-content');
-    const nextButtons = document.querySelectorAll('.next-step');
-    const prevButtons = document.querySelectorAll('.prev-step');
-    
-    // File upload functionality
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-    const uploadedFiles = document.getElementById('uploadedFiles');
-    const addDocumentBtn = document.getElementById('addDocumentBtn');
-    const uploadBtn = dropZone.querySelector('.upload-btn');
-    
-    // Form submission
-    const submitBtn = document.getElementById('submitForm');
-    const successModal = document.getElementById('successModal');
-    const viewFilesBtn = document.getElementById('viewFilesBtn'); 
-    const refreshBtn = document.getElementById('refreshBtn'); 
-    
-    const selectedFileName = document.getElementById('selectedFileName');
-
-    fileInput.addEventListener('change', function(e) {
-        if (e.target.files.length > 0) {
-            const file = e.target.files[0];
-            selectedFileName.textContent =  file.name;
-            selectedFileName.style.color = "#4caf50"; // optional styling
-            selectedFileName.style.marginTop = "10px";
-            selectedFileName.style.fontWeight = "bold";
-        } else {
-            selectedFileName.textContent = "";
-        }
-    });
-
-    
-    // Initialize
-    let currentStep = 1;
-    let uploadedFileList = [];
-    
-    // Step navigation
-    function goToStep(step) {
-        // Update step indicators
-        steps.forEach(s => {
-            if (parseInt(s.dataset.step) === step) {
-                s.classList.add('active');
-            } else {
-                s.classList.remove('active');
-            }
-            
-            if (parseInt(s.dataset.step) < step) {
-                s.classList.add('completed');
-            } else {
-                s.classList.remove('completed');
-            }
-        });
-        
-        // Update step contents
-        stepContents.forEach(content => {
-            if (content.id === `step${step}`) {
-                content.classList.add('active');
-            } else {
-                content.classList.remove('active');
-            }
-        });
-        
-        currentStep = step;
-        
-        // Update review section if we're on step 3
-        if (step === 3) {
-            updateReviewSection();
-        }
-    }
-    
-   /*  nextButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const nextStep = parseInt(this.dataset.next);
-            goToStep(nextStep);
-        });
-    });
-     */
-    prevButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const prevStep = parseInt(this.dataset.prev);
-            goToStep(prevStep);
-        });
-    });
-    
-    // File upload functionality
-    uploadBtn.addEventListener('click', function() {
-        fileInput.click();
-    });
-    
-    /*
-    fileInput.addEventListener('change', function(e) {
-        handleFiles(e.target.files);
-    });
-     */
-     
-    
-    dropZone.addEventListener('dragover', function(e) {
-        e.preventDefault();
-        dropZone.style.borderColor = 'var(--accent)';
-        dropZone.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-    });
-    
-    dropZone.addEventListener('dragleave', function() {
-        dropZone.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-        dropZone.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-    });
-    
-  /*   dropZone.addEventListener('drop', function(e) {
-        e.preventDefault();
-        dropZone.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-        dropZone.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-        
-        if (e.dataTransfer.files.length) {
-            handleFiles(e.dataTransfer.files);
-        }
-    }); */
-    
-    
-    // Form submission
-    submitBtn.addEventListener('click', function() {
-        successModal.classList.add('active');
-    });
-    
-    viewFilesBtn.addEventListener('click', function() {
-    	location.reload();
-    }); 
-    refreshBtn.addEventListener('click', function() {
-    	window.location.href = '/admin';
-    }); 
-    // Prevent modal close on outside click
-    $('#successModal').modal({
-        backdrop: 'static',
-        keyboard: false
-    });
-    
-    // Update review section
-    function updateReviewSection() {
-        document.getElementById('reviewFileName').textContent = document.getElementById('fileName').value || '-';
-        document.getElementById('reviewFileDescription').textContent = document.getElementById('fileDescription').value || '-';
-        document.getElementById('reviewRelatedTo').textContent = document.getElementById('relatedTo').options[document.getElementById('relatedTo').selectedIndex].text || '-';
-        document.getElementById('reviewFileType').textContent =  document.getElementById('fileType').value || '-';
-        document.getElementById('reviewApproverDepartment').textContent = document.getElementById('final-approved-dept').options[document.getElementById('final-approved-dept').selectedIndex].text || '-';
-        document.getElementById('reviewApproverName').textContent = document.getElementById('final-approved-name').options[document.getElementById('final-approved-name').selectedIndex].text || '-';
-    }
-    
- 
-});
-
-</script>
 
 <%} %>
 
