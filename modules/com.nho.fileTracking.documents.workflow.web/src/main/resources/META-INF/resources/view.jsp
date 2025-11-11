@@ -149,6 +149,9 @@
     align-items: center;
     gap: 12px;
 }
+.error-text{
+color:red;
+}
 
 .df-btn {
     height: 44px;
@@ -424,6 +427,8 @@
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
             padding: 20px;
             height: 100%;
+            max-height:700px;
+            overflow:scroll;
         }
 
         .activity-card h4 {
@@ -460,7 +465,7 @@
         .activity-item::before {
             content: '';
             position: absolute;
-            left: -25px;
+            left: -32px;
             top: 20px;
             width: 12px;
             height: 12px;
@@ -1402,30 +1407,30 @@
             <div class="action-buttons">
 
                 <div class="file-action-buttons">
-                    <button class="df-btn df-approve">
+                    <button class="df-btn df-approve" onclick="approveRow(this, '')">
                         <i class="fas fa-check"></i>
                         Approve
                     </button>
 
-                    <button class="df-btn df-reject">
+                    <button class="df-btn df-reject" onclick="deleteRow(this, '')">
                         <i class="fas fa-times"></i>
                         Reject
                     </button>
 
-                    <button class="df-btn df-assign">
+                    <button class="df-btn df-assign" onclick="assignRow(this, '')">
                         <i class="fas fa-share-alt"></i>
                         Assign
                     </button>
                 </div>
 
-                <div class="status-dropdown-container">
+           <!--      <div class="status-dropdown-container">
                     <select class="form-select status-dropdown">
                         <option hidden selected>In Progress</option>
                         <option value="completed">Completed</option>
                         <option value="archived">Archived</option>
                     </select>
                     <i class="fas fa-chevron-down dropdown-arrow"></i>
-                </div>
+                </div> -->
 
                 <button class="btn btn-download" id="exportFile">
                     <i class="fas fa-download"></i>
@@ -2661,8 +2666,449 @@
     		exportFile(folderId);
          });
     	
-
-        
     </script>
     
     <%}%>
+    
+    <style>
+    /* Custom Modal Styling */
+      .documents-modal-confirm .modal-content {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .documents-modal-confirm .modal-header {
+        background: linear-gradient(135deg, #1d0093 0%, #2a00b8 100%);
+        color: white;
+        border-bottom: none;
+        padding: 25px 30px;
+    }
+
+    .documents-modal-confirm .modal-title {
+        color: white;
+        font-weight: 700;
+        font-size: 1.3rem;
+    }
+
+    .documents-modal-confirm .modal-body {
+        padding: 30px;
+        text-align: center;
+    }
+
+    .documents-modal-confirm .modal-footer {
+        border-top: 1px solid #e3ddff;
+        padding: 25px 30px;
+        background: #f8f9ff;
+    }
+
+    .documents-modal-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+
+    .documents-modal-approve .documents-modal-icon {
+        color: #28a745;
+    }
+
+    .documents-modal-reject .documents-modal-icon {
+        color: #dc3545;
+    }
+
+    .documents-modal-document-info {
+        background: #f8f9ff;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 20px 0;
+        border-left: 4px solid #1d0093;
+    }
+
+    .documents-modal-document-info strong {
+        color: #1d0093;
+    }
+
+    .documents-btn-modal {
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: none;
+        transition: all 0.3s ease;
+        min-width: 140px;
+    }
+
+    .documents-btn-modal-approve {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+
+    .documents-btn-modal-approve:hover {
+        background: linear-gradient(135deg, #218838, #1e9e7f);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .documents-btn-modal-reject {
+        background: linear-gradient(135deg, #dc3545, #e83e8c);
+        color: white;
+    }
+
+    .documents-btn-modal-reject:hover {
+        background: linear-gradient(135deg, #c82333, #d91a7a);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .documents-btn-modal-cancel {
+        background: #6c757d;
+        color: white;
+    }
+
+    .documents-btn-modal-cancel:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .documents-table-header {
+            padding: 15px 20px;
+        }
+        
+        .documents-table-header h3 {
+            font-size: 1.3rem;
+        }
+        
+        #documentsDataTable thead th,
+        #documentsDataTable tbody td {
+            padding: 12px 10px;
+        }
+        
+        .documents-action-buttons {
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .documents-btn-action {
+            width: 32px;
+            height: 32px;
+            font-size: 0.8rem;
+        }
+        
+        .documents-table-controls {
+            padding: 15px 20px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .documents-data-table-container {
+            border-radius: 12px;
+            margin: 10px;
+        }
+        
+        .documents-table-header {
+            padding: 12px 15px;
+        }
+        
+        .documents-table-header h3 {
+            font-size: 1.1rem;
+        }
+        
+        #documentsDataTable thead th {
+            font-size: 0.8rem;
+            padding: 10px 8px;
+        }
+        
+        #documentsDataTable tbody td {
+            padding: 10px 8px;
+            font-size: 0.85rem;
+        }
+        
+        .documents-pagination .page-link {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            margin: 0 2px;
+            min-width: 40px;
+        }
+    }
+    
+    </style>
+    <!-- Approval Modal -->
+    <div class="modal fade documents-modal-confirm documents-modal-approve" id="approveModal" tabindex="-1" style="display: none">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-check-circle me-2"></i>Approve Document</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="documents-modal-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h4 class="mb-3 text-dark">Confirm Approval</h4>
+                    <p class="text-muted mb-4">You are about to approve this document. This action will move the document to the next stage and notify all stakeholders.</p>
+                    
+                    <div class="documents-modal-document-info">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Document ID:</strong><br>
+                                <span id="approveDocId">-</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>File Name:</strong><br>
+                                <span id="approveFileName">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                   <!--  <div class="mt-4">
+                        <label class="form-label text-start w-100">Additional Comments (Optional)</label>
+                        <textarea class="form-control" rows="3" placeholder="Add any additional comments or notes..."></textarea>
+                    </div> -->
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn documents-btn-modal documents-btn-modal-cancel me-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn documents-btn-modal documents-btn-modal-approve" id="confirmApprove">
+                        <i class="fas fa-check me-2"></i>Approve Document
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+     <!-- Rejection Modal -->
+    <div class="modal fade documents-modal-confirm documents-modal-reject" id="rejectModal" tabindex="-1" style="display: none">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-times-circle me-2"></i>Reject Document</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="documents-modal-icon">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <h4 class="mb-3 text-dark">Confirm Rejection</h4>
+                    <p class="text-muted mb-4">You are about to reject this document. Please provide a detailed reason for rejection as it will be shared with the document owner.</p>
+                    
+                    <div class="documents-modal-document-info">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Document ID:</strong><br>
+                                <span id="rejectDocId">-</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>File Name:</strong><br>
+                                <span id="rejectFileName">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <label class="form-label text-start w-100">Reason for Rejection <span class="text-danger">*</span></label>
+                        <textarea class="form-control" rows="3" id="rejectionComment" placeholder="Please provide detailed reason for rejection..." required></textarea>
+                        <div class="form-text text-danger">This field is required for rejection.</div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn documents-btn-modal documents-btn-modal-cancel me-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn documents-btn-modal documents-btn-modal-reject" id="confirmReject">
+                        <i class="fas fa-times me-2"></i>Reject Document
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Assign Modal -->
+<div class="modal fade documents-modal-confirm documents-modal-assign" id="assignModal" tabindex="-1" style="display: none;">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Assign Task</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="documents-modal-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h4 class="mb-3 text-dark">Assign File</h4>
+                <p class="text-muted mb-4">
+                    Select a department and user to assign this File. Once assigned, the selected user will be notified.
+                </p>
+
+                <div class="documents-modal-document-info mb-4">
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>Document ID:</strong><br>
+                            <span id="assignDocId">-</span>
+                        </div>
+                        <div class="col-6">
+                            <strong>File Name:</strong><br>
+                            <span id="assignFileName">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Dropdown -->
+                <div class="form-group mb-3">
+                    <label for="departmentDropdown" class="form-label fw-semibold">Department:</label>
+                    <select id="departmentDropdown" class="form-control">
+                        <option value="">-- Select Department --</option>
+                        <%
+                            java.util.List<Organization> allOrgs =
+                                OrganizationLocalServiceUtil.getOrganizations(QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+                            for (Organization org : allOrgs) {
+                        %>
+                            <option value="<%= org.getOrganizationId() %>"><%= org.getName() %></option>
+                        <%
+                            }
+                        %>
+                    </select>
+                </div>
+
+                <!-- User Dropdown -->
+                <div class="form-group mb-3">
+                    <label for="assignUserDropdown" class="form-label fw-semibold">User:</label>
+                    <select id="assignUserDropdown" class="form-control"></select>
+                    <span id="user-validation" class="hide error-text text-danger small">User cannot be empty.</span>
+                </div>
+
+                <!-- Comment Textarea -->
+                <div class="form-group mb-2">
+                    <label for="assignComment" class="form-label fw-semibold">Comment:</label>
+                    <textarea id="assignComment" class="form-control" rows="3" placeholder="Enter your comment..."></textarea>
+                    <span id="assignComment-validation" class="hide error-text text-danger small">Assign Comment cannot be empty.</span>
+                </div>
+            </div>
+
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn documents-btn-modal documents-btn-modal-cancel me-3" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="btn documents-btn-modal documents-btn-modal-approve" id="confirmAssignButton">
+                    <i class="fas fa-user-check me-2"></i>Assign Task
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+//approve file code
+
+var approveRowReference = null;
+var approveFolderId = null;
+
+function approveRow(button,folderId) {
+debugger;
+
+if(folderId==""){
+	 folderId = sessionStorage.getItem("folderId");
+	 currentDocumentId = folderId;
+     currentDocumentName = sessionStorage.getItem("folderName");
+}else{
+  currentDocumentId = $(button).data('sno');
+currentDocumentName = $(button).data('filename');
+}
+  
+$('#approveDocId').text('DOC-' + currentDocumentId.toString().padStart(3, '0'));
+$('#approveFileName').text(currentDocumentName);
+approveFolderId = folderId;
+approveRowReference = $(button).closest("tr");
+$('#approveModal').modal('show');
+}
+
+$(document).on("click", "#confirmApprove", function () {
+	debugger;
+    if (approveRowReference === null || approveFolderId === null) return;
+    updateDocumentStatus("","","approve","","",approveFolderId);
+});
+
+
+//assign file code
+
+var assignRowReference = null;
+var assignId = null;
+var assignFolderId = null;
+
+function assignRow(button,folderId) {
+debugger;
+if(folderId==""){
+	 folderId = sessionStorage.getItem("folderId");
+	 assignDocId = folderId;
+	 assignFileName = sessionStorage.getItem("folderName");
+}else{
+	assignDocId = $(button).data('sno');
+	assignFileName = $(button).data('filename');
+}
+$('#assignDocId').text('DOC-' + assignDocId.toString().padStart(3, '0'));
+$('#assignFileName').text(assignFileName);
+   
+assignFolderId = folderId;
+assignRowReference = $(button).closest("tr");
+$('#assignModal').modal('show');
+}
+
+$(document).on("click", "#confirmAssignButton", function () {
+ debugger;
+	let userId=$("#assignUserDropdown").val();
+	let comment=$("#assignComment").val();
+   if  (assignRowReference === null || userId === null || assignFolderId === null || comment.trim() === ''){
+   	if(userId === null){
+   		$("#user-validation").removeClass("hide");
+   	}else{
+   		$("#user-validation").addClass("hide");
+   	}
+   	if(comment.trim() === ''){
+   		$("#assignComment-validation").removeClass("hide");
+   	}else{
+   		$("#assignComment-validation").addClass("hide");
+   	}
+   	return;
+   }
+   updateDocumentStatus("","","assign",userId,comment,assignFolderId);
+});
+
+
+//complete file reject code
+var rejectFolderId=null;
+var deleteRowReference = null;
+
+function deleteRow(button,folderId) {
+	debugger;
+	if(folderId==""){
+		 folderId = sessionStorage.getItem("folderId");
+		 rejectDocId = folderId;
+		 rejectFileName = sessionStorage.getItem("folderName");
+	}else{
+		rejectDocId = $(button).data('sno');
+		rejectFileName = $(button).data('filename');
+	}
+        
+$('#rejectDocId').text('DOC-' + rejectDocId.toString().padStart(3, '0'));
+$('#rejectFileName').text(rejectFileName);
+rejectFolderId = folderId;
+deleteRowReference = $(button).closest("tr");
+$('#rejectModal').modal('show');
+}
+
+$(document).on("click", "#confirmReject", function () {
+  debugger;
+	let comment=$("#rejectionComment").val();
+    if (deleteRowReference === null || rejectFolderId === null || comment.trim() === '') {
+    	if(comment.trim() === ''){
+    		$("#rejection-validation").removeClass("hide");
+    	}else{
+    		$("#rejection-validation").addClass("hide");
+    	}
+    	return;
+    }
+    updateDocumentStatus("","","reject","",comment,rejectFolderId);
+});
+
+</script>

@@ -105,7 +105,7 @@ function fetchAssignedFiles(folderId) {
                                     '<button class="btn btn-history" onclick=\'showHistory(' + JSON.stringify(task.history) + ')\'> ' +
                                         '<i class="fas fa-history"></i> View History' +
                                     '</button>' +
-                                    '<button class="btn btn-comment" onclick="aboutComments(' + task.fileEntryId + ')">' +
+                                    '<button class="btn btn-comment btn-info" onclick="aboutComments(' + task.fileEntryId + ')">' +
                                     '<i class="fas fa-comment"></i> View Comments' +
                                     '</button>';
 
@@ -779,7 +779,7 @@ function generateSafeFileName(file) {
                 recentActivityHTML += '</div>';
 
                 var documentHistoryHTML = '';
-                documentHistoryHTML += '<div class="activity-card mt-4">';
+                documentHistoryHTML += '<div class="activity-card">';
                 documentHistoryHTML += '   <h4>File History</h4>';
                 documentHistoryHTML += '   <div class="activity-timeline">';
                 documentHistoryHTML +=         buildTimelineItems(allHistory);
