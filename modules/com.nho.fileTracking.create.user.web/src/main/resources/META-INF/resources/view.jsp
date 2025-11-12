@@ -19,12 +19,12 @@
 .user-management .form-content {
     max-width: 1366px;
     margin: 0 auto;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(248, 250, 252, 0.95);
     backdrop-filter: blur(10px);
     border-radius: 16px;
     padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.1);
 }
 
 .user-management .top-image-intro {
