@@ -26,14 +26,14 @@
     border: 1px solid rgba(255, 255, 255, 0.8);
     overflow: hidden;
 }
-.document-flow-app .wizard-outer-wrap{
- max-width:1366px;
- margin:auto;
- background: rgba(255, 255, 255, 0.9);
+.document-flow-app .wizard-outer-wrap {
+    max-width: 1366px;
+    margin: auto;
+    background: rgba(248, 250, 252, 0.95);
     backdrop-filter: blur(10px);
     border-radius: 16px;
     padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(226, 232, 240, 0.8);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
