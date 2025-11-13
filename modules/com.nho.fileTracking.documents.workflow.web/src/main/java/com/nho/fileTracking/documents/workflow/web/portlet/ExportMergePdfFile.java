@@ -99,19 +99,19 @@ public class ExportMergePdfFile implements MVCResourceCommand {
 
             int currentPage = 1;
 
-            // 1️ Cover Page
+            //  Cover Page
             PdfReader coverPage = createCoverPage(dlFolder,themeDisplay);
             copy.addDocument(coverPage);
             currentPage += coverPage.getNumberOfPages();
             coverPage.close();
 
-            // 2️ Comments Page
+            //  Comments Page
             PdfReader commentsPage = createCommentsPage(resourceRequest, folderId);
             copy.addDocument(commentsPage);
             currentPage += commentsPage.getNumberOfPages();
             commentsPage.close();
 
-            // 3️ Merge all docs & collect index info
+            //  Merge all docs & collect index info
             List<String[]> indexData = addAllDocumentsToMergedPDF(copy, folderId, currentPage);
 
             document.close();
@@ -235,12 +235,37 @@ public class ExportMergePdfFile implements MVCResourceCommand {
 
         if (expandoAttributes != null && expandoAttributes.containsKey("relatedTo")) {
             try {
-                long relatedFolderId = Long.parseLong(expandoAttributes.get("relatedTo").toString());
-                DLFolder relatedFolder = DLFolderLocalServiceUtil.getDLFolder(relatedFolderId);
-                addLine.accept("Related File", relatedFolder.getName());
+                String relatedToValue = expandoAttributes.get("relatedTo").toString();
+
+                // Split by comma (handle both single and multiple)
+                String[] relatedIds = relatedToValue.split(",");
+
+                StringBuilder relatedNames = new StringBuilder();
+
+                for (String idStr : relatedIds) {
+                    idStr = idStr.trim();
+                    if (!idStr.isEmpty()) {
+                        try {
+                            long folderId = Long.parseLong(idStr);
+                            DLFolder folder1 = DLFolderLocalServiceUtil.getDLFolder(folderId);
+                            relatedNames.append(folder1.getName()).append(", ");
+                        } catch (Exception innerEx) {
+                            _log.warn("Invalid related folder ID: " + idStr, innerEx);
+                        }
+                    }
+                }
+
+                // Remove trailing comma if present
+                if (relatedNames.length() > 0) {
+                    relatedNames.setLength(relatedNames.length() - 2);
+                    addLine.accept("Related File", relatedNames.toString());
+                } else {
+                    addLine.accept("Related File", "N/A");
+                }
+
             } catch (Exception e) {
                 addLine.accept("Related File", "N/A");
-                _log.warn("Failed to fetch related folder", e);
+                _log.warn("Failed to fetch related folder(s)", e);
             }
         }
 
