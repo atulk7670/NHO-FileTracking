@@ -1415,12 +1415,12 @@ color:red;
                         Approve
                     </button>
 
-                    <button class="df-btn df-reject" onclick="deleteRow(this, '')">
+                    <button class="df-btn df-reject" id="rejectBtn" style="display:none;" onclick="deleteRow(this, '')">
                         <i class="fas fa-times"></i>
                         Reject
                     </button>
 
-                    <button class="df-btn df-assign" onclick="assignRow(this, '')">
+                    <button class="df-btn df-assign" id="assignBtn" style="display:none;" onclick="assignRow(this, '')">
                         <i class="fas fa-share-alt"></i>
                         Assign
                     </button>
@@ -2623,11 +2623,17 @@ color:red;
         document.addEventListener("DOMContentLoaded", function() {
         	debugger;
         	  const approverUserId = sessionStorage.getItem("approverUserId");
-        	  const nhoAdmin = sessionStorage.getItem("nhoAdmin");
+        	  const folderCreatorId = sessionStorage.getItem("folderCreatorId");
+        	  const nhoAdmin = sessionStorage.getItem("nhoAdmin") === "true";
               const currentUserId = <%= CurrentUserId %>;
               if (parseInt(approverUserId) === currentUserId || nhoAdmin) {
             	    document.getElementById("approveBtn").style.display = "inline-block";
             	}
+              if (parseInt(folderCreatorId) != currentUserId ) { 
+          	    document.getElementById("assignBtn").style.display = "inline-block";
+                document.getElementById("rejectBtn").style.display = "inline-block";
+
+          	}
         	getUsers();
         	const folderName = sessionStorage.getItem("folderName");
         	const folderId = sessionStorage.getItem("folderId");

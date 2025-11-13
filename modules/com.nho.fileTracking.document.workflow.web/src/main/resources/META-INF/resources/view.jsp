@@ -17,6 +17,79 @@
  
 <style>
 
+/* Select2 Styling */
+.select2-hidden-accessible {
+    display: none;
+}
+
+.select2-container {
+    width: 100% !important;
+}
+
+.select2-selection--multiple {
+    background: rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    border-radius: 12px !important;
+    min-height: 52px !important;
+    padding: 8px 12px !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+.select2-selection--multiple:focus {
+    outline: none !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+}
+
+.select2-selection__choice {
+    background: rgba(99, 102, 241, 0.1) !important;
+    border: 1px solid rgba(99, 102, 241, 0.3) !important;
+    color: #6366f1 !important;
+    border-radius: 6px !important;
+    margin: 2px !important;
+    font-size: 13px !important;
+}
+
+.select2-selection__choice__remove {
+    color: #6366f1 !important;
+    margin-right: 4px !important;
+}
+
+.select2-search__field {
+    background: transparent !important;
+    border: none !important;
+    color: #475569 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 1rem !important;
+}
+
+.select2-search__field::placeholder {
+    color: #94a3b8 !important;
+}
+
+.select2-dropdown {
+    background: white !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+.select2-results__option {
+    color: #475569 !important;
+    padding: 10px 15px !important;
+}
+
+.select2-results__option--highlighted {
+    background: rgba(99, 102, 241, 0.1) !important;
+    color: #6366f1 !important;
+}
+
+.select2-results__option[aria-selected=true] {
+    background: rgba(99, 102, 241, 0.2) !important;
+    color: #6366f1 !important;
+}
+
 /* Main Content Styles */
 .document-flow-app .main-content {
     background: rgba(255, 255, 255, 0.9);
@@ -1494,12 +1567,13 @@ body.modal-open {
                        <span id="folderApproverNameValidation" class="hide error-text">Please enter Final Approver Name</span>
                    </div>
                </div>
+               
+             
                <div class="form-group">
-				    <label for="relatedTo">Related To</label>
+				    <label class="form-label" for="relatedTo">Related To</label>
 				    <div class="input-with-icon">
-				        <i class="fas fa-link input-icon"></i>
-				        <select id="relatedTo">
-				            <option value="">Select related Document</option>
+				        <!-- <i class="fas fa-link input-icon"></i> -->
+				      <select id="relatedTo" name="relatedTo" class="form-control select2" multiple="multiple">
 				            <%
 				                long groupId = themeDisplay.getScopeGroupId();
 				                List<DLFolder> rootFolders = DLFolderLocalServiceUtil.getFolders(groupId, 0);
