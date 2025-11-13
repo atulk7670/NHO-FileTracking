@@ -632,7 +632,7 @@ function generateSafeFileName(file) {
 	
 	//Get Related File Code
 	
-	function getRelatedFiles() {
+  function getRelatedFiles() {
     debugger;
     var folderId = sessionStorage.getItem("folderId");
 
@@ -644,67 +644,63 @@ function generateSafeFileName(file) {
         },
         success: function (result) {
             debugger;
-            $("#relatedDocumentsContainer").empty(); // clear old content
+            $("#relatedDocumentsContainer").empty(); // Clear old content
 
-            if (result.relatedFolderInfo) {
-                var folder = result.relatedFolderInfo;
+            //  Case 1: If backend returns multiple folders
+            if (result.relatedFolders && result.relatedFolders.length > 0) {
 
-                var folderName = folder.name || "Not Available";
-                var folderDescription = folder.description || "Not Available";
-                var createdBy = folder.createdByUserName || "Not Available";
-                var createdDate = folder.createdDate || "Not Available";
-                var modifiedDate = folder.modifiedDate || "Not Available";
-                var finalApprovedName = folder.finalApprovedName || "Not Available";
+                result.relatedFolders.forEach(function (folder) {
+                    var folderName = folder.name || "Not Available";
+                    var folderDescription = folder.description || "Not Available";
+                    var createdBy = folder.createdByUserName || "Not Available";
+                    var createdDate = folder.createdDate || "Not Available";
+                    var modifiedDate = folder.modifiedDate || "Not Available";
+                    var finalApprovedName = folder.finalApprovedName || "Not Available";
 
-                // Build folder card
-                var folderHTML = '';
-                folderHTML += '<div class="document-card mb-3 p-3 shadow-sm rounded border">';
-                folderHTML += '  <div class="document-card-header d-flex justify-content-between align-items-center">';
-                folderHTML += '    <h5 class="document-card-title m-0">';
-                folderHTML += '      <i class="fas fa-folder-open text-warning me-2"></i>' + folderName;
-                folderHTML += '    </h5>';
-                folderHTML += '    <span class="badge bg-success">Approved File</span>';
-                folderHTML += '  </div>';
+                    // Build folder card
+                    var folderHTML = '';
+                    folderHTML += '<div class="document-card mb-3 p-3 shadow-sm rounded border">';
+                    folderHTML += '  <div class="document-card-header d-flex justify-content-between align-items-center">';
+                    folderHTML += '    <h5 class="document-card-title m-0">';
+                    folderHTML += '      <i class="fas fa-folder-open text-warning me-2"></i>' + folderName;
+                    folderHTML += '    </h5>';
+                    folderHTML += '    <span class="badge bg-success">Approved File</span>';
+                    folderHTML += '  </div>';
 
-                folderHTML += '  <div class="document-card-body mt-3">';
-                folderHTML += '    <div class="row mb-2">';
-                folderHTML += '      <div class="col-md-6"><strong>Description:</strong> ' + folderDescription + '</div>';
-                folderHTML += '      <div class="col-md-6"><strong>Created By:</strong> ' + createdBy + '</div>';
-                folderHTML += '    </div>';
-                folderHTML += '    <div class="row mb-2">';
-                folderHTML += '      <div class="col-md-6"><strong>Created Date:</strong> ' + createdDate + '</div>';
-                folderHTML += '      <div class="col-md-6"><strong>Last Modified:</strong> ' + modifiedDate + '</div>';
-                folderHTML += '    </div>';
-                folderHTML += '    <div class="row">';
-                folderHTML += '      <div class="col-md-12"><strong>File Approver Name:</strong> ' + finalApprovedName + '</div>';
-                folderHTML += '    </div>';
-                folderHTML += '  </div>';
+                    folderHTML += '  <div class="document-card-body mt-3">';
+                    folderHTML += '    <div class="row mb-2">';
+                    folderHTML += '      <div class="col-md-6"><strong>Description:</strong> ' + folderDescription + '</div>';
+                    folderHTML += '      <div class="col-md-6"><strong>Created By:</strong> ' + createdBy + '</div>';
+                    folderHTML += '    </div>';
+                    folderHTML += '    <div class="row mb-2">';
+                    folderHTML += '      <div class="col-md-6"><strong>Created Date:</strong> ' + createdDate + '</div>';
+                    folderHTML += '      <div class="col-md-6"><strong>Last Modified:</strong> ' + modifiedDate + '</div>';
+                    folderHTML += '    </div>';
+                    folderHTML += '    <div class="row">';
+                    folderHTML += '      <div class="col-md-12"><strong>File Approver Name:</strong> ' + finalApprovedName + '</div>';
+                    folderHTML += '    </div>';
+                    folderHTML += '  </div>';
 
-                folderHTML += '  <div class="document-actions-full mt-3 text-end">';
-                folderHTML += '    <button class="btn btn-outline-success btn-sm" onclick="downloadRelatedFile(' + folder.folderId + ')">';
-                folderHTML += '      <i class="fas fa-download"></i> Download File';
-                folderHTML += '    </button>';
-                folderHTML += '  </div>';
-                folderHTML += '</div>';
+                    folderHTML += '  <div class="document-actions-full mt-3 text-end">';
+                    folderHTML += '    <button class="btn btn-outline-success btn-sm" onclick="downloadRelatedFile(' + folder.folderId + ')">';
+                    folderHTML += '      <i class="fas fa-download"></i> Download File';
+                    folderHTML += '    </button>';
+                    folderHTML += '  </div>';
+                    folderHTML += '</div>';
 
-                $("#relatedDocumentsContainer").append(folderHTML);
+                    $("#relatedDocumentsContainer").append(folderHTML);
+                });
+
             }
+            //  Case 2: Show message from backend
             else if (result.message) {
-                var msg = result.message === "Related folder is not approved."
-                    ? "Related folder is not approved yet."
-                    : "No related folder found.";
-
-                var noDataHTML = '';
-                noDataHTML += '<div class="alert alert-warning text-center mt-3">';
-                noDataHTML += msg;
-                noDataHTML += '</div>';
+                var msg = result.message;
+                var noDataHTML = '<div class="alert alert-warning text-center mt-3">' + msg + '</div>';
                 $("#relatedDocumentsContainer").append(noDataHTML);
             }
+            // Case 3: Nothing returned
             else {
-                var noDataHTML = '';
-                noDataHTML += '<div class="alert alert-warning text-center mt-3">';
-                noDataHTML += 'No related folder data available.';
-                noDataHTML += '</div>';
+                var noDataHTML = '<div class="alert alert-warning text-center mt-3">No related folder data available.</div>';
                 $("#relatedDocumentsContainer").append(noDataHTML);
             }
         },

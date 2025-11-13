@@ -325,7 +325,7 @@ body.modal-open {
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <img src="/documents/d/guest/nho-logo-1" alt="NHO Hydrobharat Logo" class="modal-logo"> 
+                <img src="/documents/d/guest/nho-logo-1-1" alt="NHO Hydrobharat Logo" class="modal-logo"> 
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -407,7 +407,7 @@ body.modal-open {
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <img src="/documents/d/guest/nho-logo-1" alt="NHO Hydrobharat Logo" class="modal-logo">
+                <img src="/documents/d/guest/nho-logo-1-1" alt="NHO Hydrobharat Logo" class="modal-logo">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>

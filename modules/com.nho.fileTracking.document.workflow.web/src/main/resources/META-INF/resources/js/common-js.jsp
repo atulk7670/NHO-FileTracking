@@ -18,6 +18,12 @@
 <%if(friendlyURL=="document-workflow") {%>
 <script>
 
+$(document).ready(function() {
+    $('#relatedTo').select2({
+        placeholder: "Select related Documents",
+        allowClear: true
+    });
+});
 $(document).on('click', '#dropZone .upload-btn', function() {
     debugger;
     $('#fileInput').click();
@@ -76,7 +82,11 @@ $(document).on('click', '.prev-step', function() {
     const filePriority = document.getElementById("file-priority").value.trim();
     const fileType = document.getElementById("fileType").value.trim();
     const folderDesc = document.getElementById("fileDescription").value.trim();
-    const folderRelatedTo = document.getElementById("relatedTo").value.trim();
+    var relatedToIds = $('#relatedTo').val();
+    var folderRelatedTo = '';
+    if (relatedToIds && relatedToIds.length > 0) {
+    	folderRelatedTo = relatedToIds.join(',');
+    }
     const folderApproverName = document.getElementById("final-approved-name").value.trim();
     const folderApproverDepartmentName = document.getElementById("final-approved-dept").value.trim();
     if (!folderName) {
