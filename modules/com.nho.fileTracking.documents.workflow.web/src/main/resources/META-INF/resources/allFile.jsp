@@ -18,7 +18,7 @@
     }
 
     .documents-table-header {
-        background: linear-gradient(135deg, #1d0093 0%, #2a00b8 100%);
+        background: #002E72;
         color: white;
         padding: 20px 25px;
         border-bottom: none;
@@ -283,6 +283,7 @@
                     <thead>
                         <tr>
                             <th>S.No</th>
+                            <th>File Id</th>
                             <th>Date</th>
                             <th>File Name</th>
                             <th>File Type</th>
@@ -484,6 +485,10 @@
                         className: 'text-center fw-bold'
                     },
                     { 
+                        data: 'fileId',
+                        className: 'text-center fw-bold'
+                    },
+                    { 
                         data: 'createDate',
                         render: function(data) {
                             if (!data) return "-";
@@ -568,8 +573,10 @@
                             var currentUserId = <%= themeDisplay.getUserId() %>;
                             var actions = '<div class="documents-action-buttons">';
                             actions += '<button class="documents-btn-action documents-btn-view" title="View Folder" ' +
-                                       'onclick="viewFolder(' + row.folderId + ', \'' + row.folderName.replace(/'/g, "\\'") + '\', ' + row.creatorId + ')">' +
-                                       '<i class="fas fa-eye"></i></button>';
+                            'onclick="viewFolder(' + row.folderId + ', \'' + row.folderName.replace(/\'/g, "\\'") + '\', ' + row.creatorId + ', ' + row.approverUserId + ', ' + row.isNhoAdmin + ')">' +
+                            '<i class="fas fa-eye"></i></button>';
+
+
                             if (row.isNhoAdmin) {
                             	
                            	   actions += '<button class="documents-btn-action documents-btn-approve" title="Approve" ' +
@@ -656,6 +663,7 @@
                         var parsedData = $.map(data, function(folder, index) {
                             return {
                                 sNo: index + 1,
+                                fileId: folder.fileId,
                                 folderId: folder.folderId,
                                 folderName: folder.folderName || "N/A",
                                 fileType: folder.fileType || "N/A",
@@ -684,12 +692,14 @@
         }
 
         //view folder/file code
-         function viewFolder(folderId, folderName,folderCreatorId) {
+         function viewFolder(folderId, folderName,folderCreatorId,approverUserId,nhoAdmin) {
 	      debugger;
 	        // Store values secretly in sessionStorage
 	        sessionStorage.setItem("folderId", folderId);
 	        sessionStorage.setItem("folderName", folderName);
 	        sessionStorage.setItem("folderCreatorId", folderCreatorId);
+	        sessionStorage.setItem("approverUserId", approverUserId);
+	        sessionStorage.setItem("nhoAdmin", nhoAdmin);
 	        // Navigate without showing in URL
 	        window.open("/file-detail", "_blank"); 
 	   }

@@ -71,6 +71,7 @@ public class FetchAssignedFolders implements MVCResourceCommand {
                 String assignedUserIdStr = (String) expandoBridge.getAttribute("assignedUserId");
                 String approverUserIdStr = (String) expandoBridge.getAttribute("finalApprovedName");
                 String approverOrgIdStr = (String) expandoBridge.getAttribute("finalApprovedDepartment");
+                String fileIdStr = (String) expandoBridge.getAttribute("fileId");
                 createdByCodeStr = (String) expandoBridge.getAttribute("createdByCode");
                 String fileType = (String) expandoBridge.getAttribute("fileType");
 
@@ -109,6 +110,7 @@ public class FetchAssignedFolders implements MVCResourceCommand {
 
                 JSONObject jsonFolder = JSONFactoryUtil.createJSONObject();
                 jsonFolder.put("sNo", serialNo++);
+                jsonFolder.put("fileId", fileIdStr);
                 jsonFolder.put("createDate", sdf.format(folder.getCreateDate()));
                 jsonFolder.put("folderName", folder.getName());
                 jsonFolder.put("isNhoAdmin", isNhoAdmin);

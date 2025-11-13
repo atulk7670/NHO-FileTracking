@@ -18,8 +18,13 @@ function getDashboardData(){
             $("#totalActive").text(data.totalCreatedByCodeFiles || 0);   
             $("#pendingFilesCount").text(data.totalPendingFiles || 0);   
             $("#totalDoc").text(data.totalDocuments || 0);               
+            $("#superText").text(data.highPriorityCount || 0);               
+            $("#criticalText").text(data.mediumPriorityCount || 0);               
+            $("#normalText").text(data.lowPriorityCount || 0);               
             $("#approvedCount").text(data.totalApprovedFiles || 0);      
             $("#rejectedCount").text(data.totalRejectFiles || 0);     
+            $("#returnForCorrectionRejectedDocs").text(data.returnForCorrectionRejectedDocs || 0);     
+            $("#nhoUserCount").text(data.nhoUserCount || 0);     
             
             let latest = data.latestFileActivity;
 

@@ -502,6 +502,9 @@ color:red;
             font-weight: 600;
             margin-top: 5px;
         }
+        .status-review{
+         background-color:lightblue;
+        }
 
         .status-pending {
             background: #fff3cd;
@@ -1407,7 +1410,7 @@ color:red;
             <div class="action-buttons">
 
                 <div class="file-action-buttons">
-                    <button class="df-btn df-approve" onclick="approveRow(this, '')">
+                    <button class="df-btn df-approve" id="approveBtn" style="display:none;" onclick="approveRow(this, '')">
                         <i class="fas fa-check"></i>
                         Approve
                     </button>
@@ -1476,7 +1479,7 @@ color:red;
 								            <span class="info-value" id="department"></span>
 								        </div>
 								        <div class="info-row">
-								            <span class="info-label">Document Status:</span>
+								            <span class="info-label">File Status:</span>
 								            <span class="info-value" id="documentStatus"></span>
 								        </div>
 								        <div class="info-row">
@@ -1501,7 +1504,7 @@ color:red;
                                 <h2 class="accordion-header" id="priorityHead">
                                     <button class="accordion-button collapsed" data-bs-toggle="collapse"
                                         data-bs-target="#priority">
-                                        Document Priority
+                                        File Priority
                                     </button>
                                 </h2>
                                 <div id="priority" class="accordion-collapse collapse" data-bs-parent="#filesAccordion">
@@ -2186,6 +2189,9 @@ color:red;
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
 
+<%
+    long CurrentUserId = themeDisplay.getUserId();
+%>
     <script>
         // Initialize Quill editors
         const commentEditor = new Quill('#commentEditor', {
@@ -2616,6 +2622,12 @@ color:red;
         
         document.addEventListener("DOMContentLoaded", function() {
         	debugger;
+        	  const approverUserId = sessionStorage.getItem("approverUserId");
+        	  const nhoAdmin = sessionStorage.getItem("nhoAdmin");
+              const currentUserId = <%= CurrentUserId %>;
+              if (parseInt(approverUserId) === currentUserId || nhoAdmin) {
+            	    document.getElementById("approveBtn").style.display = "inline-block";
+            	}
         	getUsers();
         	const folderName = sessionStorage.getItem("folderName");
         	const folderId = sessionStorage.getItem("folderId");

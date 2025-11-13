@@ -16,7 +16,9 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.nho.fileTracking.dashboard.web.constants.ComNhoFileTrackingDashboardWebPortletKeys;
 
 import java.io.PrintWriter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.portlet.PortletException;
 import javax.portlet.ResourceRequest;
@@ -50,21 +52,31 @@ public class GetDashboardDataResourceCommand implements MVCResourceCommand {
         }
 
         try {
-            int totalCreatedByCodeFiles = getCreatedByCodeFilesCount(groupId, userId, isNhoAdmin);
+        	Map<String, Integer> createdByCodeCounts = getCreatedByCodeFilesCount(groupId, userId, isNhoAdmin);
             int totalApprovedFiles = getApprovedFilesCount(groupId, userId, isNhoAdmin);
             int totalPendingFiles = getPendingFilesCount(groupId, userId, isNhoAdmin);
             int totalRejectFiles = getRejectFilesCount(groupId, userId, isNhoAdmin);
             int totalDocuments = getTotalDocumentsCount(groupId, userId, isNhoAdmin);
             JSONObject latestFileActivity = getLatestFileActivity(groupId, userId, isNhoAdmin);
+            int nhoUserCount = getNhoUserCount(themeDisplay.getCompanyId());
+            int totalReturnForCorrectionRejectedDocs = getRejectedDocsInReturnForCorrectionFolders(groupId, isNhoAdmin, userId);
+
+
+
 
 
             JSONObject responseObj = JSONFactoryUtil.createJSONObject();
-            responseObj.put("totalCreatedByCodeFiles", totalCreatedByCodeFiles);
+        	responseObj.put("totalCreatedByCodeFiles", createdByCodeCounts.get("total"));
+        	responseObj.put("highPriorityCount", createdByCodeCounts.get("high"));
+        	responseObj.put("mediumPriorityCount", createdByCodeCounts.get("medium"));
+        	responseObj.put("lowPriorityCount", createdByCodeCounts.get("low"));
             responseObj.put("totalApprovedFiles", totalApprovedFiles);
             responseObj.put("totalPendingFiles", totalPendingFiles);
             responseObj.put("totalRejectFiles", totalRejectFiles);
             responseObj.put("totalDocuments", totalDocuments);
             responseObj.put("latestFileActivity", latestFileActivity);
+            responseObj.put("nhoUserCount", nhoUserCount);
+            responseObj.put("returnForCorrectionRejectedDocs", totalReturnForCorrectionRejectedDocs);
 
             resourceResponse.setContentType("application/json");
             PrintWriter writer = resourceResponse.getWriter();
@@ -94,8 +106,13 @@ public class GetDashboardDataResourceCommand implements MVCResourceCommand {
         }
     }
 
-    private int getCreatedByCodeFilesCount(long groupId, long userId, boolean isNhoAdmin) {
-        int count = 0;
+    private Map<String, Integer> getCreatedByCodeFilesCount(long groupId, long userId, boolean isNhoAdmin) {
+        Map<String, Integer> counts = new HashMap<>();
+        counts.put("total", 0);
+        counts.put("high", 0);
+        counts.put("medium", 0);
+        counts.put("low", 0);
+
         try {
             List<DLFolder> folderList = DLFolderLocalServiceUtil.getDLFolders(-1, -1);
 
@@ -105,15 +122,36 @@ public class GetDashboardDataResourceCommand implements MVCResourceCommand {
 
                 ExpandoBridge expandoBridge = folder.getExpandoBridge();
                 Object createdByCodeVal = expandoBridge.getAttribute("createdByCode", false);
+
                 if (createdByCodeVal != null && "true".equalsIgnoreCase(createdByCodeVal.toString())) {
-                    count++;
+                    counts.put("total", counts.get("total") + 1);
+
+                    Object filePriorityVal = expandoBridge.getAttribute("filePriority", false);
+                    if (filePriorityVal != null) {
+                        String priority = filePriorityVal.toString().trim().toUpperCase();
+
+                        switch (priority) {
+                            case "HIGH":
+                                counts.put("high", counts.get("high") + 1);
+                                break;
+                            case "MEDIUM":
+                                counts.put("medium", counts.get("medium") + 1);
+                                break;
+                            case "LOW":
+                                counts.put("low", counts.get("low") + 1);
+                                break;
+                        }
+                    }
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return count;
+
+        return counts;
     }
+
+
 
     private int getApprovedFilesCount(long groupId, long userId, boolean isNhoAdmin) {
         return getCountByStatus(groupId, userId, isNhoAdmin, "Approved");
@@ -242,6 +280,73 @@ public class GetDashboardDataResourceCommand implements MVCResourceCommand {
 
         return latestActivity;
     }
+
+    private int getNhoUserCount(long companyId) {
+        int count = 0;
+        try {
+            List<com.liferay.portal.kernel.model.User> userList =
+                    UserLocalServiceUtil.getUsers(-1, -1);
+
+            for (com.liferay.portal.kernel.model.User user : userList) {
+                if (user.getCompanyId() != companyId) continue;
+
+                ExpandoBridge expandoBridge = user.getExpandoBridge();
+                Object userTypeVal = expandoBridge.getAttribute("User Type", false);
+
+                if (userTypeVal != null && "NHO User".equalsIgnoreCase(userTypeVal.toString().trim())) {
+                    count++;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return count;
+    }
+    
+    private int getRejectedDocsInReturnForCorrectionFolders(long groupId, boolean isNhoAdmin, long userId) {
+        int rejectedCount = 0;
+
+        try {
+            // Get all folders in the site
+            List<DLFolder> folderList = DLFolderLocalServiceUtil.getDLFolders(-1, -1);
+
+            for (DLFolder folder : folderList) {
+                if (folder.getGroupId() != groupId) continue;
+
+                // Only include folders relevant to user (if not admin)
+                if (!isFolderRelevantToUser(folder, userId, isNhoAdmin)) continue;
+
+                // Check if folder status = "Return For Correction"
+                ExpandoBridge folderExpando = folder.getExpandoBridge();
+                Object statusVal = folderExpando.getAttribute("status", false);
+
+                if (statusVal == null || !"Return For Correction".equalsIgnoreCase(statusVal.toString().trim())) {
+                    continue;
+                }
+
+                // Folder matches — now find documents with status = "Rejected"
+                List<com.liferay.document.library.kernel.model.DLFileEntry> fileEntries =
+                        DLFileEntryLocalServiceUtil.getFileEntries(groupId, folder.getFolderId());
+
+                for (com.liferay.document.library.kernel.model.DLFileEntry fileEntry : fileEntries) {
+                    // Use the built-in workflow status (not expando)
+                    int docStatus = fileEntry.getStatus();
+
+                    // 4 = Denied (Rejected)
+                    if (docStatus == com.liferay.portal.kernel.workflow.WorkflowConstants.STATUS_DENIED) {
+                        rejectedCount++;
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return rejectedCount;
+    }
+
+
 
 
 }

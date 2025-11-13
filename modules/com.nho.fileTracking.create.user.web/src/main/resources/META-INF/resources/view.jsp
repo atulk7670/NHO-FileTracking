@@ -19,7 +19,7 @@
 .user-management .form-content {
     max-width: 1366px;
     margin: 0 auto;
-    background: rgba(248, 250, 252, 0.95);
+    background: rgba(99, 102, 241, 0.05);
     backdrop-filter: blur(10px);
     border-radius: 16px;
     padding: 25px;

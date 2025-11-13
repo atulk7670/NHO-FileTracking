@@ -453,19 +453,23 @@ function updateReviewSection() {
 
 var deleteDocFileEntryId = null;
 var deleteDocfileElement = null;
+var deleteDocumentName = null;
+var deleteDocfilefolderId = null;
 
-function deleteDoc(fileEntryId,fileElement) {
+function deleteDoc(fileEntryId,fileElement,filefolderId,documentName) {
     deleteDocFileEntryId = fileEntryId;
     deleteDocfileElement = fileElement;
+    deleteDocumentName=documentName;
+    deleteDocfilefolderId = filefolderId;
     $('#deleteDocModal').modal('show');
 }
 
 $(document).on("click", "#confirmDeleteDocButton", function () {
 	debugger;
-    if ( deleteDocFileEntryId === null || deleteDocfileElement === null) {
+    if ( deleteDocFileEntryId === null || deleteDocfileElement === null || deleteDocfilefolderId === null) {
     	return;
     }
-    deleteDocument(deleteDocFileEntryId,deleteDocfileElement);
+    deleteDocument(deleteDocFileEntryId,deleteDocfileElement,"",deleteDocfilefolderId,deleteDocumentName);
 });
    
 </script>
@@ -648,8 +652,10 @@ function fetchAssignedFolders() {
 					actions += '<li><button class="dropdown-item" type="button" onclick="viewFolder(' 
 					    + folder.folderId + ', \'' 
 					    + folder.folderName.replace(/'/g, "\\'") + '\', ' 
-					    + folder.creatorId + ')">' +
+					    + folder.creatorId + ', ' 
+					    + folder.approverUserId + ')">' +
 					    '<i class="fas fa-eye"></i> View</button></li>';
+
 
 
 					if (status === "Pending") {
@@ -1358,7 +1364,7 @@ async function uploadDocuments(inputId,docName,docDesc,folderId,comment,folderCr
 	    	          const index = parseInt(this.dataset.index); 
 	    	          const fileElement = this.closest('.file-item');
 
-	    	          deleteDoc(docId,fileElement);
+	    	          deleteDoc(docId,fileElement,result.documentFolderId,result.title);
 	    	      });
 	    	  uploadedFiles.prepend(fileItem);
 	      }
@@ -1382,7 +1388,7 @@ async function uploadDocuments(inputId,docName,docDesc,folderId,comment,folderCr
 	  }
 	}
 
-function deleteDocument(fileId,fileElement,comment,filefolderId) {
+function deleteDocument(fileId,fileElement,comment,filefolderId,deleteDocumentName) {
 	debugger;
     fetch("/o/headless-delivery/v1.0/documents/" + fileId, {
         method: "DELETE",
@@ -1405,6 +1411,7 @@ function deleteDocument(fileId,fileElement,comment,filefolderId) {
                     card.remove();
                 }
             });
+            addFileHistory(filefolderId,"Document Deleted","","Delete","",deleteDocumentName);
            } if(comment=="MidWorkFlow"){
         	   debugger;
         	   fetchAssignedFiles(filefolderId);
@@ -1901,12 +1908,13 @@ function submitFileComment(folderId){
 	    });
 	}
 
- function viewFolder(folderId, folderName,folderCreatorId) {
+ function viewFolder(folderId, folderName,folderCreatorId,approverUserId,approverUserId) {
 	    debugger;
 	        // Store values secretly in sessionStorage
 	        sessionStorage.setItem("folderId", folderId);
 	        sessionStorage.setItem("folderName", folderName);
 	        sessionStorage.setItem("folderCreatorId", folderCreatorId);
+	        sessionStorage.setItem("approverUserId", approverUserId);
 	        // Navigate without showing in URL
 	        window.location.href = "/file-detail";
 	}
