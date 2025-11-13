@@ -84,30 +84,61 @@ public class CommonUtilImpl implements ComNhoFileTrackingCommonsUtil {
 
 	@Override
 	public JSONArray getApi(ResourceRequest resourceRequest, String Url) {
-		getAccessToken(resourceRequest);
-		HttpResponse<String> response = null;
-		try {
+	    getAccessToken(resourceRequest);
 
-			response = Unirest.get(Url + "?pageSize=-1").header("Accept", "application/json")
-					.header("Content-Type", "application/json").header("Authorization", "Bearer " + tokenValue)
-					.asString();
+	    JSONArray allItems = JSONFactoryUtil.createJSONArray();
+	    int page = 1;
+	    int pageSize = 500; // API max per page
+	    boolean hasMore = true;
 
-		} catch (UnirestException e) {
-		}
-		_log.info("RESPONSE OF GET API----------------" + response.getCode());
-		// Getting response Array in JSON OBJECT
-		JSONObject responseObj = null;
-		try {
-			responseObj = new JSONFactoryUtil().createJSONObject(response.getBody());
-		} catch (Exception e) {
-		}
-		if (response.getCode() == 200) {
-			return responseObj.getJSONArray("items");
-		} else {
+	    while (hasMore) {
+	        HttpResponse<String> response = null;
+	        try {
+	            String paginatedUrl = Url + "?page=" + page + "&pageSize=" + pageSize;
+	            response = Unirest.get(paginatedUrl)
+	                    .header("Accept", "application/json")
+	                    .header("Content-Type", "application/json")
+	                    .header("Authorization", "Bearer " + tokenValue)
+	                    .asString();
+	        } catch (UnirestException e) {
+	            _log.error("API request failed on page " + page, e);
+	            break;
+	        }
 
-		}
-		return null;
+	        _log.info("Response of GET API (page " + page + "): " + response.getCode());
+
+	        if (response.getCode() != 200) {
+	            break;
+	        }
+
+	        JSONObject responseObj = null;
+	        try {
+	            responseObj = JSONFactoryUtil.createJSONObject(response.getBody());
+	        } catch (Exception e) {
+	            _log.error("Error parsing API response (page " + page + ")", e);
+	            break;
+	        }
+
+	        JSONArray items = responseObj.getJSONArray("items");
+	        if (items == null || items.length() == 0) {
+	            hasMore = false;
+	        } else {
+	            for (int i = 0; i < items.length(); i++) {
+	                allItems.put(items.getJSONObject(i));
+	            }
+	            _log.info("Page " + page + " fetched, items count: " + items.length());
+	            if (items.length() < pageSize) {
+	                hasMore = false; // last page
+	            } else {
+	                page++; // fetch next page
+	            }
+	        }
+	    }
+
+	    _log.info("Total records fetched from all pages: " + allItems.length());
+	    return allItems;
 	}
+
 
 	@Override
 	public int verifyCaptcha(JSONObject verificationObj) {

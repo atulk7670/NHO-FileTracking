@@ -26,6 +26,10 @@ body {
     font-weight: 400;
     /* color: var(--color-dark); */
 }
+.recent-file-activity .text-muted{
+    padding-top: 80px;
+    font-size: 30px;
+}
 header{
     .navbar {
         border-bottom: 1px solid #898989;
@@ -58,7 +62,7 @@ header{
 }
 .msg-wrapper {
     .common-dark-bg {
-        background: var(--color-dark-blue);
+        background: #002E72;
     }
     .msg-box {
         background: #fdd106;
@@ -175,7 +179,7 @@ header{
     }
 
     .upcoming-details {
-        background-color: var(--color-light-blue);
+        background-color: #002E72;
         padding: 30px;
         border-radius: 50px;
         height: 100%;
@@ -216,7 +220,7 @@ header{
     }
 
     .recent-file-activity {
-        background-color: var(--color-light-blue);
+        background-color: #002E72;
         padding: 30px 40px;
         border-radius: 50px;
         min-height: 367px;
@@ -299,7 +303,7 @@ header{
     }
 
     .to-do {
-        background-color: var(--color-light-blue);
+        background-color: #002E72;
         padding: 30px;
         border-radius: 50px;
         height: 100%;
@@ -753,20 +757,20 @@ header{
                                         <div class="col-md-4">
                                             <div class="legend-box">
                                                 <span class="dot super"></span>
-                                                <p class="progress-count"><span id="superText">5</span> Super Critical</p>
+                                                <p class="progress-count"><span id="superText"></span> High</p>
                                                 
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="legend-box">
                                                 <span class="dot critical"></span>
-                                                <p class="progress-count"><span id="criticalText">8</span> Critical Files</p>
+                                                <p class="progress-count"><span id="criticalText"></span> Medium</p>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="legend-box">
                                                 <span class="dot normal"></span>
-                                                <p class="progress-count"><span id="normalText">7</span> Normal Files</p>
+                                                <p class="progress-count"><span id="normalText"></span> Normal</p>
                                             </div>
                                         </div>
                                     </div>
@@ -902,25 +906,18 @@ header{
                                         </clipPath>
                                     </defs>
                                 </svg>
-                                <p class="all-user-count count">24</p>
+                                <p class="all-user-count count" id="nhoUserCount"></p>
                             </div>
-                            <a class="commonButton pt-2" type="button" href="/management/team_members">View
-                                All</a>
                         </div>
                         <hr class="separator">
                         <div class="invoice-wrapper">
-                            <h2 class="heading">Invoices</h2>
+                            <h2 class="heading">Return for Correction Documents</h2>
                             <div class="invoice-inner-section">
-                                <svg width="106" height="106" viewBox="0 0 106 106" fill="none"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path
-                                        d="M92.75 6.625C90.9929 6.625 89.3078 7.32299 88.0654 8.56542C86.823 9.80785 86.125 11.4929 86.125 13.25V19.875H99.375V13.25C99.375 11.4929 98.677 9.80785 97.4346 8.56542C96.1922 7.32299 94.5071 6.625 92.75 6.625Z"
-                                        fill="white"></path>
-                                    <path fill-rule="evenodd" clip-rule="evenodd"
-                                        d="M9.21222 4.79555C10.8688 3.13898 13.1156 2.20833 15.4583 2.20833H90.5417C88.1989 2.20833 85.9521 3.13898 84.2956 4.79555C82.639 6.45212 81.7083 8.69891 81.7083 11.0417V103.792H6.625V11.0417C6.625 8.69891 7.55565 6.45212 9.21222 4.79555ZM19.875 92.75H68.4583C69.044 92.75 69.6057 92.5173 70.0199 92.1032C70.434 91.689 70.6667 91.1273 70.6667 90.5416C70.6667 89.956 70.434 89.3943 70.0199 88.9801C69.6057 88.566 69.044 88.3333 68.4583 88.3333H19.875C19.2893 88.3333 18.7276 88.566 18.3135 88.9801C17.8993 89.3943 17.6667 89.956 17.6667 90.5416C17.6667 91.1273 17.8993 91.689 18.3135 92.1032C18.7276 92.5173 19.2893 92.75 19.875 92.75ZM19.875 81.7083H68.4583C69.044 81.7083 69.6057 81.4757 70.0199 81.0615C70.434 80.6474 70.6667 80.0857 70.6667 79.5C70.6667 78.9143 70.434 78.3526 70.0199 77.9385C69.6057 77.5243 69.044 77.2917 68.4583 77.2917H19.875C19.2893 77.2917 18.7276 77.5243 18.3135 77.9385C17.8993 78.3526 17.6667 78.9143 17.6667 79.5C17.6667 80.0857 17.8993 80.6474 18.3135 81.0615C18.7276 81.4757 19.2893 81.7083 19.875 81.7083ZM19.875 70.6667H68.4583C69.044 70.6667 69.6057 70.434 70.0199 70.0198C70.434 69.6057 70.6667 69.044 70.6667 68.4583C70.6667 67.8726 70.434 67.3109 70.0199 66.8968C69.6057 66.4826 69.044 66.25 68.4583 66.25H19.875C19.2893 66.25 18.7276 66.4826 18.3135 66.8968C17.8993 67.3109 17.6667 67.8726 17.6667 68.4583C17.6667 69.044 17.8993 69.6057 18.3135 70.0198C18.7276 70.434 19.2893 70.6667 19.875 70.6667ZM51.6331 35.0558L52.6811 31.1883H48.4874C48.3019 30.0843 47.9432 29.0805 47.4112 28.1769C47.3198 28.0197 47.223 27.8665 47.121 27.7173L51.6331 27.7341L52.7107 23.8075H37.5948H36.8272H33.1958L32.0444 28.3688H37.5948C39.5433 28.3688 40.9604 28.8264 41.8461 29.7416C42.2526 30.1617 42.5658 30.6439 42.7857 31.1883H33.1073L32.0444 35.0558H42.9365C42.8331 35.3906 42.696 35.7055 42.5252 36.0005C42.102 36.7386 41.4771 37.3143 40.6504 37.7277C39.8336 38.1311 38.8151 38.3329 37.5948 38.3329H32.4873L32.502 41.61L42.8352 54.0392H48.9907V53.7735L39.6614 42.3333L39.8385 42.2742C41.9249 41.9987 43.6126 41.4476 44.9018 40.6209C46.1909 39.7943 47.1357 38.7364 47.736 37.4472C48.0801 36.7083 48.3256 35.9111 48.4724 35.0558H51.6331Z"
-                                        fill="white"></path>
-                                </svg>
-                                <p class="count">00</p>
+                              <svg width="106" height="107" viewBox="0 0 106 107" fill="none" xmlns="http://www.w3.org/2000/svg">
+								  <circle cx="53" cy="53.5" r="50" stroke="#FFFFFF" stroke-width="6" fill="none"></circle>
+								  <path d="M38 38L68 68M68 38L38 68" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+							 </svg>
+                                <p class="all-user-count count" id="returnForCorrectionRejectedDocs" ></p>
                             </div>
                         </div>
                     </div>

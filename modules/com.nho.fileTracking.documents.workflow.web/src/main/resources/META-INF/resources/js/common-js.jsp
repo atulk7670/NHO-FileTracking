@@ -1255,7 +1255,7 @@ function showSuggestions($textarea, filterText, $list) {
 
     const offset = $textarea.position();
     $list.css({
-        position: "absolute",
+      /*   position: "absolute", */
         background: "#fff",
         border: "1px solid #dee2e6",
         borderRadius: "0.375rem",

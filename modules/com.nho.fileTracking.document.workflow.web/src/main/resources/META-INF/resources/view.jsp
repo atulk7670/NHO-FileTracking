@@ -29,7 +29,7 @@
 .document-flow-app .wizard-outer-wrap {
     max-width: 1366px;
     margin: auto;
-    background: rgba(248, 250, 252, 0.95);
+    background: rgba(99, 102, 241, 0.05);
     backdrop-filter: blur(10px);
     border-radius: 16px;
     padding: 25px;
@@ -1550,7 +1550,7 @@ body.modal-open {
 			            <option selected disabled>Select Priority</option>
 			            <option value="HIGH">High</option>
 			            <option value="MEDIUM">Medium</option>
-			            <option value="LOW">Low</option>
+			            <option value="LOW">Normal</option>
 			        </select>
 			        <span id="filePriorityValidation" class="hide error-text">
 			            Please select a file priority
@@ -1594,11 +1594,11 @@ body.modal-open {
                    </div>
                </div>
                
-               <div class="form-group">
+               <div class="form-group full-width">
                    <label for="documentDescription">Description</label>
                    <div class="input-with-icon">
                        <i class="fas fa-align-left input-icon"></i>
-                       <textarea id="documentDescription" placeholder="Enter document description" rows="1"></textarea>
+                       <textarea id="documentDescription" placeholder="Enter document description"></textarea>
                         <span id="docDescValidation" class="hide error-text">Please enter Document Description</span>
                    </div>
                </div>
@@ -1721,7 +1721,7 @@ body.modal-open {
             
             <!-- Modal Header -->
             <div class="modal-header">
-                <img src="/documents/d/guest/screenshot-2025-11-04-124811" alt="NHO Hydrobharat Logo" class="modal-logo">
+                <img src="/documents/d/guest/nho-logo-1-1" alt="NHO Hydrobharat Logo" class="modal-logo">
             </div>
 
             <!-- Modal Body -->
